@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('nav') %>
+  
+  <div class="full-width-container">
+      <div class="page-header">
+        <h1><%= title %></h1>
+      </div>
+
+      <% if (following.length === 0) { %>
+        <div class="card">
+          <div class="empty-state">
+            <div class="empty-state-icon">👥</div>
+            <p class="empty-state-text">你还没有关注任何人，去发现<a href="/" style="color: #667eea; text-decoration: none; font-weight: 600;">有趣的用户</a>吧！</p>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="followers-grid">
+          <% following.forEach(u => { %>
+            <div class="card follower-card" style="text-align: center;">
+              <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px;">
+                <%= (u.nickname || u.username || '未知').charAt(0).toUpperCase() %>
+              </div>
+              <h3><%= u.nickname || u.username %></h3>
+              <p style="color: #999; font-size: 12px; margin: 10px 0; min-height: 36px;"><%= u.bio || '暂无简介' %></p>
+              <button class="btn btn-small btn-danger" style="width: 100%; margin-top: 10px;" onclick="unfollow(<%= u.following_id %>)">取消关注</button>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+<script>
+  async function unfollow(userId) {
+    if (!confirm('确定取消关注？')) return;
+    try {
+      const res = await fetch(`/api/unfollow/${userId}`, { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        location.reload();
+      } else {
+        alert(data.message);
+      }
+    } catch (err) {
+      alert('操作失败');
+    }
+  }
+</script>
+  <%- include('footer') %>
+</body>
+</html>

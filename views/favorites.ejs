@@ -1,0 +1,70 @@
+<!-- views/favorites.ejs -->
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('nav') %>
+  
+  <div class="full-width-container">
+      <div class="page-header">
+        <h1><%= title %></h1>
+      </div>
+
+      <div class="card">
+        <% if (favorites.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-state-icon">⭐</div>
+            <p class="empty-state-text">你还没有收藏任何帖子，去<a href="/" style="color: #667eea; text-decoration: none; font-weight: 600;">浏览帖子</a>并收藏吧！</p>
+          </div>
+        <% } else { %>
+          <div class="posts-list">
+            <% favorites.forEach(fav => { %>
+              <div class="card post-item">
+                <div class="post-avatar">
+                  <%= (fav.nickname || fav.username || '未知').charAt(0).toUpperCase() %>
+                </div>
+                <div class="post-content">
+                  <div class="post-header">
+                    <span class="post-author"><%= fav.nickname || fav.username || '未知用户' %></span>
+                    <span class="post-time"><%= new Date(fav.post_created_at).toLocaleString('zh-CN') %></span>
+                  </div>
+                  <a href="/post/<%= fav.post_id %>" class="post-title"><%= fav.title %></a>
+                  <p class="post-excerpt"><%= fav.content.substring(0, 150) %>...</p>
+                  <div class="post-stats">
+                    <span>👁️ <%= fav.views %> 浏览</span>
+                    <span>👍 <%= fav.likes %> 赞</span>
+                    <button class="btn btn-small btn-danger" onclick="unfavorite(<%= fav.post_id %>)">取消收藏</button>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+<script>
+  async function unfavorite(postId) {
+    if (!confirm('确定取消收藏？')) return;
+    try {
+      const res = await fetch(`/api/favorites/${postId}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        location.reload();
+      } else {
+        alert(data.message);
+      }
+    } catch (err) {
+      alert('操作失败');
+    }
+  }
+</script>
+  <%- include('footer') %>
+</body>
+</html>

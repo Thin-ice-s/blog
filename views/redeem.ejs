@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .redeem-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+    .redeem-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+    .redeem-card h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      color: #111827;
+    }
+    .redeem-row {
+      display: flex;
+      gap: 12px;
+    }
+    .redeem-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 13px 14px;
+      border: 1px solid #dbe3f2;
+      border-radius: 12px;
+      font: inherit;
+    }
+    .redeem-row input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+    }
+    .redeem-row button {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 20px;
+      font: inherit;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #4f46e5 100%);
+      color: #fff;
+      cursor: pointer;
+    }
+    .redeem-row button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .alert {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .alert-success {
+      display: block;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #bbf7d0;
+    }
+    .alert-error {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .log-list {
+      display: none;
+    }
+    .log-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .log-table th,
+    .log-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #eef2f7;
+      text-align: left;
+      font-size: 14px;
+    }
+    .log-table th {
+      background: #f8fafc;
+      color: #475569;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-weight: 700;
+    }
+    .empty {
+      padding: 32px 12px;
+      text-align: center;
+      color: #94a3b8;
+    }
+    @media (max-width: 640px) {
+      .redeem-shell {
+        padding: 16px 14px 32px;
+      }
+      .redeem-card {
+        padding: 18px;
+        border-radius: 16px;
+      }
+      .redeem-card h2 {
+        font-size: 18px;
+      }
+      .redeem-row {
+        flex-direction: column;
+      }
+      .redeem-row button {
+        width: 100%;
+      }
+      .log-table-wrap {
+        display: none;
+      }
+      .log-list {
+        display: grid;
+        gap: 12px;
+      }
+      .log-card {
+        padding: 14px;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        background: #f8fafc;
+        display: grid;
+        gap: 10px;
+      }
+      .log-card-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .log-card-label {
+        color: #64748b;
+        font-weight: 700;
+        flex: 0 0 auto;
+      }
+      .log-card-value {
+        color: #111827;
+        text-align: right;
+        word-break: break-word;
+      }
+      .log-table thead {
+        display: none;
+      }
+      .log-table,
+      .log-table tbody,
+      .log-table tr,
+      .log-table td {
+        display: block;
+        width: 100%;
+      }
+      .log-table tr {
+        padding: 10px 0;
+      }
+      .log-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        border-bottom: none;
+        padding: 8px 0;
+      }
+      .log-table td::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        color: #64748b;
+        font-weight: 700;
+      }
+    }
+  </style>
+</head>
+<body>
+<%- include('nav') %>
+
+<div class="redeem-shell">
+  <div id="alert" class="alert"></div>
+
+  <section class="redeem-card">
+    <h2>兑换码兑换</h2>
+    <div class="redeem-row">
+      <input type="text" id="redeemCode" placeholder="请输入兑换码" maxlength="50" onkeypress="if(event.key==='Enter')redeem()">
+      <button id="redeemBtn" onclick="redeem()">兑换</button>
+    </div>
+  </section>
+
+  <section class="redeem-card">
+    <h2>获取兑换码</h2>
+    <p style="margin:0 0 14px;color:#64748b;font-size:14px;line-height:1.8;">
+      本站已全面使用兑换码系统。你可以通过以下方式获取兑换码：
+    </p>
+    <div style="display:grid;gap:12px;">
+      <div style="padding:14px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;">
+        <div style="font-weight:700;color:#4f46e5;margin-bottom:6px;">方式一：联系站长购买</div>
+        <div style="font-size:13px;color:#64748b;">直接联系站长，使用原币或其他方式购买兑换码。</div>
+      </div>
+      <div style="padding:14px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;">
+        <div style="font-weight:700;color:#4f46e5;margin-bottom:6px;">方式二：使用原币自助兑换</div>
+        <div style="font-size:13px;color:#64748b;margin-bottom:10px;">使用你的原币余额直接兑换兑换码。</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <select id="exchangeType" style="padding:10px;border:1px solid #dbe3f2;border-radius:10px;font:inherit;">
+            <option value="points">积分</option>
+            <option value="vip">VIP会员</option>
+            <option value="exp">经验值</option>
+          </select>
+          <input type="number" id="exchangeValue" value="100" min="1" style="padding:10px;border:1px solid #dbe3f2;border-radius:10px;font:inherit;">
+        </div>
+        <button class="btn btn-primary" style="margin-top:10px;padding:10px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,#667eea,#4f46e5);color:#fff;font-weight:700;cursor:pointer;width:100%;" onclick="exchangeCoins()">原币兑换</button>
+        <div id="exchangeResult" style="margin-top:10px;font-size:13px;"></div>
+      </div>
+      <div style="padding:14px;border:1px solid #e2e8f0;border-radius:14px;background:#faf5ff;">
+        <div style="font-weight:700;color:#7c3aed;margin-bottom:6px;">原币说明</div>
+        <div style="font-size:13px;color:#64748b;">
+          原币是本站的特殊货币，用于用户之间和用户与站长之间进行资源交换。
+          如需获取原币或了解详情，请联系站长咨询。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="redeem-card">
+    <h2>兑换记录</h2>
+    <% if (logs && logs.length > 0) { %>
+      <div class="log-list">
+        <% logs.forEach(function(log) { %>
+          <article class="log-card">
+            <div class="log-card-row">
+              <span class="log-card-label">兑换码</span>
+              <span class="log-card-value"><span class="badge"><%= log.code %></span></span>
+            </div>
+            <div class="log-card-row">
+              <span class="log-card-label">获得奖励</span>
+              <span class="log-card-value">+<%= log.reward_value || log.exp_value %><% 
+              var rt = (log.reward_type || "exp");
+              if (rt === "vip") { %> (VIP会员)<%
+              } else if (rt === "points") { %> (积分)<%
+              } else { %> (经验值)<%
+              } %></span>
+            </div>
+            <div class="log-card-row">
+              <span class="log-card-label">时间</span>
+              <span class="log-card-value"><%= new Date(log.created_at).toLocaleString('zh-CN') %></span>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+      <div class="log-table-wrap">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>兑换码</th>
+            <th>获得奖励</th>
+            <th>时间</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% logs.forEach(function(log) { %>
+            <tr>
+              <td data-label="兑换码"><span class="badge"><%= log.code %></span></td>
+              <td data-label="获得奖励">+<%= log.reward_value || log.exp_value %><%= (log.reward_type || "exp") === "vip" ? " (VIP)" : (log.reward_type || "exp") === "points" ? " (积分)" : " (经验值)" %></td>
+              <td data-label="时间"><%= new Date(log.created_at).toLocaleString('zh-CN') %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+      </div>
+    <% } else { %>
+      <div class="empty">暂无兑换记录</div>
+    <% } %>
+  </section>
+</div>
+
+<script>
+async function redeem() {
+  const input = document.getElementById('redeemCode');
+  const btn = document.getElementById('redeemBtn');
+  const code = String(input.value || '').trim().toUpperCase();
+
+  if (!code) {
+    showAlert('请输入兑换码', 'error');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '兑换中...';
+
+  try {
+    const r = await fetch('/api/redeem', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code })
+    });
+    const d = await r.json();
+    if (d.success) {
+      showAlert(d.message || '兑换成功', 'success');
+      input.value = '';
+      setTimeout(() => location.reload(), 1200);
+    } else {
+      showAlert(d.message || '兑换失败', 'error');
+    }
+  } catch (err) {
+    showAlert('兑换失败', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '兑换';
+  }
+}
+
+function showAlert(msg, type) {
+  const box = document.getElementById('alert');
+  box.className = 'alert alert-' + type;
+  box.textContent = msg;
+}
+
+async function exchangeCoins() {
+    var type = document.getElementById('exchangeType').value;
+    var val = parseInt(document.getElementById('exchangeValue').value) || 100;
+    var btn = document.querySelector('[onclick="exchangeCoins()"]');
+    var result = document.getElementById('exchangeResult');
+    btn.disabled = true;
+    btn.textContent = '处理中...';
+    result.innerHTML = '';
+    try {
+        var resp = await fetch('/api/redeem/exchange', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({rewardType: type, rewardValue: val})
+        });
+        var data = await resp.json();
+        if (data.success) {
+            result.innerHTML = '<div style="padding:10px;background:#ecfdf5;border-radius:10px;color:#047857;font-size:13px;">兑换成功！获得了 <strong>' + data.code + '</strong> 兑换码，已扣除 ' + data.coinCost + ' 原币。请在上方输入框中兑换。</div>';
+        } else {
+            result.innerHTML = '<div style="padding:10px;background:#fef2f2;border-radius:10px;color:#b91c1c;font-size:13px;">' + (data.message || '兑换失败') + '</div>';
+        }
+    } catch(e) {
+        result.innerHTML = '<div style="padding:10px;background:#fef2f2;border-radius:10px;color:#b91c1c;font-size:13px;">网络错误</div>';
+    }
+    btn.disabled = false;
+    btn.textContent = '原币兑换';
+}
+</script>
+
+<%- include('footer') %>
+</body>
+</html>

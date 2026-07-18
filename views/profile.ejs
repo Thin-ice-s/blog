@@ -1,0 +1,310 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .profile-page { display:flex; flex-direction:column; gap:18px; }
+    .profile-grid { display:grid; grid-template-columns:360px minmax(0,1fr); gap:20px; align-items:start; }
+    .profile-card { background:#fff; border-radius:18px; overflow:hidden; box-shadow:0 10px 28px rgba(15,23,42,0.06); border:1px solid rgba(102,126,234,0.08); }
+    .profile-card--overview { position:sticky; top:90px; }
+    .profile-card-header { min-height:122px; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); position:relative; }
+    .profile-avatar-wrap { position:absolute; left:50%; bottom:-50px; transform:translateX(-50%); width:100px; height:100px; border-radius:50%; border:4px solid #fff; overflow:hidden; background:#dbeafe; cursor:pointer; transition:transform .2s ease, filter .2s ease; box-shadow:0 10px 24px rgba(15,23,42,0.16); }
+    .profile-avatar-wrap:hover { transform:translateX(-50%) scale(1.02); filter:brightness(.92); }
+    .profile-avatar-wrap img { width:100%; height:100%; object-fit:cover; }
+    .avatar-placeholder { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:800; color:#fff; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); }
+    .profile-info { padding:66px 24px 24px; text-align:center; }
+    .profile-info h2 { margin:0; font-size:24px; line-height:1.2; color:#111827; }
+    .username-tag { margin-top:6px; font-size:13px; color:#64748b; }
+    .role-badge { display:inline-flex; align-items:center; justify-content:center; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; margin-top:12px; }
+    .role-badge.admin { background:#fff7ed; color:#c2410c; }
+    .role-badge.moderator { background:#eff6ff; color:#2563eb; }
+    .role-badge.user { background:#ecfdf5; color:#047857; }
+    .profile-meta { margin-top:16px; display:grid; gap:10px; text-align:left; }
+    .profile-meta-item { display:flex; justify-content:space-between; gap:12px; color:#475569; font-size:13px; padding:10px 12px; border-radius:12px; background:#f8fafc; }
+    .profile-meta-item strong { color:#111827; font-weight:700; }
+    .profile-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:18px; border-top:1px solid #eef2f7; background:#fbfcff; }
+    .profile-stat { padding:16px 8px; text-align:center; }
+    .profile-stat + .profile-stat { border-left:1px solid #eef2f7; }
+    .profile-stat-num { font-size:22px; font-weight:800; color:#4f46e5; line-height:1.1; }
+    .profile-stat-label { margin-top:4px; font-size:12px; color:#64748b; }
+    .edit-section { padding:24px; }
+    .edit-section h3 { margin:0 0 18px; font-size:18px; color:#111827; }
+    .edit-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .edit-field { display:flex; flex-direction:column; gap:6px; }
+    .edit-field--full { grid-column:1 / -1; }
+    .edit-field > label { font-size:13px; font-weight:700; color:#334155; }
+    .edit-field input:not([type="checkbox"]), .edit-field textarea { width:100%; padding:11px 14px; border:1px solid #dbe3f2; border-radius:12px; font-size:14px; font-family:inherit; color:#111827; background:#fff; transition:border-color .2s ease, box-shadow .2s ease; box-sizing:border-box; }
+    .edit-field input:focus, .edit-field textarea:focus { outline:none; border-color:#667eea; box-shadow:0 0 0 3px rgba(102,126,234,0.12); }
+    .edit-field input:disabled { background:#f8fafc; color:#94a3b8; }
+    .edit-field textarea { resize:vertical; min-height:108px; }
+    .edit-note { padding:12px 14px; border-radius:12px; background:#f8fafc; border:1px solid #e2e8f0; color:#475569; font-size:13px; }
+    .edit-note-title { display:block; margin-bottom:8px; font-size:13px; font-weight:700; color:#334155; }
+    .edit-actions { display:flex; gap:12px; margin-top:22px; padding-top:18px; border-top:1px solid #eef2f7; }
+    #alert { display:none; padding:12px 16px; border-radius:12px; font-size:14px; }
+    .alert-success { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
+    .alert-error { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; }
+    .avatar-upload-input { display:none; }
+    .privacy-group { display:grid; gap:8px; }
+    .privacy-option { display:flex; align-items:center; gap:8px; justify-content:flex-start; width:100%; padding:4px 0; font-size:13px; color:#334155; }
+    .privacy-option input { width:auto; flex-shrink:0; }
+    .meta-line { margin-top:14px; color:#94a3b8; font-size:12px; }
+    @media (max-width:1024px) { .profile-grid { grid-template-columns:1fr; } .profile-card--overview { position:static; } }
+    @media (max-width:768px) {
+      .profile-page { gap: 14px; }
+      .edit-grid { grid-template-columns:1fr; }
+      .profile-info { padding-left:18px; padding-right:18px; }
+      .edit-section { padding:18px; }
+      .profile-card { border-radius: 16px; }
+      .profile-meta-item { flex-direction: column; align-items: flex-start; }
+      .edit-actions { flex-direction: column; }
+      .edit-actions .btn { width: 100%; justify-content: center; }
+    }
+    @media (max-width:480px) {
+      .profile-info h2 { font-size: 21px; }
+      .profile-stats { grid-template-columns: 1fr; }
+      .profile-stat + .profile-stat { border-left: none; border-top:1px solid #eef2f7; }
+      .profile-avatar-wrap { width: 88px; height: 88px; bottom: -44px; }
+      .profile-info { padding-top: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <%- include('nav') %>
+
+  <% 
+    const pv = typeof profileView !== 'undefined' && profileView ? profileView : {};
+    const user = pv.profileUser || {};
+    const currentLevel = Number.isFinite(Number(pv.currentLevel)) ? Number(pv.currentLevel) : Number(user.level || 1);
+    const currentExp = Number.isFinite(Number(pv.currentExp)) ? Number(pv.currentExp) : Number(user.exp || 0);
+    const nextLevelExp = Number.isFinite(Number(pv.nextLevelExp)) ? Number(pv.nextLevelExp) : currentLevel * 100;
+    const currentLevelStartExp = Number.isFinite(Number(pv.currentLevelStartExp)) ? Number(pv.currentLevelStartExp) : Math.max(0, (currentLevel - 1) * 100);
+    const expProgress = Number.isFinite(Number(pv.expProgress)) ? Number(pv.expProgress) : Math.max(0, currentExp - currentLevelStartExp);
+    const expProgressPercent = Number.isFinite(Number(pv.expProgressPercent)) ? Number(pv.expProgressPercent) : Math.max(0, Math.min(100, Math.floor((expProgress / 100) * 100)));
+    const expToNextLevel = Number.isFinite(Number(pv.expToNextLevel)) ? Number(pv.expToNextLevel) : Math.max(0, nextLevelExp - currentExp);
+    const postCount = Number.isFinite(Number(pv.postCount)) ? Number(pv.postCount) : 0;
+    const followerCount = Number.isFinite(Number(pv.followerCount)) ? Number(pv.followerCount) : 0;
+    const followingCount = Number.isFinite(Number(pv.followingCount)) ? Number(pv.followingCount) : 0;
+  %>
+
+  <div class="full-width-container">
+    <div class="profile-page">
+      <div class="page-header">
+        <h1><%= title %></h1>
+      </div>
+
+      <div id="alert"></div>
+
+      <div class="profile-grid">
+        <div class="profile-card profile-card--overview">
+          <div class="profile-card-header">
+            <div class="profile-avatar-wrap" onclick="document.getElementById('avatarInput').click()" title="点击更换头像">
+              <% if (user.avatar) { %>
+                <img src="<%= user.avatar %>" alt="头像">
+              <% } else { %>
+                <div class="avatar-placeholder"><%= (user.nickname || user.username || 'U').charAt(0).toUpperCase() %></div>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="profile-info">
+            <h2><%= user.nickname || user.username || '未命名用户' %></h2>
+            <div class="username-tag">用户ID：<%= user.username || 'unknown' %></div>
+            <span class="role-badge <%= user.role || 'user' %>"><%= user.role === 'admin' ? '管理员' : user.role === 'moderator' ? '版主' : '会员' %></span>
+
+            <div class="profile-meta">
+              <div class="profile-meta-item"><span>邮箱</span><strong><%= user.email || '未填写' %></strong></div>
+              <div class="profile-meta-item"><span>手机</span><strong><%= user.phone || '未填写' %></strong></div>
+              <div class="profile-meta-item"><span>所在地</span><strong><%= user.location || '未填写' %></strong></div>
+              <div class="profile-meta-item"><span>简介</span><strong><%= user.bio || '暂未填写' %></strong></div>
+            </div>
+
+            <div class="profile-stats">
+              <div class="profile-stat"><div class="profile-stat-num"><%= postCount %></div><div class="profile-stat-label">帖子</div></div>
+              <div class="profile-stat"><div class="profile-stat-num"><%= followerCount %></div><div class="profile-stat-label">粉丝</div></div>
+              <div class="profile-stat"><div class="profile-stat-num"><%= followingCount %></div><div class="profile-stat-label">关注</div></div>
+            </div>
+
+            <div style="margin-top:18px;padding:14px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;text-align:left;">
+              <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#475569;margin-bottom:10px;"><span>当前等级</span><strong style="color:#111827;">Lv.<%= currentLevel %></strong></div>
+              <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#475569;margin-bottom:10px;"><span>当前经验</span><strong style="color:#111827;"><%= currentExp %> / <%= nextLevelExp %></strong></div>
+              <div style="height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden;"><div style="width:<%= expProgressPercent %>%;height:100%;border-radius:999px;background:linear-gradient(135deg,#667eea 0%,#4f46e5 100%);transition:width .2s ease;"></div></div>
+              <div style="display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:12px;color:#64748b;"><span>已获得 <%= expProgress %> 经验</span><span>距离下一级还差 <%= expToNextLevel %> 经验</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card">
+          <div class="edit-section">
+            <h3>编辑资料</h3>
+
+            <input type="file" id="avatarInput" class="avatar-upload-input" accept="image/*" onchange="uploadAvatar()">
+
+            <div class="edit-grid">
+              <div class="edit-field">
+                <label for="username">用户ID</label>
+                <input type="text" id="username" value="<%= user.username || '' %>" disabled>
+              </div>
+
+              <div class="edit-field">
+                <label for="nickname">昵称</label>
+                <input type="text" id="nickname" value="<%= user.nickname || '' %>" placeholder="输入你的昵称">
+              </div>
+
+              <div class="edit-field">
+                <label for="email">邮箱</label>
+                <input type="email" id="email" value="<%= user.email || '' %>" placeholder="your@email.com">
+              </div>
+
+              <div class="edit-field">
+                <label for="phone">手机号码</label>
+                <input type="tel" id="phone" value="<%= user.phone || '' %>" placeholder="请输入 11 位手机号">
+              </div>
+
+              <div class="edit-field">
+                <label for="location">所在地</label>
+                <input type="text" id="location" value="<%= user.location || '' %>" placeholder="例如：中国 北京">
+              </div>
+
+              <div class="edit-field edit-field--full">
+                <label for="bio">个人简介</label>
+                <textarea id="bio" placeholder="介绍一下自己"><%= user.bio || '' %></textarea>
+              </div>
+
+              <% if (user.security_question) { %>
+              <div class="edit-field edit-field--full">
+                <div class="edit-note">
+                  <div class="edit-note-title">密保问题</div>
+                  <div style="font-size:14px;color:#475569;margin-bottom:10px;"><%= user.security_question %></div>
+                  <input type="text" id="securityAnswer" placeholder="修改密码时需要验证密保答案">
+                  <small style="display:block;margin-top:8px;color:#94a3b8;">修改密码时需要验证密保答案。</small>
+                </div>
+              </div>
+              <% } %>
+
+              <div class="edit-field edit-field--full">
+                <div class="edit-note">
+                  <div class="edit-note-title" style="margin-bottom:10px;">隐私设置</div>
+                  <%
+                    var ps = {};
+                    try { ps = JSON.parse(user.privacy_settings || '{}'); } catch (e) {}
+                    var hideEmail = ps.hideEmail || false;
+                    var hidePhone = ps.hidePhone || false;
+                    var hideLevel = ps.hideLevel || false;
+                    var hideLocation = ps.hideLocation || false;
+                    var hideBio = ps.hideBio || false;
+                  %>
+                  <div class="privacy-group">
+                    <label class="privacy-option"><input type="checkbox" id="hideEmail" <%= hideEmail ? 'checked' : '' %>>隐藏邮箱地址</label>
+                    <label class="privacy-option"><input type="checkbox" id="hidePhone" <%= hidePhone ? 'checked' : '' %>>隐藏手机号码</label>
+                    <label class="privacy-option"><input type="checkbox" id="hideLevel" <%= hideLevel ? 'checked' : '' %>>隐藏等级信息</label>
+                    <label class="privacy-option"><input type="checkbox" id="hideLocation" <%= hideLocation ? 'checked' : '' %>>隐藏所在地</label>
+                    <label class="privacy-option"><input type="checkbox" id="hideBio" <%= hideBio ? 'checked' : '' %>>隐藏个人简介</label>
+                  </div>
+                  <small style="display:block;margin-top:8px;color:#94a3b8;">管理员始终可以查看完整资料。</small>
+                </div>
+              </div>
+
+              <div class="edit-field edit-field--full meta-line">注册时间：<%= user.created_at ? new Date(user.created_at).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }) : '未记录' %></div>
+            </div>
+
+            <div class="edit-actions">
+              <button class="btn btn-primary" onclick="saveProfile()">保存修改</button>
+              <a class="btn btn-secondary" href="/wallet" style="text-decoration:none; display:inline-flex; align-items:center;">账户积分与 VIP 中心</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%- include('footer') %>
+
+  <script>
+    function showAlert(msg, type) {
+      const el = document.getElementById('alert');
+      el.className = 'alert-' + type;
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__profileAlertTimer);
+      window.__profileAlertTimer = setTimeout(() => {
+        el.style.display = 'none';
+      }, 4000);
+    }
+
+    async function saveProfile() {
+      const nickname = document.getElementById('nickname').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const bio = document.getElementById('bio').value.trim();
+      const location = document.getElementById('location').value.trim();
+      const securityAnswerEl = document.getElementById('securityAnswer');
+      const securityAnswer = securityAnswerEl ? securityAnswerEl.value.trim() : '';
+      const privacySettings = JSON.stringify({
+        hideEmail: document.getElementById('hideEmail').checked,
+        hidePhone: document.getElementById('hidePhone').checked,
+        hideLevel: document.getElementById('hideLevel').checked,
+        hideLocation: document.getElementById('hideLocation').checked,
+        hideBio: document.getElementById('hideBio').checked
+      });
+
+      if (!nickname) {
+        showAlert('昵称不能为空。', 'error');
+        return;
+      }
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        showAlert('请输入有效的手机号。', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/user/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nickname, email, phone, bio, location, securityAnswer, privacySettings })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showAlert(data.message || '资料已更新。', 'success');
+          setTimeout(() => location.reload(), 800);
+        } else {
+          showAlert(data.message || '保存失败。', 'error');
+        }
+      } catch (err) {
+        showAlert('保存失败，请检查网络。', 'error');
+      }
+    }
+
+    async function uploadAvatar() {
+      const input = document.getElementById('avatarInput');
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showAlert('头像文件不能超过 2MB。', 'error');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('avatar', file);
+
+      try {
+        const res = await fetch('/api/upload/avatar', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (data.success) {
+          showAlert(data.message || '头像上传成功。', 'success');
+          location.reload();
+        } else {
+          showAlert(data.message || '上传失败。', 'error');
+        }
+      } catch (err) {
+        showAlert('上传失败，请检查网络。', 'error');
+      }
+    }
+  </script>
+</body>
+</html>

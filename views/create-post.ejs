@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title %></title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--page-bg);color:var(--page-text)}
+.editor-wrapper{max-width:1800px;margin:0 auto;padding:20px}
+.editor-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.editor-header h1{font-size:24px;color:#333}
+
+/* 工具栏 */
+.editor-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;background:white;padding:15px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.06);position:sticky;top:80px;z-index:50}
+.toolbar-btn{padding:8px 14px;border:1px solid #e0e0e0;border-radius:6px;background:white;cursor:pointer;font-size:13px;transition:all .2s;display:flex;align-items:center;gap:5px}
+.toolbar-btn:hover{background:#f0f4ff;border-color:#667eea;color:#667eea}
+
+/* 模块列表 */
+.module-list{display:flex;flex-direction:column;gap:12px;min-height:200px;padding:10px}
+.module-item{background:white;border-radius:10px;border:2px solid transparent;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.module-item:hover{border-color:#667eea}
+.module-item.dragging{opacity:.5;border:2px dashed #667eea}
+.module-item.drag-over{border-color:#43e97b}
+.module-header{display:flex;align-items:center;gap:8px;padding:10px 15px;border-bottom:1px solid #f5f5f5;background:#fafafa;border-radius:10px 10px 0 0;cursor:grab;user-select:none}
+.module-header:active{cursor:grabbing}
+.module-type-label{font-size:12px;color:#999;font-weight:600}
+.module-actions{margin-left:auto;display:flex;gap:5px}
+.module-action-btn{padding:4px 8px;border:none;background:transparent;cursor:pointer;border-radius:4px;font-size:12px;color:#666}
+.module-action-btn:hover{background:#e0e0e0}
+.module-action-btn.delete:hover{background:#ffe0e0;color:#ff6b6b}
+.module-body{padding:15px}
+.module-body textarea,.module-body input[type="text"]{width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px;font-family:inherit}
+.module-body textarea:focus,.module-body input[type="text"]:focus{outline:none;border-color:#667eea}
+.module-body textarea{resize:vertical;min-height:100px}
+.module-body input[type="text"]{margin-bottom:8px}
+
+/* 图片 */
+.image-preview-area{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px 0;
+  margin-bottom:10px;
+}
+.image-preview-area.image-align-left{justify-content:flex-start}
+.image-preview-area.image-align-center{justify-content:center}
+.image-preview-area.image-align-right{justify-content:flex-end}
+.image-preview-image{
+  display:block;
+  max-width:100%;
+  border-radius:10px;
+  max-height:720px;
+  object-fit:contain;
+  box-shadow:0 8px 22px rgba(15,23,42,.08);
+  cursor:zoom-in;
+}
+.image-preview-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:8px;
+}
+.image-align-select{
+  min-width:130px;
+  padding:8px 10px;
+  border:1px solid #ddd;
+  border-radius:6px;
+  font-size:13px;
+  background:#fff;
+}
+
+/* 视频 */
+.video-preview iframe{width:100%;aspect-ratio:16 / 9;min-height:520px;border-radius:6px;border:none}
+
+/* 投票 */
+.vote-options{display:flex;flex-direction:column;gap:8px}
+.vote-option-row{display:flex;gap:8px;align-items:center}
+.vote-option-row input{flex:1;margin-bottom:0}
+.add-vote-btn{padding:6px 12px;border:1px dashed #667eea;color:#667eea;background:transparent;border-radius:6px;cursor:pointer;font-size:13px;margin-top:8px}
+
+/* 封面 */
+.cover-preview{width:100%;min-height:240px;aspect-ratio:16 / 10;border-radius:12px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;color:#999;margin-bottom:10px;background-size:contain;background-repeat:no-repeat;background-position:center;padding:18px}
+.image-preview-area{display:flex;align-items:center;justify-content:center;padding:8px 0}
+.image-preview-area.image-align-left{justify-content:flex-start}
+.image-preview-area.image-align-center{justify-content:center}
+.image-preview-area.image-align-right{justify-content:flex-end}
+.image-preview-area img{max-width:100%;border-radius:10px;box-shadow:0 8px 22px rgba(15,23,42,.08);cursor:zoom-in}
+.compare-side-label{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#eef2ff;color:#4f46e5;margin-bottom:8px}
+.compare-side-label.source{background:#ecfdf5;color:#166534}
+.compare-side-label.target{background:#fff7ed;color:#9a3412}
+.access-preview-card{border:1px solid #d8e0ef;border-radius:12px;background:linear-gradient(135deg,#f8fbff 0%,#eef4ff 100%);padding:16px}
+.access-preview-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:10px}
+.access-preview-badge.public{background:#e8f5e9;color:#2e7d32}
+.access-preview-badge.vip{background:#fff8e1;color:#b26a00}
+.access-preview-badge.paid{background:#fff1f2;color:#be123c}
+.access-preview-summary{font-size:13px;color:#475569;line-height:1.7}
+.access-preview-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.access-preview-controls .form-group{margin-bottom:0}
+.access-preview-controls .form-group label{font-size:12px}
+
+/* 分割线 */
+.separator-line{display:flex;align-items:center;gap:10px;color:#999;font-size:13px}
+.separator-line::before,.separator-line::after{content:'';flex:1;height:1px;background:#ddd}
+
+/* 代码 */
+.code-block textarea{font-family:Consolas,Monaco,monospace;background:#1e1e1e;color:#d4d4d4}
+.code-block-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.code-block-badge{font-size:12px;font-weight:700;color:#667eea;background:#eef2ff;border:1px solid #d8e2ff;border-radius:999px;padding:4px 10px}
+.code-copy-btn{padding:6px 12px;border:none;border-radius:6px;background:#667eea;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.code-copy-btn:hover{background:#5568d3}
+
+/* 表格 */
+.table-editor{display:flex;flex-direction:column;gap:8px}
+.table-row{display:flex;gap:8px;align-items:center}
+.table-row input{flex:1;margin-bottom:0}
+.table-controls{display:flex;gap:8px;margin-top:8px}
+.table-controls button{padding:6px 12px;border:1px solid #ddd;background:white;border-radius:4px;cursor:pointer;font-size:12px}
+
+/* 对比 */
+.compare-images{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare-image-box{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+/* 文件 */
+.file-upload-area{border:2px dashed #ddd;border-radius:8px;padding:30px;text-align:center;color:#999;cursor:pointer}
+.file-upload-area:hover{border-color:#667eea;color:#667eea;background:#f0f4ff}
+
+/* 草稿通知 */
+.draft-notice{background:#fff3cd;border:1px solid #ffd699;border-radius:8px;padding:12px 16px;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center}
+.draft-notice button{padding:6px 12px;border:none;border-radius:4px;cursor:pointer;font-size:13px}
+
+/* 宣传奖励 */
+.promo-section{background:#f0f4ff;border-radius:10px;padding:15px;margin-top:15px}
+.promo-checkbox{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.promo-checkbox input{width:18px;height:18px}
+.promo-fields{display:none;flex-direction:column;gap:10px}
+.promo-fields.show{display:flex}
+
+/* 提交按钮 */
+.submit-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px;align-items:stretch}
+.submit-actions button{padding:12px 24px;border:none;border-radius:6px;font-size:15px;cursor:pointer;font-weight:600;width:100%}
+.btn-primary{background:#667eea;color:white}
+.btn-primary:hover{background:#5568d3}
+.btn-secondary{background:#6c757d;color:white}
+.btn-secondary:hover{background:#5a6268}
+.btn-preview{background:#f0f4ff;color:#667eea;border:1px solid #667eea}
+
+.publish-hint-float{
+  position:fixed;
+  top:110px;
+  right:20px;
+  width:min(360px, calc(100vw - 32px));
+  background:rgba(255,255,255,.96);
+  border:1px solid #d6def7;
+  border-radius:18px;
+  box-shadow:0 18px 45px rgba(15,23,42,.16);
+  backdrop-filter: blur(10px);
+  z-index:120;
+  padding:14px 14px 12px;
+}
+.publish-hint-header{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:10px;
+}
+.publish-hint-title{
+  font-size:15px;
+  font-weight:800;
+  color:#0f172a;
+}
+.publish-hint-subtitle{
+  margin-top:4px;
+  font-size:12px;
+  color:#64748b;
+}
+.publish-hint-toggle{
+  border:none;
+  background:#eef2ff;
+  color:#4f46e5;
+  border-radius:999px;
+  padding:6px 10px;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:700;
+}
+.publish-hint-summary{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:#f8fafc;
+  color:#334155;
+  font-size:13px;
+  line-height:1.5;
+}
+.publish-hint-summary.ok{
+  background:#ecfdf5;
+  color:#166534;
+}
+.publish-hint-summary.warn{
+  background:#fff7ed;
+  color:#9a3412;
+}
+.publish-hint-list{
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:12px;
+}
+.publish-hint-item{
+  display:flex;
+  gap:8px;
+  align-items:flex-start;
+  padding:8px 10px;
+  border-radius:10px;
+  background:#f8fafc;
+  font-size:13px;
+  line-height:1.5;
+}
+.publish-hint-item.pass{
+  background:#f0fdf4;
+  color:#166534;
+}
+.publish-hint-item.fail{
+  background:#fef2f2;
+  color:#991b1b;
+}
+.publish-hint-icon{
+  flex:0 0 auto;
+  width:18px;
+  text-align:center;
+}
+.publish-hint-label{
+  flex:1;
+}
+.publish-hint-empty{
+  margin-top:10px;
+  font-size:12px;
+  color:#64748b;
+  line-height:1.5;
+}
+.publish-hint-collapsed .publish-hint-list,
+.publish-hint-collapsed .publish-hint-empty{
+  display:none;
+}
+.publish-hint-collapsed .publish-hint-summary{
+  margin-bottom:0;
+}
+
+@media (max-width: 768px){
+  .editor-wrapper{padding-left:16px;padding-right:16px;}
+  .submit-actions button{width:100%;}
+  .editor-toolbar{top:70px;}
+  .publish-hint-float{
+    left:16px;
+    right:16px;
+    top:auto;
+    bottom:16px;
+    width:auto;
+  }
+}
+
+/* 通用 */
+.form-group{margin-bottom:15px}
+.form-group label{display:block;margin-bottom:6px;font-weight:600;font-size:14px;color:#333}
+.form-group input,.form-group select{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:6px;font-size:14px}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#667eea}
+.hidden{display:none!important}
+.alert{padding:12px 16px;border-radius:6px;margin-bottom:15px;display:flex;align-items:center;gap:8px;font-size:14px}
+.alert-success{background:#e0f7e0;color:#2e7d32;border:1px solid #a5d6a7}
+.alert-error{background:#ffe0e0;color:#d32f2f;border:1px solid #ff9999}
+
+/* 缩放滑杆 */
+.scale-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.scale-row span{font-size:12px;color:#999}
+.scale-row input[type=range]{flex:1}
+.scale-value{font-size:12px;color:#999;min-width:35px}
+</style>
+</head>
+<body>
+<%- include('nav') %>
+
+<div class="editor-wrapper">
+  <div class="editor-header">
+    <h1 id="pageTitle">发布新帖子</h1>
+    <div id="draftStatus" style="font-size:13px;color:#999;"></div>
+  </div>
+
+  <!-- 草稿恢复 -->
+  <div id="draftNotice" class="draft-notice hidden">
+    <span>检测到有未保存的草稿，是否恢复？</span>
+    <div>
+      <button onclick="restoreDraft()" style="background:#667eea;color:white;">恢复草稿</button>
+      <button onclick="discardDraft()" style="background:#e0e0e0;color:#666;">丢弃</button>
+    </div>
+  </div>
+
+  <div id="alert" class="hidden"></div>
+  <div id="publishHint" class="publish-hint-float">
+    <div class="publish-hint-header">
+      <div>
+        <div class="publish-hint-title">发布要求</div>
+        <div class="publish-hint-subtitle">满足后才可以提交</div>
+      </div>
+      <button type="button" class="publish-hint-toggle" onclick="togglePublishHint()">收起</button>
+    </div>
+    <div id="publishHintSummary" class="publish-hint-summary"></div>
+    <ul id="publishHintList" class="publish-hint-list"></ul>
+    <div id="publishHintEmpty" class="publish-hint-empty">正在加载校验规则。</div>
+  </div>
+
+  <!-- 标题 + 分类 + 封面 -->
+  <div class="card" style="margin-bottom:15px;padding:20px;">
+    <div class="form-group">
+      <label for="title">帖子标题 *</label>
+      <input type="text" id="title" placeholder="请输入标题（5-100字）" maxlength="100">
+    </div>
+    <div class="form-group">
+      <label for="category">分类 *</label>
+      <select id="category">
+        <option value="">选择分类</option>
+        <% categories.forEach(cat => { %>
+        <option
+          value="<%= cat.id %>"
+          <%= cat.can_access ? '' : 'disabled' %>
+          title="<%= cat.access_reason || cat.access_label || '' %>"
+        >
+          <%= cat.icon %> <%= cat.name %> - <%= cat.access_label || '公开板块' %><%= cat.can_access ? '' : '（不可选）' %>
+        </option>
+        <% }) %>
+      </select>
+      <div style="margin-top:8px;font-size:12px;color:#64748b;line-height:1.6;">
+        付费资源和 VIP 板块会根据当前账号权限自动禁用。若需要发布到这些板块，先完成开通或登录对应账号。
+      </div>
+    </div>
+    <div class="form-group">
+      <label>封面图 *</label>
+      <div id="coverPreview" class="cover-preview">点击上传封面图</div>
+      <input type="file" id="coverInput" accept="image/*" style="display:none" onchange="uploadCover()">
+      <button class="btn-secondary" style="padding:8px 16px;font-size:13px;" onclick="document.getElementById('coverInput').click()">选择封面图</button>
+      <button id="clearCover" class="hidden" style="padding:8px 16px;font-size:13px;background:#ff6b6b;color:white;border:none;border-radius:4px;cursor:pointer;margin-left:8px;" onclick="clearCover()">清除封面</button>
+    </div>
+  </div>
+
+  <!-- 积木工具栏 -->
+  <div class="editor-toolbar" id="toolbar">
+    <button class="toolbar-btn" onclick="addModule('title')">🏷️ 标题</button>
+    <button class="toolbar-btn" onclick="addModule('text')">📝 文字</button>
+    <button class="toolbar-btn" onclick="addModule('access')">💰 付费</button>
+    <button class="toolbar-btn" onclick="addModule('image')">🖼️ 图片</button>
+    <button class="toolbar-btn" onclick="addModule('video')">🎬 视频</button>
+    <button class="toolbar-btn" onclick="addModule('vote')">📊 投票</button>
+    <button class="toolbar-btn" onclick="addModule('file')">📎 文件</button>
+    <button class="toolbar-btn" onclick="addModule('divider')">➖ 分割线</button>
+    <button class="toolbar-btn" onclick="addModule('code')">💻 代码</button>
+    <button class="toolbar-btn" onclick="addModule('compare')">⚖️ 对比</button>
+    <button class="toolbar-btn" onclick="addModule('table')">📋 表格</button>
+  </div>
+
+  <!-- 模块容器 -->
+  <div class="module-list" id="moduleList"></div>
+
+  <!-- 宣传奖励 -->
+  <div class="promo-section">
+    <div class="promo-checkbox">
+      <input type="checkbox" id="applyPromo" onchange="togglePromo()">
+      <label for="applyPromo" style="font-weight:600;cursor:pointer;">申请宣传奖励</label>
+    </div>
+    <div class="promo-fields" id="promoFields">
+      <div class="form-group">
+        <label>宣传平台（如：知乎、B站、小红书、微信群等）</label>
+        <input type="text" id="promoPlatforms" placeholder="填写宣传平台，多个用逗号分隔">
+      </div>
+      <div class="form-group">
+        <label>宣传描述（链接或详细说明）</label>
+        <textarea id="promoDescription" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-family:inherit;min-height:80px;resize:vertical;" placeholder="请描述你在哪里进行了宣传，可以提供链接或截图说明"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 操作按钮 -->
+  <div class="submit-actions">
+    <button class="btn-primary" onclick="submitPost()">发布帖子</button>
+    <button class="btn-preview" onclick="previewPost()">预览效果</button>
+    <button class="btn-secondary" onclick="saveDraft()">保存草稿</button>
+    <button class="btn-secondary" onclick="location.href='/'">返回首页</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  全局状态
+// ============================================================
+let modules = [];
+let coverImageUrl = '';
+let dragSrcIndex = null;
+let postAccessConfig = {
+  accessType: 'public',
+  vipLevelRequired: 0,
+  purchasePrice: 0
+};
+const DRAFT_KEY = 'forum_post_draft';
+const PREVIEW_KEY = 'forum_post_preview';
+
+// 编辑模式数据（由服务器通过 EJS 注入）
+<% if (typeof editPost !== 'undefined' && editPost) { %>
+  window._editPostData = <%- JSON.stringify(editPost) %>;
+<% } else { %>
+  window._editPostData = null;
+<% } %>
+
+// ============================================================
+//  初始化
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  if (window._editPostData) {
+    // === 编辑模式 ===
+    const data = window._editPostData;
+    postAccessConfig = normalizeAccessConfig({
+      accessType: data.accessType,
+      vipLevelRequired: data.vipLevelRequired,
+      purchasePrice: data.purchasePrice
+    });
+    document.getElementById('pageTitle').textContent = '编辑帖子';
+    document.querySelector('.btn-primary').textContent = '保存修改';
+
+    document.getElementById('title').value = data.title || '';
+    if (data.categoryId) document.getElementById('category').value = data.categoryId;
+    if (data.coverImage) {
+      coverImageUrl = data.coverImage;
+      document.getElementById('coverPreview').style.backgroundImage = `url(${coverImageUrl})`;
+      document.getElementById('coverPreview').textContent = '';
+      document.getElementById('clearCover').classList.remove('hidden');
+    }
+    // 加载 blocks
+    if (data.blocks && Array.isArray(data.blocks) && data.blocks.length > 0) {
+      modules = normalizeModuleIds(JSON.parse(JSON.stringify(data.blocks))); // 深拷贝
+      ensureAccessModuleFromConfig(postAccessConfig);
+      renderModules();
+    } else {
+      // blocks 为空或不存在 -> 默认模块
+      addModule('title');
+      addModule('text');
+    }
+  } else {
+    // === 新建模式 ===
+    checkDraft();
+    if (modules.length === 0) {
+      addModule('title');
+      addModule('text');
+    }
+  }
+
+  // 自动保存定时器（每 30 秒）
+  bindPublishHintLiveUpdates();
+  updatePublishHint();
+
+  setInterval(autoSave, 30000);
+});
+
+// ============================================================
+//  草稿
+// ============================================================
+function checkDraft() {
+  const draft = localStorage.getItem(DRAFT_KEY);
+  if (draft) document.getElementById('draftNotice').classList.remove('hidden');
+}
+
+function restoreDraft() {
+  const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}');
+  postAccessConfig = normalizeAccessConfig(draft.accessConfig || postAccessConfig);
+  if (draft.title) document.getElementById('title').value = draft.title;
+  if (draft.categoryId) document.getElementById('category').value = draft.categoryId;
+  if (draft.coverImage) {
+    coverImageUrl = draft.coverImage;
+    document.getElementById('coverPreview').style.backgroundImage = `url(${coverImageUrl})`;
+    document.getElementById('coverPreview').textContent = '';
+    document.getElementById('clearCover').classList.remove('hidden');
+  }
+  if (draft.modules && Array.isArray(draft.modules)) {
+    modules = normalizeModuleIds(JSON.parse(JSON.stringify(draft.modules)));
+    ensureAccessModuleFromConfig(postAccessConfig);
+    renderModules();
+  }
+  if (draft.applyPromo) {
+    document.getElementById('applyPromo').checked = true;
+    document.getElementById('promoFields').classList.add('show');
+    if (draft.promoPlatforms) document.getElementById('promoPlatforms').value = draft.promoPlatforms;
+    if (draft.promoDescription) document.getElementById('promoDescription').value = draft.promoDescription;
+  }
+  document.getElementById('draftNotice').classList.add('hidden');
+  showAlert('草稿已恢复', 'success');
+}
+
+function discardDraft() {
+  localStorage.removeItem(DRAFT_KEY);
+  document.getElementById('draftNotice').classList.add('hidden');
+}
+
+function saveDraft() {
+  const d = {
+    title: document.getElementById('title').value,
+    categoryId: document.getElementById('category').value,
+    coverImage: coverImageUrl,
+    modules: modules,
+    accessConfig: getEffectiveAccessConfig(),
+    applyPromo: document.getElementById('applyPromo').checked,
+    promoPlatforms: document.getElementById('promoPlatforms').value,
+    promoDescription: document.getElementById('promoDescription').value,
+    savedAt: new Date().toISOString()
+  };
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+}
+
+function autoSave() {
+  if (modules.length > 0 || document.getElementById('title').value.trim()) {
+    saveDraft();
+    updateDraftStatus();
+  }
+}
+
+function updateDraftStatus() {
+  const d = localStorage.getItem(DRAFT_KEY);
+  if (d) {
+    const t = new Date(JSON.parse(d).savedAt).toLocaleString('zh-CN');
+    document.getElementById('draftStatus').textContent = '上次保存: ' + t;
+  }
+}
+
+function normalizeAccessConfig(config = {}) {
+  const accessType = normalizeAccessType(config.accessType);
+  return {
+    accessType,
+    vipLevelRequired: Math.max(0, parseInt(config.vipLevelRequired, 10) || 0),
+    purchasePrice: Math.max(0, parseInt(config.purchasePrice, 10) || 0)
+  };
+}
+
+function normalizeAccessType(raw) {
+  const value = String(raw || '').toLowerCase();
+  return ['public', 'vip', 'paid'].includes(value) ? value : 'public';
+}
+
+function createAccessModule(config = {}) {
+  const normalized = normalizeAccessConfig(config);
+  return {
+    id: Date.now() + Math.random(),
+    type: 'access',
+    accessType: normalized.accessType,
+    vipLevelRequired: normalized.vipLevelRequired,
+    purchasePrice: normalized.purchasePrice
+  };
+}
+
+function ensureAccessModuleFromConfig(config = {}) {
+  const normalized = normalizeAccessConfig(config);
+  const hasCustomAccess = normalized.accessType !== 'public' || normalized.vipLevelRequired > 0 || normalized.purchasePrice > 0;
+  if (!hasCustomAccess) return;
+  if (modules.some(m => m.type === 'access')) return;
+  modules.push(createAccessModule(normalized));
+}
+
+function getEffectiveAccessConfig() {
+  const accessModule = modules.find(m => m.type === 'access');
+  if (accessModule) {
+    return normalizeAccessConfig({
+      accessType: accessModule.accessType,
+      vipLevelRequired: accessModule.vipLevelRequired,
+      purchasePrice: accessModule.purchasePrice
+    });
+  }
+  return normalizeAccessConfig(postAccessConfig);
+}
+
+// ============================================================
+//  模块操作
+// ============================================================
+function addModule(type) {
+  if (type === 'access' && modules.some(m => m.type === 'access')) {
+    showAlert('已经存在付费/VIP 设置模块', 'error');
+    return;
+  }
+  const id = Date.now() + Math.random();
+  const m = { id, type };
+  switch (type) {
+    case 'title':   m.content = ''; m.level = 2; break;
+    case 'text':    m.content = ''; break;
+    case 'access':  m.accessType = getEffectiveAccessConfig().accessType || 'public'; m.vipLevelRequired = getEffectiveAccessConfig().vipLevelRequired || 0; m.purchasePrice = getEffectiveAccessConfig().purchasePrice || 0; break;
+    case 'image': {
+      const imageAlign = ['left', 'center', 'right'].includes(m.imageAlign) ? m.imageAlign : 'center';
+      body = `<div class="image-preview-area image-align-${imageAlign}">${m.imageUrl ? '<img src="'+safeUrl(m.imageUrl)+'" id="img-${m.id}" class="image-preview-image" style="width:'+ (m.imageScale||100) +'%">' : '<div style="color:#999;padding:20px;">暂无图片</div>'}</div>
+              <div class="image-preview-actions">
+                <input type="file" accept="image/*" style="display:none" id="imgIn-${m.id}" onchange="uploadImg(${m.id},this)">
+                <button class="btn-secondary" style="padding:8px 14px;font-size:13px;" onclick="document.getElementById('imgIn-${m.id}').click()">选择图片</button>
+                <input type="text" placeholder="图片地址 URL" value="${m.imageUrl && !m.imageUrl.startsWith('/uploads') ? h(m.imageUrl) : ''}" oninput="updateModule(${m.id},'imageUrl',this.value);updateImgPreview(${m.id},this.value)" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px;">
+                <select class="image-align-select" onchange="updateModule(${m.id},'imageAlign',this.value);renderModules()">
+                  <option value="left"${imageAlign==='left'?' selected':''}>左对齐</option>
+                  <option value="center"${imageAlign==='center'?' selected':''}>居中</option>
+                  <option value="right"${imageAlign==='right'?' selected':''}>右对齐</option>
+                </select>
+              </div>
+              <div class="scale-row">
+                <span>缩放:</span>
+                <input type="range" min="10" max="100" value="${m.imageScale||100}" oninput="updateModule(${m.id},'imageScale',parseInt(this.value));const img=document.getElementById('img-${m.id}');if(img){img.style.width=this.value+'%';}this.nextElementSibling.textContent=this.value+'%'">
+                <span class="scale-value">${m.imageScale||100}%</span>
+              </div>
+              <input type="text" placeholder="图片说明" value="${h(m.caption||'')}" oninput="updateModule(${m.id},'caption',this.value)">`;
+      break;
+    }
+    case 'video':   m.videoUrl = ''; break;
+    case 'vote':    m.question = ''; m.options = ['', '']; break;
+    case 'file':    m.fileUrl = ''; m.fileName = ''; m.requireExp = 0; m.replyOnly = false; break;
+    case 'divider': break;
+    case 'code':    m.content = ''; m.language = 'markdown'; break;
+    case 'compare':
+      body = `<div class="compare-images">
+                <div class="compare-image-box">
+                  <div class="compare-side-label source">左图</div>
+                  <input type="file" accept="image/*" style="display:none" id="cl-${m.id}" onchange="uploadCmpImg(${m.id},'leftImage',this)">
+                  <div class="image-preview-area image-align-center" onclick="document.getElementById('cl-${m.id}').click()" style="cursor:pointer;margin-bottom:0;">
+                    ${m.leftImage ? '<img src="'+safeUrl(m.leftImage)+'" class="image-preview-image" style="cursor:pointer;">' : '<div style="padding:30px;border:2px dashed #ddd;border-radius:6px;color:#999;width:100%;">上传左图</div>'}
+                  </div>
+                  <input type="text" placeholder="左图说明" value="${h(m.leftCaption||'')}" oninput="updateModule(${m.id},'leftCaption',this.value)">
+                </div>
+                <div class="compare-image-box">
+                  <div class="compare-side-label target">右图</div>
+                  <input type="file" accept="image/*" style="display:none" id="cr-${m.id}" onchange="uploadCmpImg(${m.id},'rightImage',this)">
+                  <div class="image-preview-area image-align-center" onclick="document.getElementById('cr-${m.id}').click()" style="cursor:pointer;margin-bottom:0;">
+                    ${m.rightImage ? '<img src="'+safeUrl(m.rightImage)+'" class="image-preview-image" style="cursor:pointer;">' : '<div style="padding:30px;border:2px dashed #ddd;border-radius:6px;color:#999;width:100%;">上传右图</div>'}
+                  </div>
+                  <input type="text" placeholder="右图说明" value="${h(m.rightCaption||'')}" oninput="updateModule(${m.id},'rightCaption',this.value)">
+                </div>
+              </div>`;
+      break;
+    case 'table':   m.headers = ['', '']; m.rows = [['', '']]; break;
+  }
+  modules.push(m);
+  renderModules();
+}
+
+function removeModule(id) {
+  modules = modules.filter(x => x.id !== id);
+  renderModules();
+}
+
+function moveModule(id, direction) {
+  const idx = modules.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const ni = idx + direction;
+  if (ni < 0 || ni >= modules.length) return;
+  [modules[idx], modules[ni]] = [modules[ni], modules[idx]];
+  renderModules();
+}
+
+function updateModule(id, key, value) {
+  const m = modules.find(x => x.id === id);
+  if (m) m[key] = value;
+}
+
+// ============================================================
+//  渲染
+// ============================================================
+function renderModules() {
+  const list = document.getElementById('moduleList');
+  list.innerHTML = modules.map((m, i) => renderItem(m, i)).join('');
+  // 拖拽
+  list.querySelectorAll('.module-item').forEach((el, i) => {
+    el.draggable = true;
+    el.addEventListener('dragstart', e => { dragSrcIndex = i; el.classList.add('dragging'); });
+    el.addEventListener('dragend', e => { el.classList.remove('dragging'); });
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('drag-over'); });
+    el.addEventListener('dragleave', e => { el.classList.remove('drag-over'); });
+    el.addEventListener('drop', e => {
+      e.preventDefault(); el.classList.remove('drag-over');
+      if (dragSrcIndex !== null && dragSrcIndex !== i) {
+        const [r] = modules.splice(dragSrcIndex, 1);
+        modules.splice(i, 0, r);
+        renderModules();
+      }
+      dragSrcIndex = null;
+    });
+  });
+  updatePublishHint();
+}
+
+function renderItem(m, index) {
+  const labels = { title:'标题', text:'文字', access:'付费', image:'图片', video:'视频', vote:'投票', file:'文件', divider:'分割线', code:'代码', compare:'对比', table:'表格' };
+  let body = '';
+  switch (m.type) {
+    case 'title':
+      body = `<input type="text" placeholder="输入小标题" value="${h(m.content)}" oninput="updateModule(${m.id},'content',this.value)">
+              <select onchange="updateModule(${m.id},'level',parseInt(this.value))" style="margin-top:8px;padding:6px;">
+                <option value="2"${m.level===2?' selected':''}>大标题</option>
+                <option value="3"${m.level===3?' selected':''}>小标题</option>
+              </select>`;
+      break;
+    case 'text':
+      body = `<textarea placeholder="输入文字内容..." oninput="updateModule(${m.id},'content',this.value)">${h(m.content)}</textarea>`;
+      break;
+    case 'access': {
+      const accessType = normalizeAccessType(m.accessType);
+      body = `<div class="access-preview-card">
+                <div class="access-preview-badge ${accessType}">
+                  ${accessType === 'vip' ? 'VIP 会员可见' : accessType === 'paid' ? '付费后可见' : '公开内容'}
+                </div>
+                <div class="form-group">
+                  <label>可见范围</label>
+                  <select onchange="updateModule(${m.id},'accessType',this.value);renderModules()">
+                    <option value="public"${accessType==='public'?' selected':''}>公开</option>
+                    <option value="vip"${accessType==='vip'?' selected':''}>VIP 会员可见</option>
+                    <option value="paid"${accessType==='paid'?' selected':''}>付费后可见</option>
+                  </select>
+                </div>
+                <div class="access-preview-controls">
+                  <div class="form-group" style="display:${accessType === 'vip' ? 'block' : 'none'};">
+                    <label>VIP 等级要求</label>
+                    <input type="number" min="0" placeholder="例如 1" value="${m.vipLevelRequired || 0}" oninput="updateModule(${m.id},'vipLevelRequired',parseInt(this.value)||0)">
+                  </div>
+                  <div class="form-group" style="display:${accessType === 'paid' ? 'block' : 'none'};">
+                    <label>付费价格（积分）</label>
+                    <input type="number" min="0" placeholder="例如 100" value="${m.purchasePrice || 0}" oninput="updateModule(${m.id},'purchasePrice',parseInt(this.value)||0)">
+                  </div>
+                </div>
+                <div class="access-preview-summary">
+                  ${accessType === 'vip'
+                    ? `设置为 VIP 会员可见，达到 Lv.${Math.max(0, Number(m.vipLevelRequired) || 0)} 才能查看。`
+                    : accessType === 'paid'
+                      ? `设置为付费可见，购买后永久可看，价格为 ${Math.max(0, Number(m.purchasePrice) || 0)} 积分。`
+                      : '保持公开，所有人都可以直接查看。'}
+                </div>
+              </div>`;
+      break;
+    }
+    case 'image': {
+      const imageAlign = ['left', 'center', 'right'].includes(m.imageAlign) ? m.imageAlign : 'center';
+      body = `<div class="image-preview-area image-align-${imageAlign}">${m.imageUrl ? '<img src="'+safeUrl(m.imageUrl)+'" id="img-${m.id}" class="image-preview-image" style="width:'+ (m.imageScale||100) +'%">' : '<div style="color:#999;padding:20px;">暂无图片</div>'}</div>
+              <div class="image-preview-actions">
+                <input type="file" accept="image/*" style="display:none" id="imgIn-${m.id}" onchange="uploadImg(${m.id},this)">
+                <button class="btn-secondary" style="padding:8px 14px;font-size:13px;" onclick="document.getElementById('imgIn-${m.id}').click()">选择图片</button>
+                <input type="text" placeholder="图片地址 URL" value="${m.imageUrl && !m.imageUrl.startsWith('/uploads') ? h(m.imageUrl) : ''}" oninput="updateModule(${m.id},'imageUrl',this.value);updateImgPreview(${m.id},this.value)" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px;">
+                <select class="image-align-select" onchange="updateModule(${m.id},'imageAlign',this.value);renderModules()">
+                  <option value="left"${imageAlign==='left'?' selected':''}>左对齐</option>
+                  <option value="center"${imageAlign==='center'?' selected':''}>居中</option>
+                  <option value="right"${imageAlign==='right'?' selected':''}>右对齐</option>
+                </select>
+              </div>
+              <div class="scale-row">
+                <span>缩放:</span>
+                <input type="range" min="10" max="100" value="${m.imageScale||100}" oninput="updateModule(${m.id},'imageScale',parseInt(this.value));const img=document.getElementById('img-${m.id}');if(img){img.style.width=this.value+'%';}this.nextElementSibling.textContent=this.value+'%'">
+                <span class="scale-value">${m.imageScale||100}%</span>
+              </div>
+              <input type="text" placeholder="图片说明" value="${h(m.caption||'')}" oninput="updateModule(${m.id},'caption',this.value)">`;
+      break;
+    }
+    case 'video':
+      body = `<div class="video-input" style="display:flex;gap:8px;margin-bottom:10px;">
+                <input type="text" placeholder="输入视频链接（B站、YouTube、腾讯视频、爱奇艺等）" value="${h(m.videoUrl)}" oninput="updateModule(${m.id},'videoUrl',this.value);renderVideoPreviewInline(${m.id},this.value)" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px;">
+              </div>
+              <div style="font-size:11px;color:#999;margin-bottom:8px;">支持 B站(BV/av号) YouTube 腾讯视频 爱奇艺</div>
+              <div class="video-preview" id="vp-${m.id}">${renderVideoHTML(m.videoUrl)}</div>`;
+      break;
+    case 'vote':
+      body = `<input type="text" placeholder="投票问题" value="${h(m.question)}" oninput="updateModule(${m.id},'question',this.value)">
+              <div class="vote-options" id="vo-${m.id}">
+                ${m.options.map((o,i) => `
+                  <div class="vote-option-row">
+                    <input type="text" placeholder="选项${i+1}" value="${h(o)}" oninput="updateModule(${m.id},'options',null,${i},this.value)">
+                    <button class="module-action-btn delete" onclick="removeVoteOpt(${m.id},${i})">✕</button>
+                  </div>`).join('')}
+              </div>
+              <button class="add-vote-btn" onclick="addVoteOpt(${m.id})">+ 添加选项</button>`;
+      break;
+    case 'file':
+      body = `<div class="file-upload-area" onclick="document.getElementById('flIn-${m.id}').click()">${m.fileName ? '📎 '+h(m.fileName) : '点击上传文件（限10MB）'}</div>
+              <input type="file" id="flIn-${m.id}" style="display:none" onchange="uploadFile(${m.id},this)">
+              <input type="text" placeholder="或输入外部文件链接" value="${h(m.fileUrl||'')}" oninput="updateModule(${m.id},'fileUrl',this.value)" style="margin-top:6px;padding:10px;border:1px solid #ddd;border-radius:6px;">
+              <div style="margin-top:8px;display:flex;gap:12px;align-items:center;font-size:13px;">
+                <label><input type="checkbox" onchange="updateModule(${m.id},'requireExp',this.checked?10:0);renderModules()" ${m.requireExp?'checked':''}> 需积分</label>
+                <input type="number" placeholder="积分值" value="${m.requireExp||''}" style="display:${m.requireExp?'inline-block':'none'};width:80px;padding:6px;border:1px solid #ddd;border-radius:4px;font-size:13px;" oninput="updateModule(${m.id},'requireExp',parseInt(this.value)||0)" id="exp-${m.id}">
+                <label><input type="checkbox" ${m.replyOnly?'checked':''} onchange="updateModule(${m.id},'replyOnly',this.checked)"> 回复可见</label>
+              </div>`;
+      break;
+    case 'divider':
+      body = '<div class="separator-line">分割线</div>';
+      break;
+    case 'code':
+      body = `<div class="code-block">
+                <div class="code-block-tools">
+                  <span class="code-block-badge">Markdown 代码块</span>
+                  <button type="button" class="code-copy-btn" onclick="copyCodeBlock(${m.id})">复制代码</button>
+                </div>
+                <textarea placeholder="输入代码内容..." oninput="updateModule(${m.id},'content',this.value)">${h(m.content)}</textarea>
+              </div>`;
+      break;
+    case 'compare':
+      body = `<div class="compare-images">
+                <div class="compare-image-box">
+                  <div class="compare-side-label source">左图</div>
+                  <input type="file" accept="image/*" style="display:none" id="cl-${m.id}" onchange="uploadCmpImg(${m.id},'leftImage',this)">
+                  <div class="image-preview-area image-align-center" onclick="document.getElementById('cl-${m.id}').click()" style="cursor:pointer;margin-bottom:0;">
+                    ${m.leftImage ? '<img src="'+safeUrl(m.leftImage)+'" class="image-preview-image" style="cursor:pointer;">' : '<div style="padding:30px;border:2px dashed #ddd;border-radius:6px;color:#999;width:100%;">上传左图</div>'}
+                  </div>
+                  <input type="text" placeholder="左图说明" value="${h(m.leftCaption||'')}" oninput="updateModule(${m.id},'leftCaption',this.value)">
+                </div>
+                <div class="compare-image-box">
+                  <div class="compare-side-label target">右图</div>
+                  <input type="file" accept="image/*" style="display:none" id="cr-${m.id}" onchange="uploadCmpImg(${m.id},'rightImage',this)">
+                  <div class="image-preview-area image-align-center" onclick="document.getElementById('cr-${m.id}').click()" style="cursor:pointer;margin-bottom:0;">
+                    ${m.rightImage ? '<img src="'+safeUrl(m.rightImage)+'" class="image-preview-image" style="cursor:pointer;">' : '<div style="padding:30px;border:2px dashed #ddd;border-radius:6px;color:#999;width:100%;">上传右图</div>'}
+                  </div>
+                  <input type="text" placeholder="右图说明" value="${h(m.rightCaption||'')}" oninput="updateModule(${m.id},'rightCaption',this.value)">
+                </div>
+              </div>`;
+      break;
+    case 'table':
+      body = `<div class="table-editor">
+                <div style="display:flex;gap:8px;margin-bottom:8px;">
+                  ${m.headers.map((h_,i) => `<input type="text" placeholder="列${i+1}" value="${h(h_)}" oninput="updateTableHeader(${m.id},${i},this.value)" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:4px;">`).join('')}
+                </div>
+                ${m.rows.map((row,ri) => `
+                  <div class="table-row">
+                    ${row.map((c,ci) => `<input type="text" placeholder="单元格" value="${h(c)}" oninput="updateTableCell(${m.id},${ri},${ci},this.value)">`).join('')}
+                    <button class="module-action-btn delete" onclick="removeTableRow(${m.id},${ri})">✕</button>
+                  </div>`).join('')}
+                <div class="table-controls">
+                  <button onclick="addTableRow(${m.id})">+ 行</button>
+                  <button onclick="addTableCol(${m.id})">+ 列</button>
+                  <button onclick="removeTableCol(${m.id})" style="color:#ff6b6b;">- 列</button>
+                </div>
+              </div>`;
+      break;
+  }
+  return `<div class="module-item" data-id="${m.id}">
+    <div class="module-header">
+      <span class="module-type-label">${labels[m.type]||m.type}</span>
+      <span style="font-size:11px;color:#bbb;">#${index+1}</span>
+      <div class="module-actions">
+        <button class="module-action-btn" onclick="moveModule(${m.id},-1)" ${index===0?'disabled style="opacity:.3"':''}>↑</button>
+        <button class="module-action-btn" onclick="moveModule(${m.id},1)" ${index===modules.length-1?'disabled style="opacity:.3"':''}>↓</button>
+        <button class="module-action-btn delete" onclick="removeModule(${m.id})">删除</button>
+      </div>
+    </div>
+    <div class="module-body">${body}</div>
+  </div>`;
+}
+
+// ============================================================
+//  子操作
+// ============================================================
+// 投票
+function addVoteOpt(id) {
+  const m = modules.find(x => x.id === id);
+  if (m) { m.options.push(''); renderModules(); }
+}
+function removeVoteOpt(id, i) {
+  const m = modules.find(x => x.id === id);
+  if (m && m.options.length > 2) { m.options.splice(i, 1); renderModules(); }
+}
+// 这里重写 updateModule 支持 vote option 的第三参数
+const _origUpdate = updateModule;
+updateModule = function(id, key, val, optIdx, optVal) {
+  const m = modules.find(x => x.id === id);
+  if (!m) return;
+  if (optIdx !== undefined && key === 'options') {
+    m.options[optIdx] = optVal;
+  } else {
+    m[key] = val;
+  }
+};
+
+// 表格
+function updateTableHeader(id, i, v) { const m = modules.find(x=>x.id===id); if(m) m.headers[i]=v; }
+function updateTableCell(id, r, c, v) { const m = modules.find(x=>x.id===id); if(m && m.rows[r]) m.rows[r][c]=v; }
+function addTableRow(id) { const m = modules.find(x=>x.id===id); if(m) { m.rows.push(new Array(m.headers.length).fill('')); renderModules(); } }
+function addTableCol(id) { const m = modules.find(x=>x.id===id); if(m) { m.headers.push(''); m.rows.forEach(r=>r.push('')); renderModules(); } }
+function removeTableRow(id, ri) { const m = modules.find(x=>x.id===id); if(m && m.rows.length>1) { m.rows.splice(ri,1); renderModules(); } }
+function removeTableCol(id) { const m = modules.find(x=>x.id===id); if(m && m.headers.length>2) { m.headers.pop(); m.rows.forEach(r=>r.pop()); renderModules(); } }
+
+// 图片
+function updateImgPreview(id, url) {
+  const m = modules.find(x=>x.id===id);
+  if (!m) return;
+  m.imageUrl = url;
+  renderModules();
+}
+// 视频
+function setImageAlign(id, align) {
+  const m = modules.find(x => x.id === id);
+  if (!m) return;
+  m.imageAlign = ['left', 'center', 'right'].includes(align) ? align : 'center';
+  renderModules();
+}
+
+async function copyCodeBlock(id) {
+  const m = modules.find(x => x.id === id);
+  if (!m) return;
+  const text = String(m.content || '');
+  if (!text) {
+    showAlert('当前代码块为空，先输入内容再复制', 'error');
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    showAlert('代码已复制', 'success');
+  } catch (err) {
+    showAlert('复制失败，请手动选择后复制', 'error');
+  }
+}
+
+function parseVideo(url) {
+  const raw = String(url || '').trim();
+  if (!raw) return null;
+  const bilibiliBV = raw.match(/(?:https?:\/\/)?(?:www\.)?bilibili\.com\/video\/(BV[\w]+)/i);
+  if (bilibiliBV) return { provider: 'bilibili', embedUrl: 'https://player.bilibili.com/player.html?bvid='+bilibiliBV[1], externalUrl: raw };
+  const bilibiliAV = raw.match(/(?:https?:\/\/)?(?:www\.)?bilibili\.com\/video\/(av\d+)/i);
+  if (bilibiliAV) return { provider: 'bilibili', embedUrl: 'https://player.bilibili.com/player.html?aid='+bilibiliAV[1].replace('av',''), externalUrl: raw };
+  const youtube = raw.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/i);
+  if (youtube) return { provider: 'youtube', embedUrl: 'https://www.youtube.com/embed/'+youtube[1], externalUrl: raw };
+  const tencent = raw.match(/(?:https?:\/\/)?(?:v\.qq\.com\/(?:x\/)?(?:cover\/[^/]+\/)?|https?:\/\/v\.qq\.com\/x\/page\/)([\w]+)/i);
+  if (tencent) return { provider: 'tencent', embedUrl: 'https://v.qq.com/txp/iframe/player.html?vid='+tencent[1], externalUrl: raw };
+  const vimeo = raw.match(/(?:https?:\/\/)?(?:www\.)?vimeo\.com\/(\d+)/i);
+  if (vimeo) return { provider: 'vimeo', embedUrl: 'https://player.vimeo.com/video/'+vimeo[1], externalUrl: raw };
+  const youku = raw.match(/(?:https?:\/\/)?(?:v\.)?youku\.com\/v_show\/id_([A-Za-z0-9=]+)/i);
+  if (youku) return { provider: 'youku', embedUrl: 'https://player.youku.com/embed/'+youku[1], externalUrl: raw };
+  return { provider: 'link', embedUrl: '', externalUrl: raw };
+}
+function renderVideoHTML(url) {
+  const info = parseVideo(url);
+  if (!info) return '<div style="padding:20px;background:#f5f5f5;border-radius:6px;color:#999;">未设置视频链接</div>';
+  if (info.embedUrl) return `<iframe src="${safeUrl(info.embedUrl)}" allowfullscreen loading="lazy"></iframe>`;
+  return `<div style="padding:18px 20px;background:#f5f5f5;border-radius:8px;"><div style="color:#666;font-size:13px;margin-bottom:8px;">该视频暂不支持内嵌播放，可直接打开：</div><a href="${safeUrl(info.externalUrl)}" target="_blank" rel="noopener noreferrer" style="color:#667eea;text-decoration:none;font-weight:600;word-break:break-all;">${h(info.externalUrl)}</a></div>`;
+}
+function renderVideoPreviewInline(id, url) {
+  document.getElementById('vp-'+id).innerHTML = renderVideoHTML(url);
+}
+
+// 上传
+async function uploadImg(id, input) {
+  const f = input.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('image', f);
+  try {
+    const r = await fetch('/api/upload/image', { method:'POST', body:fd });
+    const d = await r.json();
+    if (d.success) { updateModule(id, 'imageUrl', d.imageUrl); renderModules(); }
+    else showAlert(d.message, 'error');
+  } catch(e) { showAlert('上传失败', 'error'); }
+}
+
+async function uploadFile(id, input) {
+  const f = input.files[0]; if (!f) return;
+  if (f.size > 10*1024*1024) { showAlert('文件超过10MB限制', 'error'); return; }
+  const fd = new FormData(); fd.append('file', f);
+  try {
+    const r = await fetch('/api/upload/file', { method:'POST', body:fd });
+    const d = await r.json();
+    if (d.success) { updateModule(id, 'fileUrl', d.fileUrl); updateModule(id, 'fileName', d.fileName || f.name); updateModule(id, 'fileSize', d.fileSize || f.size); updateModule(id, 'mimeType', d.mimeType || f.type); renderModules(); }
+    else showAlert(d.message || '上传失败', 'error');
+  } catch(e) { showAlert('文件上传失败', 'error'); }
+}
+
+async function uploadCmpImg(id, key, input) {
+  const f = input.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('image', f);
+  try {
+    const r = await fetch('/api/upload/image', { method:'POST', body:fd });
+    const d = await r.json();
+    if (d.success) { updateModule(id, key, d.imageUrl); renderModules(); }
+    else showAlert(d.message, 'error');
+  } catch(e) { showAlert('上传失败', 'error'); }
+}
+
+async function uploadCover() {
+  const f = document.getElementById('coverInput').files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('image', f);
+  try {
+    const r = await fetch('/api/upload/image', { method:'POST', body:fd });
+    const d = await r.json();
+    if (d.success) {
+      coverImageUrl = d.imageUrl;
+      document.getElementById('coverPreview').style.backgroundImage = 'url('+coverImageUrl+')';
+      document.getElementById('coverPreview').textContent = '';
+      document.getElementById('clearCover').classList.remove('hidden');
+      updatePublishHint();
+    }
+  } catch(e) { showAlert('上传失败', 'error'); }
+}
+
+function clearCover() {
+  coverImageUrl = '';
+  document.getElementById('coverPreview').style.backgroundImage = '';
+  document.getElementById('coverPreview').textContent = '点击上传封面图';
+  document.getElementById('clearCover').classList.add('hidden');
+  updatePublishHint();
+}
+
+// ============================================================
+//  宣传奖励
+// ============================================================
+function togglePromo() {
+  document.getElementById('promoFields').classList.toggle('show', document.getElementById('applyPromo').checked);
+}
+
+// ============================================================
+//  预览 —— 跳转到独立页面
+// ============================================================
+var publishHintCollapsed = false;
+
+function togglePublishHint(force) {
+  const panel = document.getElementById('publishHint');
+  if (!panel) return;
+  publishHintCollapsed = typeof force === 'boolean' ? force : !publishHintCollapsed;
+  panel.classList.toggle('publish-hint-collapsed', publishHintCollapsed);
+  const btn = panel.querySelector('.publish-hint-toggle');
+  if (btn) btn.textContent = publishHintCollapsed ? '展开' : '收起';
+}
+
+function getPublishValidationState() {
+  const title = document.getElementById('title').value.trim();
+  const categoryId = document.getElementById('category').value;
+  const accessConfig = getEffectiveAccessConfig();
+  const publishedCoverImage = coverImageUrl || (window._editPostData && window._editPostData.coverImage) || '';
+  const firstTitle = modules.find(b => b.type === 'title');
+  const firstText = modules.find(b => b.type === 'text');
+  const firstTitleText = String(firstTitle && firstTitle.content || '').trim();
+  const firstTextContent = String(firstText && firstText.content || '').trim();
+  const applyPromo = document.getElementById('applyPromo').checked;
+  const promoPlatforms = document.getElementById('promoPlatforms').value.trim();
+  const promoDescription = document.getElementById('promoDescription').value.trim();
+
+  const checks = [
+    { key: 'title', label: '标题至少 5 个字符', pass: title.length >= 5 },
+    { key: 'category', label: '请选择分类', pass: !!categoryId },
+    { key: 'cover', label: '请先上传封面图', pass: !!publishedCoverImage },
+    { key: 'modules', label: '至少添加 1 个模块', pass: modules.length > 0 },
+    { key: 'firstTitle', label: '第一个模块必须是标题且不能为空', pass: !!firstTitle && !!firstTitleText },
+    { key: 'firstText', label: '第一个文本模块至少需要 50 字', pass: !!firstText && firstTextContent.length >= 50 },
+    { key: 'vip', label: 'VIP 可见需要填写等级要求', pass: accessConfig.accessType !== 'vip' || accessConfig.vipLevelRequired >= 1 },
+    { key: 'paid', label: '付费可见需要填写积分价格', pass: accessConfig.accessType !== 'paid' || accessConfig.purchasePrice >= 1 },
+    { key: 'promo', label: '宣传奖励需填写平台和描述', pass: !applyPromo || (promoPlatforms && promoDescription) }
+  ];
+
+  const failed = checks.find(item => !item.pass);
+  return {
+    ok: !failed,
+    message: failed ? failed.label : '内容已满足发布要求，可以提交',
+    checks
+  };
+}
+
+function updatePublishHint(messageOverride) {
+  const panel = document.getElementById('publishHint');
+  const summary = document.getElementById('publishHintSummary');
+  const list = document.getElementById('publishHintList');
+  const empty = document.getElementById('publishHintEmpty');
+  if (!panel || !summary || !list || !empty) return;
+
+  const state = getPublishValidationState();
+  const message = messageOverride || state.message;
+  const passedCount = state.checks.filter(item => item.pass).length;
+  const totalCount = state.checks.length;
+
+  summary.className = 'publish-hint-summary ' + (state.ok ? 'ok' : 'warn');
+  summary.textContent = state.ok
+    ? `已满足 ${passedCount}/${totalCount} 项发布要求`
+    : `还差 ${totalCount - passedCount} 项即可发布`;
+
+  list.innerHTML = state.checks.map(item => (
+    `<li class="publish-hint-item ${item.pass ? 'pass' : 'fail'}">` +
+      `<span class="publish-hint-icon">${item.pass ? '✓' : '!'}</span>` +
+      `<span class="publish-hint-label">${item.label}</span>` +
+    `</li>`
+  )).join('');
+
+  empty.textContent = message;
+  empty.style.color = state.ok ? '#166534' : '#991b1b';
+  empty.style.display = message ? 'block' : 'none';
+  panel.style.borderColor = state.ok ? '#bbf7d0' : '#fecaca';
+  panel.style.boxShadow = state.ok
+    ? '0 18px 45px rgba(22, 101, 52, .12)'
+    : '0 18px 45px rgba(153, 27, 27, .14)';
+}
+
+function bindPublishHintLiveUpdates() {
+  const title = document.getElementById('title');
+  const category = document.getElementById('category');
+  const promoPlatforms = document.getElementById('promoPlatforms');
+  const promoDescription = document.getElementById('promoDescription');
+  if (title) title.addEventListener('input', () => updatePublishHint());
+  if (category) category.addEventListener('change', () => updatePublishHint());
+  if (promoPlatforms) promoPlatforms.addEventListener('input', () => updatePublishHint());
+  if (promoDescription) promoDescription.addEventListener('input', () => updatePublishHint());
+}
+
+function normalizeModuleIds(list) {
+  return (list || []).map((m, idx) => {
+    if (!m.id) {
+      m.id = 'mod-' + Date.now() + '-' + idx + '-' + Math.floor(Math.random() * 100000);
+    }
+    return m;
+  });
+}
+
+function previewPost() {
+  // 收集当前数据存入 localStorage
+  const normalizedModules = normalizeModuleIds(JSON.parse(JSON.stringify(modules)));
+  const accessConfig = getEffectiveAccessConfig();
+  const data = {
+    title: document.getElementById('title').value,
+    modules: normalizedModules,
+    blocks: normalizedModules,
+    coverImage: coverImageUrl || null,
+    accessType: accessConfig.accessType,
+    vipLevelRequired: accessConfig.vipLevelRequired,
+    purchasePrice: accessConfig.purchasePrice,
+    savedAt: Date.now()
+  };
+  localStorage.setItem(PREVIEW_KEY, JSON.stringify(data));
+  const previewWindow = window.open('/post/preview', '_blank');
+  if (!previewWindow) {
+    location.href = '/post/preview';
+    return;
+  }
+  previewWindow.focus();
+}
+
+// ============================================================
+//  提交
+// ============================================================
+async function submitPost() {
+  const initialValidation = getPublishValidationState();
+  if (!initialValidation.ok) {
+    updatePublishHint(initialValidation.message);
+    showAlert(initialValidation.message, 'error');
+    return;
+  }
+
+  const title = document.getElementById('title').value.trim();
+  const categoryId = document.getElementById('category').value;
+  const accessConfig = getEffectiveAccessConfig();
+  const publishedCoverImage = coverImageUrl || (window._editPostData && window._editPostData.coverImage) || '';
+  const firstTitle = modules.find(b => b.type === 'title');
+  const firstText = modules.find(b => b.type === 'text');
+  const firstTitleText = String(firstTitle && firstTitle.content || '').trim();
+  const firstTextContent = String(firstText && firstText.content || '').trim();
+
+  if (!title || title.length < 5) { showAlert('标题至少5个字符', 'error'); return; }
+  if (!categoryId) { showAlert('请选择分类', 'error'); return; }
+  if (!publishedCoverImage) { showAlert('请先上传封面图', 'error'); return; }
+  if (modules.length === 0) { showAlert('请至少添加一个模块', 'error'); return; }
+  if (!firstTitle || !firstTitleText) { showAlert('第一个标题模块不能为空', 'error'); return; }
+  if (!firstText || firstTextContent.length < 50) { showAlert('第一个文本模块至少需要 50 字', 'error'); return; }
+  if (accessConfig.accessType === 'vip' && accessConfig.vipLevelRequired < 1) { showAlert('VIP 可见需要填写等级要求', 'error'); return; }
+  if (accessConfig.accessType === 'paid' && accessConfig.purchasePrice < 1) { showAlert('付费可见需要填写积分价格', 'error'); return; }
+
+  const plainText = modules.filter(b => b.type === 'text').map(b => b.content).join('');
+
+  const applyPromo = document.getElementById('applyPromo').checked;
+  const promoPlatforms = document.getElementById('promoPlatforms').value.trim();
+  const promoDescription = document.getElementById('promoDescription').value.trim();
+  if (applyPromo && (!promoPlatforms || !promoDescription)) {
+    showAlert('请填写宣传平台和描述', 'error'); return;
+  }
+
+  const payload = {
+    title,
+    blocks: normalizeModuleIds(JSON.parse(JSON.stringify(modules))),
+    content: plainText.substring(0, 200),
+    categoryId: categoryId || null,
+    coverImage: publishedCoverImage || null,
+    accessType: accessConfig.accessType,
+    vipLevelRequired: accessConfig.vipLevelRequired,
+    purchasePrice: accessConfig.purchasePrice,
+    applyPromo,
+    promoPlatforms,
+    promoDescription
+  };
+
+  const isEdit = window._editPostData && window._editPostData.id;
+  const url = isEdit ? '/api/posts/' + window._editPostData.id : '/api/posts';
+  const method = isEdit ? 'PUT' : 'POST';
+
+  try {
+    const res = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+    const data = await res.json();
+    if (data.reviewStatus === 'rejected') {
+      showAlert(data.message || '发布失败', 'error');
+      return;
+    }
+    if (data.success) {
+      localStorage.removeItem(DRAFT_KEY);
+      showAlert(data.reviewStatus === 'pending' ? '已提交审核，等待管理员处理' : '发布成功', 'success');
+      setTimeout(() => location.href = '/', 1500);
+    } else {
+      showAlert(data.message || '发布失败', 'error');
+    }
+  } catch(e) { showAlert('发布失败，请检查网络', 'error'); }
+}
+
+// ============================================================
+//  工具函数
+// ============================================================
+function h(text) {
+  if (!text) return '';
+  const d = document.createElement('div');
+  d.textContent = text;
+  return d.innerHTML;
+}
+
+function safeUrl(url) {
+  const raw = String(url || '').trim();
+  return /^(https?:\/\/|\/|data:image\/)/i.test(raw) ? raw : '';
+}
+
+function showAlert(msg, type) {
+  const el = document.getElementById('alert');
+  el.className = 'alert alert-' + type;
+  el.textContent = (type === 'error' ? '❌ ' : '✅ ') + msg;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 3000);
+}
+</script>
+
+<%- include('footer') %>
+</body>
+</html>

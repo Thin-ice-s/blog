@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title %></title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .user-card { display:flex;align-items:center;gap:16px;padding:20px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:12px; }
+  .user-avatar-sm { width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;flex-shrink:0; }
+  .perms-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:12px; }
+  .perms-grid label { display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f9f9f9;border-radius:6px;cursor:pointer;font-size:13px; }
+  .perms-grid label:hover { background:#f0f4ff; }
+  .admin-badge { background:#667eea;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px; }
+  .user-badge { background:#999;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px; }
+</style>
+</head>
+<body>
+<%- include('../../../views/nav') %>
+<div class="full-width-container">
+  <div class="layout-with-sidebar">
+    <main class="layout-main">
+      <div class="card" style="padding:25px;">
+        <h1 style="font-size:28px;color:#333;margin-bottom:24px;">🔒 权限管理</h1>
+
+        <p style="color:#666;margin-bottom:20px;padding:12px 16px;background:#fff3cd;border-radius:8px;">
+          ⚠️ 管理员拥有所有权限，无需单独设置。以下仅管理普通用户和版主。
+        </p>
+
+        <div id="userList">
+          <% users.forEach(function(u) { %>
+            <% if (u.role !== 'admin') { %>
+              <div class="user-card">
+                <div class="user-avatar-sm"><%= (u.nickname || u.username).charAt(0).toUpperCase() %></div>
+                <div style="flex:1;">
+                  <div style="font-weight:600;"><%= u.nickname || u.username %> <span class="<%= u.role === 'moderator' ? 'admin-badge' : 'user-badge' %>"><%= u.role %></span><% if (u.is_vip) { %> <span class="admin-badge" style="background:#f59e0b;">VIP</span><% } %></div>
+                  <div style="font-size:12px;color:#999;">@<%= u.username %></div>
+                </div>
+                <button class="btn btn-small btn-primary" onclick="editPermissions(<%= u.id %>, '<%= (u.nickname||u.username).replace(/'/g,"\\'") %>')">设置权限</button>
+              </div>
+            <% } %>
+          <% }) %>
+          <% if (users.filter(u => u.role !== 'admin').length === 0) { %>
+            <p style="text-align:center;color:#999;padding:40px;">没有可管理的用户</p>
+          <% } %>
+        </div>
+      </div>
+    </main>
+    <aside class="layout-sidebar">
+      <div class="card" style="padding:20px;">
+        <h4 style="margin-top:0;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #667eea;">管理菜单</h4>
+        <a href="/admin" style="display:block;padding:10px 0;color:#333;text-decoration:none;">📊 仪表盘</a>
+        <a href="/admin/users" style="display:block;padding:10px 0;color:#333;text-decoration:none;">👥 用户管理</a>
+        <a href="/admin/permissions" style="display:block;padding:10px 0;color:#667eea;font-weight:600;text-decoration:none;">🔒 权限管理</a>
+        <a href="/admin/posts" style="display:block;padding:10px 0;color:#333;text-decoration:none;">📝 帖子管理</a>
+        <a href="/admin/categories" style="display:block;padding:10px 0;color:#333;text-decoration:none;">📁 板块管理</a>
+        <a href="/admin/settings" style="display:block;padding:10px 0;color:#333;text-decoration:none;">⚙️ 系统设置</a>
+        <a href="/admin/help" style="display:block;padding:10px 0;color:#333;text-decoration:none;">❓ 帮助管理</a>
+        <a href="/admin/announcements" style="display:block;padding:10px 0;color:#333;text-decoration:none;">📢 公告管理</a>
+        <a href="/admin/redeem-codes" style="display:block;padding:10px 0;color:#333;text-decoration:none;">🎫 兑换码</a>
+        <a href="/admin/promo" style="display:block;padding:10px 0;color:#333;text-decoration:none;">🏆 宣传奖励</a>
+        <% if (typeof moduleAdminNavItems !== 'undefined') { %>
+          <% moduleAdminNavItems.forEach(function(item) { %>
+            <a href="<%= item.url %>" style="display:block;padding:10px 0;color:#333;text-decoration:none;"><%= item.icon || '' %> <%= item.label %></a>
+          <% }) %>
+        <% } %>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- 权限设置弹窗 -->
+<div class="modal-overlay" id="permModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;">
+  <div class="modal" style="background:#fff;border-radius:12px;padding:30px;width:700px;max-width:90vw;max-height:80vh;overflow-y:auto;">
+    <h2 id="permModalTitle" style="margin-bottom:20px;">设置权限</h2>
+    <input type="hidden" id="permUserId">
+    <div class="perms-grid" id="permCheckboxes"></div>
+    <div class="modal-actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+      <button class="btn btn-secondary" onclick="closePermModal()">取消</button>
+      <button class="btn btn-primary" onclick="savePermissions()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const allPermissions = <%- JSON.stringify(permissions) %>;
+
+async function editPermissions(userId, userName) {
+  document.getElementById('permModalTitle').textContent = `设置权限 - ${userName}`;
+  document.getElementById('permUserId').value = userId;
+
+  // 获取用户已有权限
+  const res = await fetch(`/api/admin/users/${userId}/permissions`);
+  const data = await res.json();
+  const hasPerms = data.success ? data.permissionIds : [];
+
+  // 渲染复选框
+  const container = document.getElementById('permCheckboxes');
+  container.innerHTML = '';
+  allPermissions.forEach(p => {
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = p.id;
+    cb.checked = hasPerms.includes(p.id);
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(` ${p.name} (${p.code})`));
+    if (p.description) {
+      const desc = document.createElement('span');
+      desc.style.cssText = 'color:#999;font-size:11px;margin-left:4px;';
+      desc.textContent = p.description;
+      label.appendChild(desc);
+    }
+    container.appendChild(label);
+  });
+
+  document.getElementById('permModal').style.display = 'flex';
+}
+
+function closePermModal() {
+  document.getElementById('permModal').style.display = 'none';
+}
+
+async function savePermissions() {
+  const userId = document.getElementById('permUserId').value;
+  const checked = document.querySelectorAll('#permCheckboxes input:checked');
+  const permissionIds = Array.from(checked).map(cb => parseInt(cb.value));
+
+  const res = await fetch(`/api/admin/users/${userId}/permissions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ permissionIds })
+  });
+  const data = await res.json();
+  if (data.success) {
+    alert('权限已更新');
+    closePermModal();
+  } else {
+    alert(data.message || '保存失败');
+  }
+}
+
+document.getElementById('permModal').addEventListener('click', function(e) {
+  if (e.target === this) closePermModal();
+});
+</script>
+
+<%- include('../../../views/footer') %>
+</body>
+</html>

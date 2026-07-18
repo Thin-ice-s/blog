@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/admin-react/app.css">
+</head>
+<body>
+  <%- include('nav') %>
+  <script>
+    window.__APP_DATA__ = <%- JSON.stringify(typeof injectedData !== 'undefined' ? injectedData : {}) %>;
+  </script>
+  <div id="admin-root"></div>
+  <script src="/admin-react/app.js"></script>
+</body>
+</html>

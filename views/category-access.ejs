@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || '访问受限' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(102,126,234,0.14), transparent 36%),
+        radial-gradient(circle at bottom right, rgba(34,197,94,0.12), transparent 30%),
+        #f5f7fb;
+    }
+
+    .access-shell {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .access-card {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(148,163,184,0.22);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+    }
+
+    .access-hero {
+      padding: 32px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 42%, #334155 100%);
+      color: #f8fafc;
+    }
+
+    .access-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    .access-title {
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.15;
+      margin: 0 0 12px;
+    }
+
+    .access-subtitle {
+      max-width: 720px;
+      color: rgba(248,250,252,0.84);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .access-body {
+      padding: 28px 32px 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+      gap: 20px;
+    }
+
+    .access-panel {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(15,23,42,0.04);
+    }
+
+    .access-panel h2,
+    .access-panel h3 {
+      margin: 0 0 14px;
+      color: #111827;
+    }
+
+    .access-panel p,
+    .access-panel li {
+      color: #475569;
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .access-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .access-meta-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .access-meta-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .access-meta-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .access-meta-value {
+      font-size: 15px;
+      color: #0f172a;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .access-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .access-badge--public { background: #ecfeff; color: #0f766e; }
+    .access-badge--vip { background: #f3e8ff; color: #7e22ce; }
+    .access-badge--paid { background: #fff7ed; color: #c2410c; }
+
+    .access-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .access-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      transition: all .2s ease;
+      border: 1px solid transparent;
+    }
+
+    .access-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .access-button--primary {
+      background: linear-gradient(135deg, #667eea 0%, #4f46e5 100%);
+      color: #fff;
+    }
+
+    .access-button--secondary {
+      background: #fff;
+      color: #334155;
+      border-color: #dbe3f2;
+    }
+
+    .access-note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 980px) {
+      .access-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .access-shell {
+        padding: 16px 12px 32px;
+      }
+
+      .access-hero,
+      .access-body {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+<%- include('nav') %>
+
+<%
+  const siteName = typeof site !== 'undefined' && site && site.name ? site.name : '论坛社区';
+  const categoryName = category && category.name ? category.name : '当前板块';
+  const accessType = String(accessMeta && accessMeta.access_type || category && category.access_type || 'public');
+  const accessBadgeClass = accessType === 'vip' ? 'access-badge--vip' : accessType === 'paid' ? 'access-badge--paid' : 'access-badge--public';
+  const accessLabel = accessMeta && accessMeta.access_label ? accessMeta.access_label : (accessType === 'vip' ? 'VIP 板块' : accessType === 'paid' ? '付费资源' : '公开板块');
+  const accessReason = accessMeta && accessMeta.access_reason ? accessMeta.access_reason : '当前账号暂时无法访问该内容。';
+  const currentBackUrl = typeof backUrl === 'string' && backUrl ? backUrl : '/categories';
+  const userLabel = user
+    ? (user.nickname || user.username || '当前用户')
+    : '未登录访客';
+  const isPaidPost = resourceType === '帖子' && accessType === 'paid';
+  const currentPrice = Number(accessMeta && accessMeta.price != null ? accessMeta.price : category && category.price || 0);
+  const currentPoints = Number(typeof userPoints !== 'undefined' && userPoints != null ? userPoints : (user && user.balance_points) || 0);
+  const resolvedPurchaseAction = typeof purchaseAction === 'string' && purchaseAction ? purchaseAction : (typeof postId !== 'undefined' && postId ? `/api/posts/${postId}/purchase` : '');
+%>
+
+<div class="access-shell">
+  <section class="access-card">
+    <div class="access-hero">
+      <div class="access-kicker">访问受限 · <%= siteName %></div>
+      <h1 class="access-title"><%= categoryName %></h1>
+      <p class="access-subtitle"><%= accessReason %></p>
+    </div>
+
+    <div class="access-body">
+      <div class="access-panel">
+        <span class="access-badge <%= accessBadgeClass %>"><%= accessLabel %></span>
+        <h2>为什么会被拦截</h2>
+        <p>
+          这个板块不是普通公开内容。系统会根据板块的 `access_type`、用户等级、VIP 状态和付费授权记录，
+          决定当前用户是否可见。
+        </p>
+        <ul class="access-list">
+          <li><strong>公开板块</strong>：满足等级要求即可访问。</li>
+          <li><strong>VIP 板块</strong>：需要账号已开通 VIP，且等级达到板块要求。</li>
+          <li><strong>付费资源</strong>：需要在 `category_access_grants` 中存在该用户与板块的授权记录。</li>
+        </ul>
+
+        <div class="access-actions">
+          <a class="access-button access-button--primary" href="<%= currentBackUrl %>">返回上一页</a>
+          <a class="access-button access-button--secondary" href="/categories">去总分类页</a>
+          <% if (!user) { %>
+            <a class="access-button access-button--secondary" href="/login">先去登录</a>
+          <% } %>
+        </div>
+
+        <p class="access-note">
+          如果你是管理员，可以在后台将用户设为 VIP，或直接向 `category_access_grants` 写入授权记录后再复测。
+        </p>
+      </div>
+
+      <% if (isPaidPost) { %>
+      <div class="access-panel">
+        <h3>立即购买帖子</h3>
+        <p>该帖子为付费内容，购买后将永久可看，不会过期。</p>
+        <div class="access-meta-grid">
+          <div class="access-meta-item">
+            <div class="access-meta-label">购买价格</div>
+            <div class="access-meta-value"><%= currentPrice %> 积分</div>
+          </div>
+          <div class="access-meta-item">
+            <div class="access-meta-label">账户积分</div>
+            <div class="access-meta-value"><%= currentPoints %> 积分</div>
+          </div>
+          <div class="access-meta-item">
+            <div class="access-meta-label">当前状态</div>
+            <div class="access-meta-value"><%= accessMeta && accessMeta.has_paid_access ? '已拥有永久观看权' : '未购买' %></div>
+          </div>
+        </div>
+        <% if (user) { %>
+          <div class="access-actions">
+            <button class="access-button access-button--primary" type="button" onclick="purchasePaidPost()" <%= !resolvedPurchaseAction ? 'disabled' : '' %>>立即购买</button>
+            <a class="access-button access-button--secondary" href="/wallet">去充值 / 开通 VIP</a>
+          </div>
+          <p class="access-note">购买按钮会直接调用帖子购买接口，使用账户积分完成扣费。</p>
+        <% } else { %>
+          <div class="access-actions">
+            <a class="access-button access-button--primary" href="/login">先去登录</a>
+            <a class="access-button access-button--secondary" href="/wallet">查看充值说明</a>
+          </div>
+        <% } %>
+      </div>
+      <% } %>
+
+      <div class="access-panel">
+        <h3>当前账号状态</h3>
+        <div class="access-meta-grid">
+          <div class="access-meta-item">
+            <div class="access-meta-label">当前用户</div>
+            <div class="access-meta-value"><%= userLabel %></div>
+          </div>
+          <div class="access-meta-item">
+            <div class="access-meta-label">访问判定</div>
+            <div class="access-meta-value"><%= accessReason %></div>
+          </div>
+          <div class="access-meta-item">
+            <div class="access-meta-label">访问策略</div>
+            <div class="access-meta-value"><%= accessLabel %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  async function purchasePaidPost() {
+    const purchaseUrl = <%- JSON.stringify(resolvedPurchaseAction) %>;
+    if (!purchaseUrl) {
+      alert('当前没有可用的购买地址');
+      return;
+    }
+
+    if (!confirm('确认购买该帖子并永久获得观看权吗？')) {
+      return;
+    }
+
+    try {
+      const res = await fetch(purchaseUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+      const data = await res.json();
+      if (data.success) {
+        alert(data.message || '购买成功');
+        window.location.reload();
+      } else {
+        alert(data.message || '购买失败');
+      }
+    } catch (err) {
+      alert('购买失败：' + err.message);
+    }
+  }
+</script>
+
+<%- include('footer') %>
+</body>
+</html>

@@ -1,0 +1,1584 @@
+?<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= post.title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    * { box-sizing: border-box; }
+    .post-detail-layout {
+      width: 100%;
+      margin-left: 0;
+      padding: 30px max(16px, calc((100vw - 1800px) / 2));
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 28px;
+      align-items: start;
+      min-height: calc(100vh - 70px);
+      background: #f5f5f5;
+    }
+    .post-detail-main {
+      grid-column: 1;
+      flex: 1;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .post-detail-sidebar {
+      grid-column: 2;
+      width: 320px;
+      max-width: 100%;
+      flex-shrink: 0;
+      position: sticky;
+      top: 90px;
+      justify-self: end;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+      z-index: 1;
+    }
+    .post-breadcrumb { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px; color:#6b7280; font-size:13px; }
+    .post-breadcrumb a { color:#667eea; text-decoration:none; font-weight:600; }
+    .post-breadcrumb a:hover { text-decoration:underline; }
+    .post-breadcrumb-sep { color:#c4c9d4; }
+    .post-cover-wrap { margin: 14px 0 18px; border: 1px solid #e5e7eb; border-radius: 16px; overflow: hidden; background: #eef2ff; }
+    .post-cover { width: 100%; aspect-ratio: 16 / 8.5; min-height: 220px; max-height: 420px; background-size: contain; background-position: center; background-repeat: no-repeat; display:block; cursor: zoom-in; background-color: #f8fafc; }
+    .post-media-placeholder {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:180px;
+      padding:18px;
+      border:1px dashed #d6dbee;
+      border-radius:14px;
+      background:linear-gradient(135deg, rgba(102,126,234,0.04), rgba(118,75,162,0.04));
+      color:#64748b;
+      font-size:13px;
+      line-height:1.6;
+      text-align:center;
+    }
+    .author-card { display: flex; align-items: center; gap: 12px; padding: 15px 0; border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0; margin-bottom: 20px; }
+    .author-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg,#667eea,#764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; flex-shrink: 0; }
+    .author-info { flex: 1; }
+    .author-name { font-weight: 600; color: #333; font-size: 15px; }
+    .author-meta { font-size: 13px; color: #999; }
+    .post-stats-bar { display: flex; gap: 20px; font-size: 14px; color: #666; }
+    .post-status-row { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap; margin-bottom:12px; }
+    .post-status-tags { display:flex; gap:8px; flex-wrap:wrap; }
+    .post-status-badge { display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; line-height:1; }
+    .post-status-badge.edit { background:#fff7e6; color:#b26a00; border:1px solid #ffd591; }
+    .post-status-badge.admin-edit { background:#eef4ff; color:#3553a5; border:1px solid #c7d7ff; }
+    .post-admin-tools { display:flex; gap:8px; flex-wrap:wrap; }
+    .post-admin-tools .admin-toggle-btn { padding:8px 12px; border:none; border-radius:6px; color:#fff; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s ease; }
+    .post-admin-tools .admin-toggle-btn:hover { transform: translateY(-1px); }
+    .post-admin-tools .admin-toggle-btn.off { background:#6c757d; }
+    .post-admin-tools .admin-toggle-btn.sticky.on { background:#4caf50; }
+    .post-admin-tools .admin-toggle-btn.featured.on { background:#ff9800; }
+    .tip-panel { margin-top:14px; padding:10px 12px; background:#f9f9ff; border:1px solid #e4e8ff; border-radius:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; width:fit-content; max-width:100%; }
+    .tip-panel label { font-size:12px; font-weight:600; color:#333; }
+    .tip-panel input { width:96px; padding:8px 10px; border:1px solid #d7dcff; border-radius:6px; font-size:13px; }
+    .tip-panel .tip-hint { font-size:11px; color:#999; }
+    .post-block-title { font-size: 22px; font-weight: 700; color: #333; margin: 20px 0 10px; padding-bottom: 8px; border-bottom: 2px solid #f0f0f0; }
+    .post-block-title.h3 { font-size: 18px; border-bottom: 1px solid #f0f0f0; }
+    .post-block-text { font-size: 16px; line-height: 1.8; color: #555; white-space: pre-wrap; word-break: break-word; }
+    .post-block-image-wrap { display:flex; width:100%; }
+    .post-block-image-wrap.align-left { justify-content:flex-start; }
+    .post-block-image-wrap.align-center { justify-content:center; }
+    .post-block-image-wrap.align-right { justify-content:flex-end; }
+    .post-block-image-link { display:block; width:100%; max-width:100%; border:none; background:transparent; padding:0; cursor: zoom-in; text-decoration:none; }
+    .post-block-image { width: 100%; max-width: 100%; max-height: 900px; object-fit: contain; background: #fff; border-radius: 8px; display: block; margin: 0 auto; }
+    .post-block-image-caption { text-align: center; color: #999; font-size: 13px; margin-top: 8px; }
+    .post-block-video, .block-video {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 420px;
+      max-height: 720px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #000;
+    }
+    .post-block-video iframe, .block-video iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+    .post-block-vote { background: #f9f9f9; border-radius: 10px; padding: 20px; }
+    .post-block-vote h4 { margin-bottom: 15px; font-size: 16px; color: #333; }
+    .vote-option { padding: 10px 15px; margin: 8px 0; background: #fff; border-radius: 6px; border: 1px solid #eee; display: flex; align-items: center; gap: 10px; transition: border-color .2s, box-shadow .2s, transform .15s; }
+    .vote-option:hover { border-color: #667eea; box-shadow: 0 6px 14px rgba(102, 126, 234, 0.08); transform: translateY(-1px); }
+    .vote-option-selected { border-color: #43e97b; box-shadow: 0 6px 14px rgba(67, 233, 123, 0.10); }
+    .vote-option-letter { width: 28px; height: 28px; border-radius: 50%; background: #667eea; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .post-block-file { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; background: #f0f4ff; border-radius: 8px; text-decoration: none; color: #667eea; font-weight: 600; }
+    .post-block-file:hover { background: #667eea; color: #fff; }
+    .post-block-separator { display: flex; align-items: center; gap: 15px; color: #ccc; font-size: 13px; margin: 30px 0; }
+    .post-block-separator::before, .post-block-separator::after { content: ''; flex: 1; height: 1px; background: #e0e0e0; }
+    .post-block-code { background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 8px; overflow-x: auto; font-family: Consolas,Monaco,monospace; font-size: 14px; line-height: 1.6; }
+    .post-block-compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+    .post-block-compare-side { display:flex; flex-direction:column; gap:10px; min-width:0; }
+    .post-block-compare-label { display:inline-flex; align-items:center; gap:6px; align-self:flex-start; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; background:#eef2ff; color:#4f46e5; }
+    .post-block-compare-label.source { background:#ecfdf5; color:#166534; }
+    .post-block-compare-label.target { background:#fff7ed; color:#9a3412; }
+    .post-block-compare .post-block-image { width:100%; max-height:760px; object-fit:contain; background:#fff; border-radius:8px; }
+    .post-block-compare-caption { text-align: center; color: #999; font-size: 13px; margin-top: 5px; }
+    .image-lightbox { position: fixed; inset: 0; z-index: 9999; display:flex; align-items:center; justify-content:center; padding: 24px; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px); }
+    .image-lightbox[hidden] { display: none !important; }
+    .image-lightbox__dialog { width: min(1200px, 100%); max-height: 100%; display:flex; flex-direction:column; gap:12px; }
+    .image-lightbox__head { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#e2e8f0; }
+    .image-lightbox__caption { font-size:14px; line-height:1.5; }
+    .image-lightbox__close { border:none; background:rgba(255,255,255,0.12); color:#fff; border-radius:999px; padding:8px 14px; font-size:13px; cursor:pointer; }
+    .image-lightbox__close:hover { background:rgba(255,255,255,0.2); }
+    .image-lightbox__img { width:100%; max-height: calc(100vh - 140px); object-fit:contain; border-radius:16px; background:#0f172a; box-shadow:0 24px 80px rgba(0,0,0,0.35); }
+    .post-block-table { overflow-x: auto; }
+    .post-block-table table { width: 100%; border-collapse: collapse; }
+    .post-block-table th, .post-block-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    .post-block-table th { background: #f5f5f5; font-weight: 600; }
+    .action-bar { display: flex; gap: 10px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0; flex-wrap: wrap; align-items: center; justify-content: flex-start; }
+    .post-tip-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-left:auto; padding:6px 0; }
+    .post-tip-tools label { font-size:12px; font-weight:600; color:#333; white-space:nowrap; }
+    .post-tip-input { width:96px; padding:8px 10px; border:1px solid #d7dcff; border-radius:6px; font-size:13px; }
+    .post-tip-history-btn { white-space:nowrap; }
+    .post-tip-history-panel {
+      position: fixed;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      max-height: 420px;
+      overflow: hidden;
+      z-index: 250;
+      background: #fff;
+      border: 1px solid #dbe3f2;
+      border-radius: 16px;
+      box-shadow: 0 18px 42px rgba(15,23,42,0.16);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .post-tip-history-panel[hidden] { display: none !important; }
+    .post-tip-history-header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .post-tip-history-title { font-size:14px; font-weight:700; color:#0f172a; }
+    .post-tip-history-summary { font-size:12px; color:#64748b; }
+    .post-tip-history-list { display:flex; flex-direction:column; gap:8px; overflow-y:auto; padding-right:2px; }
+    .post-tip-history-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:#f8fafc; border:1px solid #e5e7eb; }
+    .post-tip-history-avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0; }
+    .post-tip-history-meta { margin-left:auto; text-align:right; }
+    .post-tip-history-name { font-size:13px; font-weight:600; color:#111827; }
+    .post-tip-history-detail { font-size:11px; color:#6b7280; }
+    .post-tip-history-empty { text-align:center; color:#94a3b8; font-size:13px; padding:16px 8px; }
+    .sidebar-card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .sidebar-card h4 { font-size: 15px; color: #333; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #667eea; }
+    .sidebar-post-item { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f5f5f5; text-decoration: none; color: #333; }
+    .sidebar-post-item:last-child { border-bottom: none; }
+    .sidebar-post-item:hover { color: #667eea; }
+    .sidebar-post-title { font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sidebar-post-meta { font-size: 11px; color: #999; margin-top: 4px; }
+    .sidebar-user-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f5f5f5; }
+    .sidebar-user-item:last-child { border-bottom: none; }
+    .sidebar-user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #667eea; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+    .sidebar-user-name { font-size: 13px; font-weight: 600; }
+    .sidebar-user-level { font-size: 11px; color: #999; }
+    .comment-composer { display:flex; flex-direction:column; gap:12px; }
+    .comment-reply-banner { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:12px 14px; border:1px solid #dbe3f2; border-radius:14px; background:linear-gradient(135deg, rgba(102,126,234,0.08), rgba(118,75,162,0.08)); color:#334155; }
+    .comment-reply-banner__title { font-size:13px; font-weight:700; color:#1e293b; }
+    .comment-reply-banner__hint { margin-top:4px; font-size:12px; color:#64748b; line-height:1.6; }
+    .comment-reply-banner__target { color:#4f46e5; }
+    .comment-emoji-panel { border: 1px solid #dbe3f2; border-radius: 14px; background: #fff; box-shadow: 0 12px 28px rgba(15,23,42,0.12); padding: 12px; }
+    .comment-emoji-panel-header { font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 10px; }
+    .comment-emoji-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+    .comment-emoji-btn { border: 1px solid #e5e7eb; background: #f8fafc; border-radius: 10px; padding: 8px 0; font-size: 18px; cursor: pointer; transition: all 0.15s ease; }
+    .comment-emoji-btn:hover { transform: translateY(-1px); border-color: #667eea; box-shadow: 0 6px 14px rgba(102,126,234,0.12); }
+    .comment-composer-tools { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .comment-emoji-trigger { border: 1px solid #d8e0ef; background: linear-gradient(135deg, rgba(102,126,234,0.12), rgba(118,75,162,0.12)); color: #334155; border-radius: 999px; padding: 8px 14px; font-size: 13px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    .comment-emoji-trigger:hover { border-color: #667eea; color: #4f46e5; box-shadow: 0 4px 12px rgba(102,126,234,0.12); }
+    .comment-composer-hint { font-size: 12px; color: #6b7280; }
+    .comment-textarea {
+      width:100%;
+      min-height:120px;
+      max-height:260px;
+      padding:10px;
+      border:1px solid #ddd;
+      border-radius:6px;
+      font-family:inherit;
+      resize:none;
+      overflow-y:auto;
+    }
+    .comment-list { display:flex; flex-direction:column; gap:0; }
+    .comment-thread {
+      position:relative;
+      padding:14px 16px;
+      margin-bottom:12px;
+      border:1px solid #edf2ff;
+      border-radius:16px;
+      background:linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+      box-shadow:0 8px 20px rgba(15,23,42,0.04);
+      transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .comment-thread:last-child { margin-bottom:0; }
+    .comment-thread__head { display:flex; align-items:flex-start; gap:10px; }
+    .comment-thread__avatar { width:30px; height:30px; border-radius:50%; background:#667eea; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:13px; flex-shrink:0; }
+    .comment-thread__meta { flex:1; min-width:0; }
+    .comment-thread__title { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .comment-thread__name { font-weight:600; font-size:14px; color:#333; }
+    .comment-thread__time { margin-left:auto; font-size:11px; color:#94a3b8; white-space:nowrap; }
+    .comment-thread__replying { margin-top:6px; font-size:12px; color:#4f46e5; font-weight:600; }
+    .comment-thread__content { margin-top:8px; font-size:14px; color:#555; line-height:1.7; white-space:pre-wrap; word-break:break-word; }
+    .comment-thread__actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .comment-thread__toggle {
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      border:1px solid rgba(102,126,234,0.18);
+      border-radius:999px;
+      padding:6px 10px;
+      background:rgba(102,126,234,0.08);
+      color:#4f46e5;
+      font-size:12px;
+      font-weight:700;
+      cursor:pointer;
+      transition:background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+    }
+    .comment-thread__toggle:hover { background:rgba(102,126,234,0.14); border-color:rgba(102,126,234,0.28); transform:translateY(-1px); }
+    .comment-thread__toggle { margin-left:auto; }
+    .comment-thread__toggle-icon { display:inline-block; transition:transform .2s ease; }
+    .comment-thread.is-collapsed > .comment-children { display:none; }
+    .comment-thread.is-collapsed .comment-thread__toggle-icon { transform:rotate(-90deg); }
+    .comment-thread.is-collapsed { border-color:rgba(102,126,234,0.2); background:linear-gradient(180deg, rgba(102,126,234,0.04), rgba(255,255,255,0.98)); }
+    .comment-thread.is-collapsed .comment-thread__content { color:#64748b; }
+    .comment-action-btn { border:none; background:none; padding:0; color:#667eea; font-size:13px; font-weight:600; cursor:pointer; }
+    .comment-action-btn:hover { text-decoration:underline; }
+    .comment-action-btn--danger { color:#ef4444; }
+    .comment-children {
+      margin-left:28px;
+      padding-left:16px;
+      border-left:2px solid rgba(102,126,234,0.16);
+      margin-top:12px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    @media (max-width: 1280px) {
+      .post-detail-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+      .post-detail-sidebar { width: 300px; }
+    }
+    @media (max-width: 1024px) {
+      .post-detail-layout { padding-left: 16px; padding-right: 16px; grid-template-columns: 1fr; }
+      .post-detail-main { margin-right: 0; }
+      .post-detail-sidebar { width: 100%; position: static; max-height:none; overflow:visible; right: auto; top: auto; grid-column: 1; justify-self: stretch; }
+      .post-tip-tools { margin-left: 0; width: 100%; }
+      .post-tip-history-panel { position: fixed; left: 16px !important; right: 16px; width: auto; max-width: none; }
+    }
+    @media (max-width: 768px) {
+      .action-bar { flex-direction: column; align-items: stretch; }
+      .action-bar .btn { width: 100%; }
+      .post-detail-layout { padding-top: 18px; padding-bottom: 18px; gap: 18px; }
+      .post-cover-wrap { margin-top: 12px; margin-bottom: 14px; border-radius: 14px; }
+      .post-cover { min-height: 180px; }
+      .author-card { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .post-stats-bar { width: 100%; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .post-block-video, .block-video { min-height: 240px; }
+      .post-block-table { margin-left: -4px; margin-right: -4px; }
+      .post-block-compare { grid-template-columns: 1fr; gap: 12px; }
+      .post-block-code { font-size: 13px; padding: 16px; }
+      .post-block-title { font-size: 20px; }
+      .post-block-text { font-size: 15px; line-height: 1.75; }
+      .tip-panel { width: 100%; flex-direction: column; align-items: stretch; }
+      .tip-panel input, .tip-panel .btn { width: 100%; }
+      .post-admin-tools { flex-direction: column; width: 100%; }
+      .post-admin-tools .admin-toggle-btn { width: 100%; }
+      .comment-emoji-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .comment-reply-banner { flex-direction:column; }
+      .comment-composer-tools { flex-direction: column; align-items: stretch; }
+      .comment-composer-tools .btn { width: 100%; }
+      .post-tip-tools { width: 100%; }
+      .post-tip-tools .btn, .post-tip-input { width: 100%; }
+      .comment-children { margin-left:16px; padding-left:12px; gap:10px; }
+      .comment-thread__title { align-items:flex-start; }
+      .comment-thread__time { margin-left:0; width:100%; }
+      .comment-thread__actions .comment-action-btn { padding: 6px 0; }
+      .post-tip-history-panel { max-height: calc(100vh - 120px); }
+      .post-tip-history-list { max-height: 300px; }
+    }
+
+    @media (max-width: 560px) {
+      .post-detail-layout { padding-left: 12px; padding-right: 12px; }
+      .post-detail-sidebar, .card { border-radius: 16px; }
+      .post-breadcrumb { font-size: 12px; }
+      .post-breadcrumb span { white-space: normal; }
+      .post-stats-bar { font-size: 13px; }
+      .comment-thread { padding: 12px 14px; }
+      .comment-thread__content { font-size: 13px; line-height: 1.65; }
+      .comment-textarea { min-height: 108px; }
+      .comment-emoji-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .comment-emoji-btn { font-size: 16px; }
+      .action-bar { margin-top: 16px; padding-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+<%- include('nav') %>
+
+<% const postAdPlacements = (typeof adPlacements !== 'undefined' && adPlacements)
+  || (typeof site !== 'undefined' && site && site.adPlacements)
+  || {}; %>
+<% const postSidebarAdSlots = [
+  postAdPlacements.post_sidebar_top && postAdPlacements.post_sidebar_top.enabled ? postAdPlacements.post_sidebar_top : null,
+  postAdPlacements.post_sidebar_bottom && postAdPlacements.post_sidebar_bottom.enabled ? postAdPlacements.post_sidebar_bottom : null
+].filter(Boolean); %>
+
+<div class="post-detail-layout">
+  <main class="post-detail-main">
+    <div class="post-breadcrumb">
+      <a href="/">首页</a>
+      <span class="post-breadcrumb-sep">/</span>
+      <% if (post.category_id && post.category_name) { %>
+        <a href="/categories?category=<%= post.category_id %>"><%= post.category_name %></a>
+        <span class="post-breadcrumb-sep">/</span>
+      <% } %>
+      <span style="color:#334155;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(60vw, 720px);"><%= post.title %></span>
+    </div>
+
+    <%
+      const canRenderMedia = function (url) {
+        if (!url) return false;
+        if (!media || typeof media.isRenderableMediaUrl !== 'function') return true;
+        return media.isRenderableMediaUrl(url);
+      };
+      const renderableMediaUrl = function (url) {
+        return canRenderMedia(url) ? url : '';
+      };
+      const coverImage = renderableMediaUrl(post.cover_image || media.deriveCoverImageFromBlocks(blocks) || '');
+    %>
+
+    <article class="card" style="padding:25px; overflow:hidden;">
+      <div class="post-status-row">
+        <div class="post-status-tags">
+          <% if (post.edited_at) { %><span class="post-status-badge edit">已编辑</span><% } %>
+          <% if (post.admin_edited_at) { %><span class="post-status-badge admin-edit">管理员已编辑</span><% } %>
+        </div>
+        <% if (user && user.role === 'admin') { %>
+          <div class="post-admin-tools">
+            <button id="stickyToggleBtn" class="admin-toggle-btn sticky <%= post.is_sticky ? 'on' : 'off' %>" onclick="toggleAdminPostFlag('sticky', this)"><%= post.is_sticky ? '取消置顶' : '置顶' %></button>
+            <button id="featuredToggleBtn" class="admin-toggle-btn featured <%= post.is_featured ? 'on' : 'off' %>" onclick="toggleAdminPostFlag('featured', this)"><%= post.is_featured ? '取消加精' : '加精' %></button>
+          </div>
+        <% } %>
+      </div>
+      <% if (typeof moderationBanner !== 'undefined' && moderationBanner) { %>
+        <div style="margin: 12px 0 18px; padding: 14px 16px; border-radius: 14px; border: 1px solid <%= moderationBanner.type === 'rejected' ? '#fecaca' : '#bfdbfe' %>; background: <%= moderationBanner.type === 'rejected' ? '#fff1f2' : '#eff6ff' %>; color: <%= moderationBanner.type === 'rejected' ? '#b91c1c' : '#1d4ed8' %>; line-height: 1.7;">
+          <div style="font-weight:700; margin-bottom:4px;"><%= moderationBanner.title %></div>
+          <div style="font-size:13px;"><%= moderationBanner.content %></div>
+        </div>
+      <% } %>
+      <h1 style="font-size:28px; line-height:1.3; margin-bottom:10px;">
+        <% if (post.is_sticky) { %><span style="display:inline-block; background:#f57c00; color:#fff; font-size:12px; padding:2px 8px; border-radius:4px; margin-right:8px; vertical-align:middle;">置顶</span><% } %>
+        <% if (post.is_featured) { %><span style="display:inline-block; background:#667eea; color:#fff; font-size:12px; padding:2px 8px; border-radius:4px; margin-right:8px; vertical-align:middle;">加精</span><% } %>
+        <%= post.title %>
+      </h1>
+      <% if (String(post.access_type || 'public') !== 'public') { %>
+        <div class="tip-panel" style="margin: 0 0 16px;">
+          <label>付费阅读</label>
+          <span class="post-status-badge <%= post.access_type === 'paid' ? 'admin-edit' : 'edit' %>" style="margin-right:8px;">
+            <%= post.access_type === 'paid' ? '付费 ' + Math.max(0, Number(post.purchase_price) || 0) + ' 元' : 'VIP Lv.' + Math.max(0, Number(post.vip_level_required) || 0) + '+' %>
+          </span>
+          <span class="tip-hint">请先确认当前阅读权限是否满足。</span>
+        </div>
+      <% } %>
+
+      <% if (coverImage) { %>
+        <div class="post-cover-wrap">
+          <div class="post-cover <%= coverImage ? 'lazy-bg' : 'is-placeholder' %>" <% if (coverImage) { %>data-bg="<%= coverImage %>" data-lightbox-src="<%= coverImage %>" data-lightbox-caption="封面图"<% } %>></div>
+        </div>
+      <% } %>
+
+      <div class="author-card" style="margin-bottom:20px;">
+        <div class="author-avatar"><%= (post.nickname||post.username||'?').charAt(0).toUpperCase() %></div>
+        <div class="author-info">
+          <div class="author-name"><%= post.nickname||post.username||'δ֪' %></div>
+          <div class="author-meta"><%= new Date(post.created_at).toLocaleString('zh-CN') %> · Lv.<%= post.level || 1 %></div>
+        </div>
+        <div class="post-stats-bar">
+          <span><%= post.views %> 浏览</span>
+          <span><%= comments.length %> 评论</span>
+          <span><%= post.likes %> 赞</span>
+        </div>
+      </div>
+
+        <% if (blocks && blocks.length > 0) { %>
+          <% blocks.forEach(function(b, index) { %>
+            <% if (b.type==='title') { %><div class="post-block-title <%= b.level===3?'h3':'' %>"><%= b.content %></div>
+            <% } else if (b.type==='text') { %><div class="post-block-text"><%= b.content %></div>
+            <% } else if (b.type==='image') { const imageUrl = renderableMediaUrl(b.imageUrl); %><div class="post-block"><% if (imageUrl) { %><div class="post-block-image-wrap align-<%= ['left','right'].includes(String(b.imageAlign || '').toLowerCase()) ? String(b.imageAlign).toLowerCase() : 'center' %>"><div class="post-block-image-link" data-lightbox-src="<%= imageUrl %>" data-lightbox-caption="<%= b.caption || '图片' %>"><img src="<%= imageUrl %>" class="post-block-image" loading="lazy" decoding="async" style="width:<%= Math.max(10, Math.min(100, Number(b.imageScale) || 100)) %>%;max-width:100%;height:auto;"></div></div><% } else { %><div class="post-media-placeholder">图片暂不可用</div><% } %><% if(b.caption){ %><div class="post-block-image-caption"><%= b.caption %></div><% } %></div>
+            <% } else if (b.type==='video') { %>
+              <div class="post-block">
+                <%- media.renderVideoEmbedHTML(b.videoUrl) %>
+              </div>
+            <% } else if (b.type==='vote') {
+              const fallbackKey = 'vote-' + post.id + '-' + index;
+              const voteKey = (voteState && voteState.byIndex && voteState.byIndex[index]) ? voteState.byIndex[index].key : (b.id || fallbackKey);
+              const currentVote = voteState && voteState.byKey ? (voteState.byKey[voteKey] || (voteState.byIndex && voteState.byIndex[index]) || null) : null;
+              const totalVotes = currentVote ? currentVote.totalVotes : 0;
+            %>
+              <div class="post-block-vote" data-vote-key="<%= voteKey %>">
+                <h4 style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <span><%= b.question || 'ͶƱ' %></span>
+                  <span style="font-size:12px;color:#999;font-weight:500;">共 <%= totalVotes %> 票</span>
+                </h4>
+
+                <% if (user) { %>
+                  <% if (currentVote && currentVote.isLocked) { %>
+                    <div style="margin-bottom:10px;font-size:12px;color:#888;">该投票已锁定，当前不能继续选择。</div>
+                  <% } else if (currentVote && currentVote.hasVoted) { %>
+                    <div style="margin-bottom:10px;font-size:12px;color:#888;">你已经参与过该投票。</div>
+                  <% } else { %>
+                    <div style="margin-bottom:10px;font-size:12px;color:#888;">请选择一个选项后提交投票。</div>
+                  <% } %>
+                <% } else { %>
+                  <div style="margin-bottom:10px;font-size:12px;color:#888;">登录后即可参与投票。</div>
+                <% } %>
+
+                <% (currentVote ? currentVote.options : (b.options || []).map(function(o){ return { text: o, count: 0, percent: 0 }; })).forEach(function(opt, i){ %>
+                  <% const isSelected = currentVote && currentVote.userOptionIndex === i; %>
+                  <div class="vote-option <%= isSelected ? 'vote-option-selected' : '' %>" data-vote-key="<%= voteKey %>" data-option-index="<%= i %>" data-block-index="<%= index %>" style="position:relative; cursor:pointer;">
+                    <span class="vote-option-letter" style="background:<%= isSelected ? '#43e97b' : '#667eea' %>;"><%= String.fromCharCode(65+i) %></span>
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;">
+                        <span style="font-size:14px;color:#333;"><%= opt.text || ('选项 ' + (i+1)) %></span>
+                        <span style="font-size:12px;color:#666;"><%= opt.count || 0 %> Ʊ / <%= opt.percent || 0 %>%</span>
+                      </div>
+                      <div style="height:8px;background:#eee;border-radius:999px;overflow:hidden;margin-top:8px;">
+                        <div style="height:100%;width:<%= opt.percent || 0 %>%;background:linear-gradient(90deg,#667eea,#43e97b);border-radius:999px;"></div>
+                      </div>
+                    </div>
+                  </div>
+                <% }); %>
+
+                <% if (currentVote && currentVote.hasVoted) { %>
+                  <div style="margin-top:10px;font-size:12px;color:#43a047;">你当前选择的是 <%= (currentVote.options[currentVote.userOptionIndex] && currentVote.options[currentVote.userOptionIndex].text) || '未知' %></div>
+                <% } %>
+              </div>
+            <% } else if (b.type==='file') { const fileUrl = renderableMediaUrl(b.fileUrl); %>
+              <div class="post-block">
+                <% if (fileUrl) { %><a href="<%= fileUrl %>" target="_blank" rel="noopener noreferrer" class="post-block-file">
+                  <span>&#128196;</span>
+                  <span><%= b.fileName || '附件文件' %></span>
+                  <% if (b.fileSize) { %>
+                    <span style="font-size:11px;color:#999;margin-left:4px;">(<%= media.formatFileSize(b.fileSize) %>)</span>
+                  <% } %>
+                  <% if (b.requireExp) { %>
+                    <span style="font-size:11px;color:#999;">(需 <%= b.requireExp %> 积分)</span>
+                  <% } %>
+                  <% if (b.replyOnly) { %>
+                    <span style="font-size:11px;color:#999;">(回复可见)</span>
+                  <% } %>
+                </a><% } else { %><div class="post-media-placeholder">附件暂不可用</div><% } %>
+              </div>
+            <% } else if (b.type==='divider') { %><div class="post-block-separator">分隔</div>
+            <% } else if (b.type==='code') { %><div class="post-block"><pre class="post-block-code"><code><%= b.content %></code></pre></div>
+            <% } else if (b.type==='compare') { const leftImage = renderableMediaUrl(b.leftImage); const rightImage = renderableMediaUrl(b.rightImage); %><div class="post-block-compare"><div class="post-block-compare-side"><div class="post-block-compare-label source">原图</div><% if(leftImage){ %><div class="post-block-image-link" data-lightbox-src="<%= leftImage %>" data-lightbox-caption="<%= b.leftCaption || '原图' %>"><img src="<%= leftImage %>" class="post-block-image" loading="lazy" decoding="async"></div><% } else { %><div class="post-media-placeholder">原图暂不可用</div><% } %><div class="post-block-compare-caption"><%= b.leftCaption || '原图' %></div></div><div class="post-block-compare-side"><div class="post-block-compare-label target">优化后</div><% if(rightImage){ %><div class="post-block-image-link" data-lightbox-src="<%= rightImage %>" data-lightbox-caption="<%= b.rightCaption || '优化后' %>"><img src="<%= rightImage %>" class="post-block-image" loading="lazy" decoding="async"></div><% } else { %><div class="post-media-placeholder">优化后图片暂不可用</div><% } %><div class="post-block-compare-caption"><%= b.rightCaption || '优化后' %></div></div></div>
+            <% } else if (b.type==='table') { %><div class="post-block-table"><table><thead><tr><% (b.headers||[]).forEach(function(h){ %><th><%= h %></th><% }); %></tr></thead><tbody><% (b.rows||[]).forEach(function(row){ %><tr><% row.forEach(function(c){ %><td><%= c %></td><% }); %></tr><% }); %></tbody></table></div>
+            <% } %>
+          <% }) %>
+        <% } else { %>
+          <div style="font-size:16px;line-height:1.8;color:#555;white-space:pre-wrap;"><%= post.content %></div>
+        <% } %>
+
+        <div class="action-bar">
+          <% const canReport = user && user.id !== post.user_id && post.status === 'published' && post.review_status === 'approved'; %>
+          <% if (user) { %>
+            <button id="likeBtn" class="btn btn-small <%= isLiked ? 'btn-danger' : 'btn-primary' %>" onclick="toggleLike()"><%= isLiked ? '取消赞' : '点赞' %> <span id="likeCount"><%= post.likes %></span></button>
+            <button class="btn btn-small btn-secondary" onclick="scrollToComment()">评论</button>
+            <button id="favBtn" class="btn btn-small <%= isFavorited ? 'btn-danger' : 'btn-secondary' %>" onclick="toggleFavorite()"><%= isFavorited ? '取消收藏' : '收藏' %></button>
+            <% if (canReport) { %>
+              <button class="btn btn-small btn-secondary" type="button" onclick="reportPost()" title="举报不良内容">举报</button>
+            <% } %>
+            <% if (canEdit) { %>
+              <button class="btn btn-small btn-secondary" onclick="location.href='/post/<%= post.id %>/edit'">编辑</button>
+            <% } %>
+            <div class="post-tip-tools">
+              <label for="tipAmount">打赏金额</label>
+              <input id="tipAmount" class="post-tip-input" type="number" min="1" max="1000" value="10">
+              <button class="btn btn-small btn-primary" onclick="submitTip()">打赏</button>
+              <button class="btn btn-small btn-secondary post-tip-history-btn" id="tipHistoryBtn" type="button">打赏记录</button>
+              <span class="tip-hint">支持 1 - 1000 积分</span>
+            </div>
+          <% } else { %>
+            <button class="btn btn-small btn-primary" onclick="location.href='/login'">点赞 (<%= post.likes %>)</button>
+            <button class="btn btn-small btn-secondary" onclick="location.href='/login'">评论</button>
+            <button class="btn btn-small btn-secondary" onclick="location.href='/login'">收藏</button>
+          <% } %>
+        </div>
+      </div>
+    </article>
+
+    <div class="post-tip-history-panel" id="tipHistoryPanel" hidden style="display:none;">
+      <div class="post-tip-history-header">
+        <div>
+          <div class="post-tip-history-title">打赏记录</div>
+          <div class="post-tip-history-summary" id="tipHistorySummary">加载中...</div>
+        </div>
+        <button type="button" class="btn btn-small btn-secondary" id="tipHistoryCloseBtn">关闭</button>
+      </div>
+      <div class="post-tip-history-list" id="tipHistoryList"></div>
+    </div>
+
+    <% const commentTreeData = (function buildCommentTree(nodes) {
+      const list = Array.isArray(nodes) ? nodes : [];
+      const map = new Map();
+      const roots = [];
+      list.forEach(function(node) {
+        map.set(Number(node.id), Object.assign({}, node, { children: [] }));
+      });
+      list.forEach(function(node) {
+        const current = map.get(Number(node.id));
+        const parentId = Number(node.parent_id || 0);
+        if (parentId > 0 && map.has(parentId)) {
+          map.get(parentId).children.push(current);
+        } else {
+          roots.push(current);
+        }
+      });
+      return roots;
+    })(comments || []);
+    function escapeCommentHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    function getCommentChildCount(node) {
+      return Array.isArray(node && node.children) ? node.children.length : 0;
+    }
+    const COMMENT_COLLAPSE_CHILD_THRESHOLD = 3;
+    function shouldCollapseComment(node) {
+      const childCount = getCommentChildCount(node);
+      const depth = Number(node && node.floor || 0);
+      return depth > 0 || childCount >= COMMENT_COLLAPSE_CHILD_THRESHOLD;
+    }
+    function renderCommentTree(nodes) {
+      return (Array.isArray(nodes) ? nodes : []).map(function(c) {
+        const displayName = c.nickname || c.username || 'δ֪';
+        const replyTargetName = c.reply_to_nickname || c.reply_to_username || '';
+        const canDelete = user && (user.role === 'admin' || Number(user.id) === Number(c.user_id));
+        const childCount = getCommentChildCount(c);
+        const collapsed = shouldCollapseComment(c);
+        const replyButton = user ? '<button type="button" class="comment-action-btn" data-reply-comment-id="' + escapeCommentHtml(c.id) + '">回复</button>' : '';
+        const deleteButton = canDelete ? '<button type="button" class="comment-action-btn comment-action-btn--danger" data-delete-comment-id="' + escapeCommentHtml(c.id) + '">删除</button>' : '';
+        const toggleButton = childCount > 0
+          ? '<button type="button" class="comment-thread__toggle" data-comment-toggle aria-expanded="' + (!collapsed) + '" data-comment-toggle-label-open="展开 ' + childCount + ' 条回复" data-comment-toggle-label-close="收起 ' + childCount + ' 条回复"><span class="comment-thread__toggle-icon">?</span><span class="comment-thread__toggle-text">' + (collapsed ? ('展开 ' + childCount + ' 条回复') : ('收起 ' + childCount + ' 条回复')) + '</span></button>'
+          : '';
+        const childrenHtml = childCount > 0 ? `<div class="comment-children">${renderCommentTree(c.children)}</div>` : '';
+        return `
+          <div class="comment-thread${collapsed ? ' is-collapsed' : ''}" data-comment-id="${escapeCommentHtml(c.id)}" data-comment-user-id="${escapeCommentHtml(c.user_id)}" data-comment-username="${escapeCommentHtml(c.username || '')}" data-comment-display-name="${escapeCommentHtml(displayName)}" data-comment-floor="${escapeCommentHtml(c.floor || 0)}" data-comment-child-count="${childCount}" data-comment-collapsed="${collapsed ? 'true' : 'false'}">
+            <div class="comment-thread__head">
+              <div class="comment-thread__avatar">${escapeCommentHtml((displayName.charAt(0) || '?').toUpperCase())}</div>
+              <div class="comment-thread__meta">
+                <div class="comment-thread__title">
+                  <div class="comment-thread__name">${escapeCommentHtml(displayName)}</div>
+                  <div class="comment-thread__time">${c.created_at ? escapeCommentHtml(new Date(c.created_at).toLocaleString('zh-CN')) : ''}</div>
+                </div>
+                ${replyTargetName ? '<div class="comment-thread__replying">回复 @' + escapeCommentHtml(replyTargetName) + '</div>' : ''}
+                <div class="comment-thread__content">${escapeCommentHtml(c.content || '')}</div>
+                <div class="comment-thread__actions">
+                  ${replyButton}
+                  ${deleteButton}
+                  ${toggleButton}
+                </div>
+              </div>
+            </div>
+            ${childrenHtml}
+          </div>`;
+      }).join('');
+    } %>
+
+    <div class="card" id="commentSection" style="margin-top:16px;">
+      <h3 style="margin-bottom:15px;color:#333;">评论 (<span id="commentsCount"><%= comments.length %></span>)</h3>
+      <% if (user) { %>
+        <div class="comment-composer" id="commentComposer" style="margin-bottom:15px;">
+          <div class="comment-reply-banner" id="commentReplyBanner" hidden>
+            <div>
+              <div class="comment-reply-banner__title">正在回复 <span class="comment-reply-banner__target" id="commentReplyTargetName"></span></div>
+              <div class="comment-reply-banner__hint">回复内容会自动 @ 对方用户名，请确认再发送。</div>
+            </div>
+            <button type="button" class="btn btn-small btn-secondary" id="commentReplyCancel">取消回复</button>
+          </div>
+          <textarea id="commentContent" class="comment-textarea" data-emoji-skip="true" placeholder="写下你的评论..."></textarea>
+          <div class="comment-emoji-panel" id="commentEmojiPanel" hidden>
+            <div class="comment-emoji-panel-header">表情</div>
+            <div class="comment-emoji-grid">
+              <% ['\u{1F600}','\u{1F601}','\u{1F602}','\u{1F60D}','\u{1F60E}','\u{1F914}','\u{1F62D}','\u{1F621}','\u{1F44D}','\u{1F44F}','\u{1F64F}','\u{1F389}','\u{2764}\u{FE0F}','\u{2728}','\u{1F605}','\u{1F634}'].forEach(function(emoji) { %>
+                <button type="button" class="comment-emoji-btn" data-comment-emoji="<%= emoji %>"><%= emoji %></button>
+              <% }) %>
+            </div>
+          </div>
+          <div class="comment-composer-tools">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="comment-emoji-trigger" id="commentEmojiToggle">😀 表情</button>
+              <span class="comment-composer-hint">支持表情、@ 提及和楼中楼回复。</span>
+            </div>
+            <button class="btn btn-primary btn-small" id="commentSubmitBtn" type="button" onclick="submitComment()">发表评论</button>
+          </div>
+        </div>
+      <% } else { %><div style="text-align:center;padding:20px;color:#999;"><p>登录后 <a href="/login" style="color:#667eea;font-weight:600;">登录</a> 才能发表评论。</p></div><% } %>
+      <div id="commentsList" class="comment-list"><% if(commentTreeData.length===0){ %><div class="comment-empty-state" id="commentsEmptyState" style="text-align:center;padding:30px;color:#999;"><p>还没有评论，快来抢沙发吧。</p></div><% }else{ %><%- renderCommentTree(commentTreeData) %><% } %></div>
+    </div>
+  </main>
+
+  <aside class="post-detail-sidebar">
+    <div class="sidebar-card">
+      <h4>猜你喜欢</h4>
+      <% if (randomPosts && randomPosts.length > 0) { %>
+        <% randomPosts.forEach(function(p) { %>
+          <a href="/post/<%= p.id %>" class="sidebar-post-item">
+            <div style="flex:1;min-width:0;">
+              <div class="sidebar-post-title"><%= p.title %></div>
+              <div class="sidebar-post-meta"><%= p.nickname||p.username||'未知' %> · <%= p.views %> 浏览</div>
+            </div>
+          </a>
+        <% }); %>
+      <% } else { %><div style="color:#999;font-size:13px;text-align:center;padding:10px 0;">暂无推荐内容</div><% } %>
+    </div>
+
+    <div class="sidebar-card">
+      <h4>推荐用户</h4>
+      <% if (recommendedUsers && recommendedUsers.length > 0) { %>
+        <% recommendedUsers.forEach(function(u) { %>
+          <div class="sidebar-user-item">
+            <div class="sidebar-user-avatar"><%= (u.nickname||u.username||'?').charAt(0).toUpperCase() %></div>
+            <div>
+              <div class="sidebar-user-name"><%= u.nickname||u.username||'δ֪' %></div>
+              <div class="sidebar-user-level">Lv.<%= u.level||1 %> · <%= u.bio ? u.bio.substring(0,15)+'...' : '暂无简介' %></div>
+            </div>
+          </div>
+        <% }); %>
+      <% } else { %><div style="color:#999;font-size:13px;text-align:center;padding:10px 0;">暂无推荐用户</div><% } %>
+    </div>
+
+    <% if (postSidebarAdSlots.length > 0) { %>
+      <% postSidebarAdSlots.forEach(function(slot, idx) { 
+        const adLink = media.sanitizeUrl(slot.url || '') || '#';
+        const adImage = media.sanitizeUrl(slot.image || '');
+        const adVideo = media.sanitizeUrl(slot.video || '');
+        const adTitle = slot.title || ('广告位 ' + (idx + 1));
+      %>
+        <a href="<%= adLink %>" class="sidebar-card sidebar-ad-card" target="_blank" rel="noopener noreferrer">
+          <% if (slot.mediaType === 'video' && adVideo) { %>
+            <video class="sidebar-ad-media" src="<%= adVideo %>" muted autoplay loop playsinline></video>
+          <% } else if (adImage) { %>
+            <img class="sidebar-ad-media" src="<%= adImage %>" alt="<%= adTitle %>" loading="lazy" decoding="async">
+          <% } else { %>
+            <div class="sidebar-ad-media" style="display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#667eea,#764ba2);font-weight:700;">广告</div>
+          <% } %>
+          <div class="sidebar-ad-body">
+            <div class="sidebar-ad-title"><%= adTitle %></div>
+          </div>
+        </a>
+      <% }); %>
+    <% } %>
+  </aside>
+</div>
+
+<div class="image-lightbox" id="imageLightbox" hidden>
+  <div class="image-lightbox__dialog" role="dialog" aria-modal="true" aria-label="图片预览">
+    <div class="image-lightbox__head">
+      <div class="image-lightbox__caption" id="imageLightboxCaption">图片预览</div>
+      <button type="button" class="image-lightbox__close" id="imageLightboxClose">关闭</button>
+    </div>
+    <img id="imageLightboxImg" class="image-lightbox__img" alt="图片预览">
+  </div>
+</div>
+
+<script>
+const isLoggedIn = <%= user ? 'true' : 'false' %>;
+const postId = <%= post.id %>;
+const currentUserId = <%= user ? user.id : 'null' %>;
+const currentUserRole = <%- JSON.stringify(user ? user.role : '') %>;
+const currentUserName = <%- JSON.stringify(user ? (user.nickname || user.username || '未知用户') : '') %>;
+const currentUserInitial = <%- JSON.stringify(user ? ((user.nickname || user.username || '?').charAt(0).toUpperCase()) : '?') %>;
+let likeState = <%= isLiked ? 'true' : 'false' %>;
+let favoriteState = <%= isFavorited ? 'true' : 'false' %>;
+let likeCount = <%= Number(post.likes) || 0 %>;
+let commentCount = <%= Number(comments.length) || 0 %>;
+
+const likeBtn = document.getElementById('likeBtn');
+const likeCountEl = document.getElementById('likeCount');
+const favBtn = document.getElementById('favBtn');
+const tipAmountEl = document.getElementById('tipAmount');
+const commentSectionEl = document.getElementById('commentSection');
+const commentsListEl = document.getElementById('commentsList');
+const commentsCountEl = document.getElementById('commentsCount');
+const commentComposerEl = document.getElementById('commentComposer');
+const commentContentEl = document.getElementById('commentContent');
+const commentSubmitBtnEl = document.getElementById('commentSubmitBtn');
+const commentEmojiToggleEl = document.getElementById('commentEmojiToggle');
+const commentEmojiPanelEl = document.getElementById('commentEmojiPanel');
+const commentReplyBannerEl = document.getElementById('commentReplyBanner');
+const commentReplyTargetNameEl = document.getElementById('commentReplyTargetName');
+const commentReplyCancelEl = document.getElementById('commentReplyCancel');
+const tipHistoryPanelEl = document.getElementById('tipHistoryPanel');
+const tipHistoryListEl = document.getElementById('tipHistoryList');
+const tipHistorySummaryEl = document.getElementById('tipHistorySummary');
+const tipHistoryBtnEl = document.getElementById('tipHistoryBtn');
+const tipHistoryCloseBtnEl = document.getElementById('tipHistoryCloseBtn');
+const imageLightboxEl = document.getElementById('imageLightbox');
+const imageLightboxImgEl = document.getElementById('imageLightboxImg');
+const imageLightboxCaptionEl = document.getElementById('imageLightboxCaption');
+const imageLightboxCloseEl = document.getElementById('imageLightboxClose');
+
+let tipHistoryLoaded = false;
+let tipHistoryData = null;
+let commentReplyTarget = null;
+const defaultCommentPlaceholder = commentContentEl ? commentContentEl.placeholder : '写下你的评论...';
+const COMMENT_COLLAPSE_CHILD_THRESHOLD = 3;
+
+function normalizePostDetailStructure() {
+  const layout = document.querySelector('.post-detail-layout');
+  const main = document.querySelector('.post-detail-main');
+  const sidebar = document.querySelector('.post-detail-sidebar');
+  const commentSection = document.getElementById('commentSection');
+  const tipHistoryPanel = document.getElementById('tipHistoryPanel');
+
+  if (layout && main) {
+    if (commentSection && commentSection.parentElement !== main) {
+      main.appendChild(commentSection);
+    }
+    if (tipHistoryPanel && tipHistoryPanel.parentElement !== main) {
+      main.appendChild(tipHistoryPanel);
+    }
+    if (sidebar && sidebar.parentElement !== layout) {
+      layout.appendChild(sidebar);
+    }
+  }
+}
+
+normalizePostDetailStructure();
+
+function openImageLightbox(src, caption) {
+  if (!imageLightboxEl || !imageLightboxImgEl) return;
+  if (!src) return;
+  imageLightboxImgEl.src = src;
+  imageLightboxImgEl.alt = caption || '图片预览';
+  if (imageLightboxCaptionEl) {
+    imageLightboxCaptionEl.textContent = caption || '图片预览';
+  }
+  imageLightboxEl.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeImageLightbox() {
+  if (!imageLightboxEl || !imageLightboxImgEl) return;
+  imageLightboxEl.hidden = true;
+  imageLightboxImgEl.src = '';
+  document.body.style.overflow = '';
+}
+
+function requestJson(url, options) {
+  return fetch(url, Object.assign({
+    headers: { 'Content-Type': 'application/json' }
+  }, options || {})).then(async (res) => {
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok && !data.message) {
+      data.message = '加载失败';
+    }
+    return { ok: res.ok, data };
+  });
+}
+
+function updateLikeButton() {
+  if (!likeBtn) return;
+  likeBtn.classList.toggle('btn-danger', likeState);
+  likeBtn.classList.toggle('btn-primary', !likeState);
+  likeBtn.innerHTML = (likeState ? '已赞 ' : '赞 ') + '<span id="likeCount">' + String(Math.max(0, likeCount)) + '</span>';
+}
+
+function updateFavoriteButton() {
+  if (!favBtn) return;
+  favBtn.classList.toggle('btn-danger', favoriteState);
+  favBtn.classList.toggle('btn-secondary', !favoriteState);
+  favBtn.textContent = favoriteState ? '已收藏' : '收藏';
+}
+
+function hideTipHistoryPanel() {
+  if (!tipHistoryPanelEl) return;
+  tipHistoryPanelEl.hidden = true;
+  tipHistoryPanelEl.style.display = 'none';
+}
+
+function positionTipHistoryPanel(anchorEl) {
+  if (!tipHistoryPanelEl || !anchorEl) return;
+  const rect = anchorEl.getBoundingClientRect();
+  const panelWidth = 340;
+  const panelHeight = Math.min(420, Math.max(220, window.innerHeight - 80));
+  let left = Math.round(rect.right - panelWidth);
+  left = Math.max(16, Math.min(left, window.innerWidth - panelWidth - 16));
+  let top = Math.round(rect.bottom + 10);
+  if (top + panelHeight > window.innerHeight - 16) {
+    top = Math.max(16, window.innerHeight - panelHeight - 16);
+  }
+  tipHistoryPanelEl.style.display = 'flex';
+  tipHistoryPanelEl.style.left = left + 'px';
+  tipHistoryPanelEl.style.top = top + 'px';
+}
+
+function renderTipHistory(data) {
+  if (!tipHistoryPanelEl || !tipHistoryListEl || !tipHistorySummaryEl) return;
+  tipHistoryData = data;
+  const tips = Array.isArray(data && data.tips) ? data.tips : [];
+  const totalEntries = Number(data && data.totalEntries) || tips.length;
+  const totalAmount = Number(data && data.totalAmount) || 0;
+  tipHistorySummaryEl.textContent = '共 ' + totalEntries + ' 条 · ' + totalAmount + ' 积分';
+
+  if (tips.length === 0) {
+    tipHistoryListEl.innerHTML = '<div class="post-tip-history-empty">这篇文章还没有收到打赏</div>';
+    return;
+  }
+
+  tipHistoryListEl.innerHTML = '';
+  tips.forEach((tip) => {
+    const row = document.createElement('div');
+    row.className = 'post-tip-history-item';
+
+    const avatar = document.createElement('div');
+    avatar.className = 'post-tip-history-avatar';
+    avatar.textContent = ((tip.nickname || tip.username || '?').charAt(0) || '?').toUpperCase();
+
+    const info = document.createElement('div');
+    info.style.minWidth = '0';
+
+    const name = document.createElement('div');
+    name.className = 'post-tip-history-name';
+    name.textContent = tip.nickname || tip.username || '未知用户';
+
+    const detail = document.createElement('div');
+    detail.className = 'post-tip-history-detail';
+    const tipCount = Number(tip.tipCount) || 0;
+    detail.textContent = tipCount + ' 人 · ' + (Number(tip.totalAmount) || 0) + ' 积分';
+
+    const meta = document.createElement('div');
+    meta.className = 'post-tip-history-meta';
+    const latestAt = tip.latestAt ? new Date(tip.latestAt).toLocaleString('zh-CN') : '';
+    meta.innerHTML = '<div style="font-size:12px;font-weight:700;color:#334155;">' + (Number(tip.totalAmount) || 0) + ' ??</div><div class="post-tip-history-detail">' + latestAt + '</div>';
+
+    info.appendChild(name);
+    info.appendChild(detail);
+    row.appendChild(avatar);
+    row.appendChild(info);
+    row.appendChild(meta);
+    tipHistoryListEl.appendChild(row);
+  });
+}
+
+async function loadTipHistory(forceReload) {
+  if (tipHistoryLoaded && !forceReload && tipHistoryData) {
+    renderTipHistory(tipHistoryData);
+    return;
+  }
+  if (!tipHistorySummaryEl) return;
+  tipHistorySummaryEl.textContent = '加载中...';
+  if (tipHistoryListEl) tipHistoryListEl.innerHTML = '<div class="post-tip-history-empty">正在加载打赏记录...</div>';
+
+  const result = await requestJson(`/api/tip/history?postId=${postId}`, { method: 'GET' });
+  if (!result.data.success) {
+    tipHistorySummaryEl.textContent = result.data.message || '加载失败';
+    if (tipHistoryListEl) tipHistoryListEl.innerHTML = '<div class="post-tip-history-empty">加载打赏记录失败</div>';
+    return;
+  }
+
+  tipHistoryLoaded = true;
+  renderTipHistory(result.data);
+}
+
+async function toggleTipHistoryPanel(forceOpen) {
+  if (!tipHistoryPanelEl || !tipHistoryBtnEl) return;
+  const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : tipHistoryPanelEl.hidden;
+  if (!shouldOpen) {
+    hideTipHistoryPanel();
+    return;
+  }
+
+  tipHistoryPanelEl.hidden = false;
+  tipHistoryPanelEl.style.display = 'flex';
+  positionTipHistoryPanel(tipHistoryBtnEl);
+  await loadTipHistory(false);
+}
+
+function updateCommentCount() {
+  if (commentsCountEl) commentsCountEl.textContent = String(Math.max(0, commentCount));
+}
+
+function getCommentDisplayName(comment) {
+  return comment && (comment.nickname || comment.username || 'δ֪');
+}
+
+function getCommentMentionName(comment) {
+  return comment && (comment.username || comment.nickname || '');
+}
+
+function setCommentReplyTarget(comment) {
+  if (!user || !comment || !comment.id) return;
+  commentReplyTarget = {
+    id: Number(comment.id),
+    user_id: Number(comment.user_id || 0),
+    username: comment.username || '',
+    displayName: getCommentDisplayName(comment)
+  };
+
+  if (commentReplyBannerEl) commentReplyBannerEl.hidden = false;
+  if (commentReplyTargetNameEl) {
+    commentReplyTargetNameEl.textContent = `@${commentReplyTarget.username || commentReplyTarget.displayName}`;
+  }
+  if (commentSubmitBtnEl) commentSubmitBtnEl.textContent = '回复';
+  if (commentContentEl) {
+    commentContentEl.placeholder = '回复 @' + (commentReplyTarget.username || commentReplyTarget.displayName);
+    if (!commentContentEl.value.trim()) {
+      const prefix = commentReplyTarget.username ? `@${commentReplyTarget.username} ` : '';
+      if (prefix) {
+        commentContentEl.value = prefix;
+        adjustCommentHeight();
+        commentContentEl.focus();
+        commentContentEl.setSelectionRange(commentContentEl.value.length, commentContentEl.value.length);
+      }
+    } else {
+      commentContentEl.focus();
+    }
+  }
+}
+
+function clearCommentReplyTarget() {
+  const replyPrefix = commentReplyTarget && commentReplyTarget.username ? `@${commentReplyTarget.username} ` : '';
+  if (commentContentEl && replyPrefix && commentContentEl.value.startsWith(replyPrefix)) {
+    commentContentEl.value = commentContentEl.value.slice(replyPrefix.length);
+    adjustCommentHeight();
+  }
+  commentReplyTarget = null;
+  if (commentReplyBannerEl) commentReplyBannerEl.hidden = true;
+  if (commentReplyTargetNameEl) commentReplyTargetNameEl.textContent = '';
+  if (commentSubmitBtnEl) commentSubmitBtnEl.textContent = '发表评论';
+  if (commentContentEl) commentContentEl.placeholder = defaultCommentPlaceholder;
+}
+
+function adjustCommentHeight() {
+  if (!commentContentEl) return;
+  const minHeight = 120;
+  const maxHeight = 260;
+  commentContentEl.style.height = 'auto';
+  const nextHeight = Math.min(commentContentEl.scrollHeight, maxHeight);
+  commentContentEl.style.height = Math.max(nextHeight, minHeight) + 'px';
+  commentContentEl.style.overflowY = commentContentEl.scrollHeight > maxHeight ? 'auto' : 'hidden';
+  commentContentEl.scrollTop = commentContentEl.scrollHeight;
+}
+
+function openCommentEmojiPanel() {
+  if (!commentEmojiPanelEl || !commentEmojiToggleEl) return;
+  commentEmojiPanelEl.hidden = false;
+  commentEmojiToggleEl.setAttribute('aria-expanded', 'true');
+}
+
+function closeCommentEmojiPanel() {
+  if (!commentEmojiPanelEl || !commentEmojiToggleEl) return;
+  commentEmojiPanelEl.hidden = true;
+  commentEmojiToggleEl.setAttribute('aria-expanded', 'false');
+}
+
+function toggleCommentEmojiPanel(forceOpen) {
+  if (!commentEmojiPanelEl) return;
+  const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : commentEmojiPanelEl.hidden;
+  if (shouldOpen) openCommentEmojiPanel();
+  else closeCommentEmojiPanel();
+}
+
+function insertCommentEmoji(emoji) {
+  if (!commentContentEl || !emoji) return;
+  const start = typeof commentContentEl.selectionStart === 'number' ? commentContentEl.selectionStart : commentContentEl.value.length;
+  const end = typeof commentContentEl.selectionEnd === 'number' ? commentContentEl.selectionEnd : commentContentEl.value.length;
+  const before = commentContentEl.value.slice(0, start);
+  const after = commentContentEl.value.slice(end);
+  commentContentEl.value = before + emoji + after;
+  const cursor = start + emoji.length;
+  adjustCommentHeight();
+  commentContentEl.focus();
+  commentContentEl.setSelectionRange(cursor, cursor);
+}
+
+function getCommentNodeChildCount(commentNode) {
+  if (!commentNode) return 0;
+  const childContainer = getDirectCommentChildrenContainer(commentNode);
+  if (!childContainer) return 0;
+  return Array.from(childContainer.children || []).filter((child) => child.classList && child.classList.contains('comment-thread')).length;
+}
+
+function shouldCollapseCommentNode(comment) {
+  const depth = Number(comment && comment.floor || 0);
+  const childCount = Array.isArray(comment && comment.children) ? comment.children.length : 0;
+  return depth > 0 || childCount >= COMMENT_COLLAPSE_CHILD_THRESHOLD;
+}
+
+function buildCommentToggleButton(comment, collapsed) {
+  const childCount = Array.isArray(comment && comment.children) ? comment.children.length : 0;
+  if (childCount <= 0) return null;
+  const toggleBtn = document.createElement('button');
+  toggleBtn.type = 'button';
+  toggleBtn.className = 'comment-thread__toggle';
+  toggleBtn.dataset.commentToggle = 'true';
+  toggleBtn.dataset.commentToggleLabelOpen = '展开 ' + childCount + ' 条回复';
+  toggleBtn.dataset.commentToggleLabelClose = '收起 ' + childCount + ' 条回复';
+  toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+
+  const icon = document.createElement('span');
+  icon.className = 'comment-thread__toggle-icon';
+  icon.textContent = '?';
+
+  const text = document.createElement('span');
+  text.className = 'comment-thread__toggle-text';
+  text.textContent = collapsed ? toggleBtn.dataset.commentToggleLabelOpen : toggleBtn.dataset.commentToggleLabelClose;
+
+  toggleBtn.appendChild(icon);
+  toggleBtn.appendChild(text);
+  return toggleBtn;
+}
+
+function syncCommentThreadToggle(commentNode) {
+  if (!commentNode) return;
+  const actions = commentNode.querySelector('.comment-thread__actions');
+  if (!actions) return;
+
+  const childContainer = getDirectCommentChildrenContainer(commentNode);
+  const childCount = childContainer ? Array.from(childContainer.children || []).filter((child) => child.classList && child.classList.contains('comment-thread')).length : 0;
+  const existingToggle = commentNode.querySelector('[data-comment-toggle]');
+  if (childCount <= 0) {
+    if (existingToggle) existingToggle.remove();
+    commentNode.classList.remove('is-collapsed');
+    commentNode.dataset.commentChildCount = '0';
+    commentNode.dataset.commentCollapsed = 'false';
+    return;
+  }
+
+  const collapsed = commentNode.classList.contains('is-collapsed');
+  commentNode.dataset.commentChildCount = String(childCount);
+  commentNode.dataset.commentCollapsed = String(collapsed);
+
+  let toggleBtn = existingToggle;
+  if (!toggleBtn) {
+    toggleBtn = buildCommentToggleButton({ children: new Array(childCount).fill(0) }, collapsed);
+    if (toggleBtn) actions.appendChild(toggleBtn);
+  }
+  if (!toggleBtn) return;
+
+  toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+  toggleBtn.dataset.commentToggleLabelOpen = '展开 ' + childCount + ' 条回复';
+  toggleBtn.dataset.commentToggleLabelClose = '收起 ' + childCount + ' 条回复';
+  const text = toggleBtn.querySelector('.comment-thread__toggle-text');
+  if (text) {
+    text.textContent = collapsed ? toggleBtn.dataset.commentToggleLabelOpen : toggleBtn.dataset.commentToggleLabelClose;
+  }
+}
+
+function setCommentThreadCollapsed(commentNode, collapsed) {
+  if (!commentNode) return;
+  commentNode.classList.toggle('is-collapsed', Boolean(collapsed));
+  commentNode.dataset.commentCollapsed = String(Boolean(collapsed));
+  syncCommentThreadToggle(commentNode);
+}
+
+function createCommentNode(comment) {
+  const item = document.createElement('div');
+  const children = Array.isArray(comment.children) ? comment.children : [];
+  const collapsed = shouldCollapseCommentNode(comment);
+  item.className = 'comment-thread' + (collapsed ? ' is-collapsed' : '');
+  item.dataset.commentId = String(comment.id || '');
+  item.dataset.commentUserId = String(comment.user_id || currentUserId || '');
+  item.dataset.commentUsername = String(comment.username || '');
+  item.dataset.commentDisplayName = String(getCommentDisplayName(comment) || '');
+  item.dataset.commentFloor = String(comment.floor || 0);
+  item.dataset.commentChildCount = String(children.length);
+  item.dataset.commentCollapsed = String(collapsed);
+
+  const head = document.createElement('div');
+  head.className = 'comment-thread__head';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'comment-thread__avatar';
+  avatar.textContent = (getCommentDisplayName(comment).charAt(0) || '?').toUpperCase();
+
+  const meta = document.createElement('div');
+  meta.className = 'comment-thread__meta';
+
+  const title = document.createElement('div');
+  title.className = 'comment-thread__title';
+
+  const name = document.createElement('div');
+  name.className = 'comment-thread__name';
+  name.textContent = getCommentDisplayName(comment);
+
+  const time = document.createElement('div');
+  time.className = 'comment-thread__time';
+  time.textContent = comment.created_at ? new Date(comment.created_at).toLocaleString('zh-CN') : new Date().toLocaleString('zh-CN');
+
+  title.appendChild(name);
+  title.appendChild(time);
+  meta.appendChild(title);
+
+  const replyTargetName = comment.reply_to_nickname || comment.reply_to_username || '';
+  if (replyTargetName) {
+    const replyLine = document.createElement('div');
+    replyLine.className = 'comment-thread__replying';
+    replyLine.textContent = '回复 @' + replyTargetName;
+    meta.appendChild(replyLine);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'comment-thread__content';
+  body.textContent = comment.content || '';
+
+  const actions = document.createElement('div');
+  actions.className = 'comment-thread__actions';
+
+  if (isLoggedIn) {
+    const replyBtn = document.createElement('button');
+    replyBtn.type = 'button';
+    replyBtn.className = 'comment-action-btn';
+    replyBtn.dataset.replyCommentId = String(comment.id || '');
+    replyBtn.textContent = '回复';
+    actions.appendChild(replyBtn);
+  }
+
+  const canDelete = currentUserRole === 'admin' || Number(comment.user_id) === Number(currentUserId);
+  if (canDelete) {
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'comment-action-btn comment-action-btn--danger';
+    delBtn.dataset.deleteCommentId = String(comment.id || '');
+    delBtn.textContent = '删除';
+    actions.appendChild(delBtn);
+  }
+
+  const toggleBtn = buildCommentToggleButton(comment, collapsed);
+  if (toggleBtn) {
+    actions.appendChild(toggleBtn);
+  }
+
+  meta.appendChild(body);
+  meta.appendChild(actions);
+  head.appendChild(avatar);
+  head.appendChild(meta);
+  item.appendChild(head);
+
+  if (children.length > 0) {
+    const childWrap = document.createElement('div');
+    childWrap.className = 'comment-children';
+    children.forEach((child) => {
+      childWrap.appendChild(createCommentNode(child));
+    });
+    item.appendChild(childWrap);
+  }
+
+  return item;
+}
+
+function getDirectCommentChildrenContainer(commentNode) {
+  if (!commentNode) return null;
+  return Array.from(commentNode.children || []).find((child) => child.classList && child.classList.contains('comment-children')) || null;
+}
+
+function insertCommentNode(comment) {
+  if (!commentsListEl || !comment) return;
+  const emptyState = document.getElementById('commentsEmptyState');
+  if (emptyState) emptyState.remove();
+
+  const node = createCommentNode(comment);
+  const parentId = Number(comment.parent_id || 0);
+
+  if (parentId > 0) {
+    const parentNode = commentsListEl.querySelector(`[data-comment-id="${parentId}"]`);
+    if (parentNode) {
+      let childContainer = getDirectCommentChildrenContainer(parentNode);
+      if (!childContainer) {
+        childContainer = document.createElement('div');
+        childContainer.className = 'comment-children';
+        parentNode.appendChild(childContainer);
+      }
+      childContainer.insertBefore(node, childContainer.firstChild);
+      commentCount += 1;
+      updateCommentCount();
+      syncCommentThreadToggle(parentNode);
+      return;
+    }
+  }
+
+  commentsListEl.insertBefore(node, commentsListEl.firstChild);
+  commentCount += 1;
+  updateCommentCount();
+}
+
+function removeCommentNode(commentId) {
+  if (!commentsListEl || !commentId) return 0;
+  const item = commentsListEl.querySelector(`[data-comment-id="${commentId}"]`);
+  if (!item) return 0;
+  const parentThread = item.parentElement && item.parentElement.closest ? item.parentElement.closest('.comment-thread') : null;
+  const removedCount = 1 + item.querySelectorAll('.comment-thread[data-comment-id]').length;
+  if (commentReplyTarget && Number(commentReplyTarget.id) === Number(commentId)) {
+    clearCommentReplyTarget();
+  }
+  const parentContainer = item.parentElement;
+  item.remove();
+  if (parentContainer && parentContainer.classList && parentContainer.classList.contains('comment-children') && parentContainer.children.length === 0) {
+    parentContainer.remove();
+  }
+  if (parentThread) {
+    syncCommentThreadToggle(parentThread);
+  }
+  return removedCount;
+}
+
+async function toggleLike() {
+  if (!isLoggedIn) {
+    window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
+    return;
+  }
+  const endpoint = likeState ? `/api/posts/${postId}/unlike` : `/api/posts/${postId}/like`;
+  const result = await requestJson(endpoint, { method: 'POST' });
+  if (!result.data.success) {
+    alert(result.data.message || '操作失败');
+    return;
+  }
+  likeState = !likeState;
+  likeCount += likeState ? 1 : -1;
+  updateLikeButton();
+}
+
+async function toggleFavorite() {
+  if (!isLoggedIn) {
+    window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
+    return;
+  }
+  const method = favoriteState ? 'DELETE' : 'POST';
+  const result = await requestJson(`/api/favorites/${postId}`, { method });
+  if (!result.data.success) {
+    alert(result.data.message || '操作失败');
+    return;
+  }
+  favoriteState = !favoriteState;
+  updateFavoriteButton();
+}
+
+async function reportPost() {
+  if (!isLoggedIn) {
+    window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
+    return;
+  }
+
+  const reason = prompt('请输入举报原因');
+  if (!reason || !reason.trim()) {
+    return;
+  }
+
+  const result = await requestJson(`/api/posts/${postId}/report`, {
+    method: 'POST',
+    body: JSON.stringify({ reason: reason.trim() })
+  });
+
+  if (!result.data.success) {
+    alert(result.data.message || '举报失败');
+    return;
+  }
+
+  alert(result.data.message || '举报已提交，管理员将收到通知');
+}
+
+async function submitComment() {
+  if (!commentContentEl) return;
+  const content = commentContentEl.value.trim();
+  if (!content) {
+    alert('评论内容不能为空');
+    commentContentEl.focus();
+    return;
+  }
+
+  const payload = { content };
+  if (commentReplyTarget && commentReplyTarget.id) {
+    payload.parentId = commentReplyTarget.id;
+  }
+
+  const result = await requestJson(`/api/posts/${postId}/comments`, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+
+  if (!result.data.success) {
+    alert(result.data.message || '提交失败');
+    return;
+  }
+
+  const createdComment = result.data.comment || {
+    id: result.data.commentId,
+    content,
+    user_id: currentUserId,
+    username: currentUserName,
+    nickname: currentUserName,
+    parent_id: commentReplyTarget ? commentReplyTarget.id : 0,
+    reply_to: commentReplyTarget ? commentReplyTarget.user_id : 0,
+    reply_to_username: commentReplyTarget ? commentReplyTarget.username : '',
+    created_at: new Date().toISOString()
+  };
+
+  insertCommentNode(createdComment);
+
+  commentContentEl.value = '';
+  adjustCommentHeight();
+  closeCommentEmojiPanel();
+  clearCommentReplyTarget();
+}
+
+async function deleteComment(commentId) {
+  if (!commentId) return;
+  if (!confirm('确认要删除这条评论吗？')) return;
+
+  const result = await requestJson(`/api/comments/${commentId}`, { method: 'DELETE' });
+  if (!result.data.success) {
+    alert(result.data.message || '删除失败');
+    return;
+  }
+
+  const removedCount = removeCommentNode(commentId);
+  commentCount = Math.max(0, commentCount - Math.max(1, removedCount));
+  updateCommentCount();
+
+  if (commentsListEl && commentsListEl.children.length === 0) {
+    commentsListEl.innerHTML = '<div class="comment-empty-state" id="commentsEmptyState" style="text-align:center;padding:30px;color:#999;"><p>还没有评论，快来抢沙发吧。</p></div>';
+  }
+}
+
+async function submitTip() {
+  if (!isLoggedIn) {
+    window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
+    return;
+  }
+  if (!tipAmountEl) return;
+  const amount = parseInt(tipAmountEl.value, 10);
+  if (!amount || amount < 1) {
+    alert('打赏金额必须至少为 1 积分');
+    tipAmountEl.focus();
+    return;
+  }
+
+  const result = await requestJson('/api/tip', {
+    method: 'POST',
+    body: JSON.stringify({ postId, amount })
+  });
+
+  if (!result.data.success) {
+    alert(result.data.message || '打赏失败');
+    return;
+  }
+
+  alert(result.data.message || '打赏成功');
+  tipAmountEl.value = '10';
+  tipHistoryLoaded = false;
+  if (tipHistoryPanelEl && !tipHistoryPanelEl.hidden) {
+    await loadTipHistory(true);
+  }
+}
+
+async function toggleAdminPostFlag(flag, button) {
+  if (!button) return;
+  const endpoint = flag === 'sticky' ? `/api/admin/posts/${postId}/sticky` : `/api/admin/posts/${postId}/featured`;
+  const body = flag === 'sticky'
+    ? { is_sticky: button.classList.contains('off') }
+    : { is_featured: button.classList.contains('off') };
+
+  const result = await requestJson(endpoint, {
+    method: 'POST',
+    body: JSON.stringify(body)
+  });
+
+  if (!result.data.success) {
+    alert(result.data.message || '操作失败');
+    return;
+  }
+
+  const nextState = flag === 'sticky' ? !!result.data.is_sticky : !!result.data.is_featured;
+  button.classList.toggle('on', nextState);
+  button.classList.toggle('off', !nextState);
+  button.textContent = flag === 'sticky' ? (nextState ? '取消置顶' : '置顶') : (nextState ? '取消加精' : '加精');
+}
+
+async function submitVote(blockKey, optionIndex, blockIndex) {
+  const result = await requestJson(`/api/posts/${postId}/vote`, {
+    method: 'POST',
+    body: JSON.stringify({ blockKey, optionIndex, blockIndex })
+  });
+  if (!result.data.success) {
+    alert(result.data.message || '投票失败');
+    return;
+  }
+  window.location.reload();
+}
+
+function handleVoteClick(evt){
+  const opt = evt.target.closest('.vote-option');
+  if (!opt) return;
+  const blockKey = opt.dataset.voteKey;
+  const optionIndex = parseInt(opt.dataset.optionIndex, 10);
+  const blockIndex = parseInt(opt.dataset.blockIndex, 10);
+  if (!isLoggedIn) {
+    window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
+    return;
+  }
+  submitVote(blockKey, optionIndex, blockIndex);
+}
+
+document.addEventListener('click', handleVoteClick);
+
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest('[data-lightbox-src]');
+  if (!trigger) return;
+  const src = trigger.getAttribute('data-lightbox-src');
+  const caption = trigger.getAttribute('data-lightbox-caption') || '';
+  if (!src) return;
+  e.preventDefault();
+  openImageLightbox(src, caption);
+});
+
+if (imageLightboxEl) {
+  imageLightboxEl.addEventListener('click', (e) => {
+    if (e.target === imageLightboxEl) {
+      closeImageLightbox();
+    }
+  });
+}
+
+if (imageLightboxCloseEl) {
+  imageLightboxCloseEl.addEventListener('click', () => {
+    closeImageLightbox();
+  });
+}
+
+if (commentComposerEl && commentContentEl) {
+  adjustCommentHeight();
+  commentContentEl.addEventListener('input', adjustCommentHeight);
+}
+
+if (commentEmojiToggleEl) {
+  commentEmojiToggleEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleCommentEmojiPanel();
+  });
+}
+
+if (commentEmojiPanelEl) {
+  commentEmojiPanelEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-comment-emoji]');
+    if (!btn) return;
+    insertCommentEmoji(btn.dataset.commentEmoji || btn.textContent || '');
+    closeCommentEmojiPanel();
+  });
+}
+
+document.addEventListener('click', (e) => {
+  if (!commentEmojiPanelEl || commentEmojiPanelEl.hidden) return;
+  if (commentComposerEl && commentComposerEl.contains(e.target)) return;
+  closeCommentEmojiPanel();
+});
+
+if (commentsListEl) {
+  commentsListEl.addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('[data-comment-toggle]');
+    if (toggleBtn) {
+      const commentNode = toggleBtn.closest('.comment-thread');
+      if (!commentNode) return;
+      const nextCollapsed = !commentNode.classList.contains('is-collapsed');
+      setCommentThreadCollapsed(commentNode, nextCollapsed);
+      return;
+    }
+
+    const replyBtn = e.target.closest('[data-reply-comment-id]');
+    if (replyBtn) {
+      const commentNode = replyBtn.closest('.comment-thread');
+      if (!commentNode) return;
+      setCommentReplyTarget({
+        id: replyBtn.dataset.replyCommentId,
+        user_id: commentNode.dataset.commentUserId,
+        username: commentNode.dataset.commentUsername || '',
+        nickname: commentNode.dataset.commentDisplayName || ''
+      });
+      return;
+    }
+
+    const deleteBtn = e.target.closest('[data-delete-comment-id]');
+    if (deleteBtn) {
+      deleteComment(deleteBtn.dataset.deleteCommentId);
+    }
+  });
+}
+
+if (commentReplyCancelEl) {
+  commentReplyCancelEl.addEventListener('click', () => {
+    clearCommentReplyTarget();
+  });
+}
+
+if (tipHistoryBtnEl) {
+  tipHistoryBtnEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleTipHistoryPanel();
+  });
+}
+
+if (tipHistoryCloseBtnEl) {
+  tipHistoryCloseBtnEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hideTipHistoryPanel();
+  });
+}
+
+if (tipHistoryPanelEl) {
+  tipHistoryPanelEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+}
+
+if (tipHistoryPanelEl) {
+  hideTipHistoryPanel();
+}
+
+document.addEventListener('click', (e) => {
+  if (!tipHistoryPanelEl || tipHistoryPanelEl.hidden) return;
+  if (tipHistoryBtnEl && tipHistoryBtnEl.contains(e.target)) return;
+  if (tipHistoryPanelEl.contains(e.target)) return;
+  hideTipHistoryPanel();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeCommentEmojiPanel();
+  if (e.key === 'Escape') hideTipHistoryPanel();
+  if (e.key === 'Escape') clearCommentReplyTarget();
+  if (e.key === 'Escape') closeImageLightbox();
+  if (e.key === 'Enter' && e.target === commentContentEl && !e.shiftKey) {
+    e.preventDefault();
+    submitComment();
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (tipHistoryPanelEl && !tipHistoryPanelEl.hidden && tipHistoryBtnEl) {
+    positionTipHistoryPanel(tipHistoryBtnEl);
+  }
+});
+
+window.addEventListener('scroll', () => {
+  if (tipHistoryPanelEl && !tipHistoryPanelEl.hidden) {
+    hideTipHistoryPanel();
+  }
+}, true);
+
+function scrollToComment(){
+  if (commentSectionEl) commentSectionEl.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+updateLikeButton();
+updateFavoriteButton();
+updateCommentCount();
+</script>
+
+<%- include('footer') %>
+</body>
+</html>

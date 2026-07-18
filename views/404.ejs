@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 - 页面不存在</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .error-shell {
+      min-height: calc(100vh - 160px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 16px 72px;
+    }
+
+    .error-card {
+      width: min(760px, 100%);
+      text-align: center;
+      padding: 56px 28px;
+      border-radius: 24px;
+      background: var(--card-bg, #fff);
+      border: 1px solid var(--border-color, rgba(15, 23, 42, 0.08));
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    .error-badge {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      background: rgba(99, 102, 241, 0.12);
+      color: #4f46e5;
+    }
+
+    .error-title {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 4vw, 44px);
+      line-height: 1.15;
+      color: var(--text-color, #0f172a);
+    }
+
+    .error-message {
+      margin: 0 auto 12px;
+      max-width: 640px;
+      font-size: 18px;
+      line-height: 1.8;
+      color: var(--text-color, #334155);
+    }
+
+    .error-hint {
+      margin: 0 auto 30px;
+      max-width: 640px;
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--secondary-text, #64748b);
+    }
+
+    .error-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .error-card {
+        padding: 42px 18px;
+        border-radius: 20px;
+      }
+
+      .error-message {
+        font-size: 16px;
+      }
+    }
+    .redirect-countdown {
+      margin: -8px auto 24px;
+      font-size: 14px;
+      color: var(--secondary-text, #64748b);
+    }
+    .redirect-countdown span {
+      font-weight: 700;
+      color: #4f46e5;
+      min-width: 1.2em;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <%- include('nav') %>
+
+  <main class="error-shell">
+    <section class="error-card">
+      <div class="error-badge">🧭</div>
+      <h1 class="error-title">页面不存在</h1>
+      <p class="error-message">你访问的页面可能已经被删除、移动，或者链接写错了。</p>
+      <p class="error-hint">你可以返回首页重新浏览，或者点击上一页回到刚才的位置。</p>
+
+      <p class="redirect-countdown" id="countdown-text"><span id="countdown-sec">3</span> 秒后自动跳转到首页...</p>
+
+      <div class="error-actions">
+        <a href="/" class="btn btn-primary" id="home-link">返回首页</a>
+        <button type="button" class="btn btn-secondary" onclick="history.back()">返回上一页</button>
+      </div>
+
+      <script>
+        (function() {
+          var seconds = 3;
+          var el = document.getElementById("countdown-sec");
+          var timer = setInterval(function() {
+            seconds--;
+            if (el) el.textContent = seconds;
+            if (seconds <= 0) {
+              clearInterval(timer);
+              window.location.href = "/";
+            }
+          }, 1000);
+        })();
+      </script>
+    </section>
+  </main>
+
+  <%- include('footer') %>
+</body>
+</html>

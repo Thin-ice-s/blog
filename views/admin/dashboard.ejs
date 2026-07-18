@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      --admin-bg: #f3f6ff;
+      --admin-card: #ffffff;
+      --admin-border: #dce5f3;
+      --admin-text: #0f172a;
+      --admin-muted: #64748b;
+      --admin-accent: #4f46e5;
+      --admin-accent-2: #0ea5e9;
+      --admin-danger: #dc2626;
+      --admin-warn: #d97706;
+      --admin-success: #16a34a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(79, 70, 229, 0.09), transparent 28%),
+        radial-gradient(circle at top right, rgba(14, 165, 233, 0.09), transparent 22%),
+        linear-gradient(180deg, #f8fbff 0%, var(--admin-bg) 100%);
+    }
+
+    .admin-shell {
+      width: 100%;
+      margin: 0;
+      padding: 24px;
+      min-height: calc(100vh - 72px);
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .admin-sidebar {
+      position: sticky;
+      top: 92px;
+      width: auto;
+      max-height: calc(100vh - 116px);
+      overflow: auto;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(220, 229, 243, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      padding: 18px;
+      backdrop-filter: blur(14px);
+    }
+
+    .admin-sidebar h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: var(--admin-text);
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5edf7;
+    }
+
+    .admin-sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .admin-sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      color: #334155;
+      text-decoration: none;
+      font-size: 14px;
+      transition: all .18s ease;
+    }
+
+    .admin-sidebar-menu a:hover,
+    .admin-sidebar-menu a.active {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(14, 165, 233, 0.09));
+      color: var(--admin-accent);
+      transform: translateX(2px);
+    }
+
+    .admin-main {
+      margin-left: 0;
+      width: 100%;
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .admin-shell,
+    .admin-main,
+    .panel,
+    .hero,
+    .stats-card,
+    .mini-card,
+    .stacked-panels,
+    .dashboard-grid {
+      min-width: 0;
+    }
+
+    .panel,
+    .hero,
+    .stats-card,
+    .mini-card {
+      background: var(--admin-card);
+      border: 1px solid var(--admin-border);
+      border-radius: 20px;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.07);
+    }
+
+    .hero {
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 28px;
+      color: var(--admin-text);
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: var(--admin-muted);
+      line-height: 1.7;
+      max-width: 840px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .18s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #4f46e5 100%); color: #fff; }
+    .btn-secondary { background: #eef2ff; color: #4338ca; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-ghost { background: #f8fafc; color: #334155; border: 1px solid #dbe3f2; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stats-card {
+      padding: 18px 18px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stats-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--admin-accent), var(--admin-accent-2));
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--admin-muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .stat-value {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--admin-text);
+      line-height: 1.1;
+    }
+
+    .stat-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid #eef2f7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header h2,
+    .panel-header h3 {
+      margin: 0;
+      color: var(--admin-text);
+      font-size: 18px;
+    }
+
+    .panel-body {
+      padding: 20px;
+    }
+
+    .review-queue {
+      display: grid;
+      gap: 12px;
+    }
+
+    .review-item,
+    .notice-item,
+    .log-item {
+      border: 1px solid #e6edf7;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .review-top,
+    .notice-top,
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .post-title,
+    .notice-title,
+    .log-title {
+      font-weight: 800;
+      color: var(--admin-text);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .meta-line,
+    .notice-meta,
+    .log-meta {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--admin-muted);
+      line-height: 1.6;
+    }
+
+    .review-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .review-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: #f8fafc;
+      color: #475569;
+    }
+
+    .review-chip.primary { background: #eef2ff; color: #4338ca; }
+    .review-chip.warn { background: #fff7ed; color: #c2410c; }
+    .review-chip.danger { background: #fef2f2; color: #b91c1c; }
+    .review-chip.success { background: #ecfdf5; color: #047857; }
+
+    .review-preview {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f8fbff;
+      border: 1px solid #e6edf7;
+      color: #334155;
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .review-body,
+    .notice-body {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.7;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .review-actions,
+    .notice-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .review-actions .btn,
+    .notice-actions .btn {
+      min-width: 88px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-pending { background: #fff7ed; color: #c2410c; }
+    .badge-approved { background: #ecfdf5; color: #047857; }
+    .badge-rejected { background: #fef2f2; color: #b91c1c; }
+    .badge-report { background: #eff6ff; color: #1d4ed8; }
+    .badge-violation { background: #fff1f2; color: #be123c; }
+    .badge-muted { background: #f8fafc; color: #475569; }
+
+    .stacked-panels {
+      display: grid;
+      gap: 18px;
+    }
+
+    .forbidden-box textarea {
+      width: 100%;
+      min-height: 170px;
+      padding: 14px 16px;
+      border: 1px solid #dbe3f2;
+      border-radius: 14px;
+      background: #fff;
+      color: #111827;
+      font: inherit;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .forbidden-box textarea:focus {
+      outline: none;
+      border-color: var(--admin-accent);
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+    }
+
+    .forbidden-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .helper-text {
+      color: var(--admin-muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 16px;
+      border: 1px solid #e6edf7;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    thead { background: #f8fafc; }
+
+    th,
+    td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #edf2f7;
+      font-size: 14px;
+      color: #334155;
+      vertical-align: top;
+    }
+
+    th {
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover { background: #f8fbff; }
+
+    .empty-state {
+      padding: 28px 20px;
+      text-align: center;
+      color: #94a3b8;
+      background: #fff;
+      border: 1px dashed #d9e2ef;
+      border-radius: 16px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mini-card {
+      padding: 16px;
+    }
+
+    .mini-card h4 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: var(--admin-text);
+    }
+
+    .mini-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mini-row {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f8fbff;
+      border: 1px solid #e6edf7;
+    }
+
+    .mini-row-title {
+      font-weight: 700;
+      color: var(--admin-text);
+      line-height: 1.4;
+    }
+
+    .mini-row-meta {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--admin-muted);
+      line-height: 1.6;
+    }
+
+    .recent-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 1400px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .dashboard-grid,
+      .recent-grid,
+      .mini-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .admin-main {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .admin-sidebar {
+        position: static;
+        width: 100%;
+        max-height: none;
+        margin-bottom: 18px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        overflow-x: hidden;
+      }
+
+      .admin-shell {
+        padding: 14px;
+        grid-template-columns: 1fr;
+      }
+
+      .admin-sidebar {
+        width: 100%;
+      }
+
+      .admin-main {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .hero {
+        padding: 18px;
+        flex-direction: column;
+      }
+
+      .hero p {
+        max-width: none;
+      }
+
+      .hero-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+
+      .hero h1 {
+        font-size: 24px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-header {
+        padding: 16px;
+      }
+
+      .panel-body {
+        padding: 16px;
+      }
+
+      .review-actions .btn,
+      .notice-actions .btn,
+      .forbidden-actions .btn {
+        width: 100%;
+      }
+
+      th,
+      td {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('../nav') %>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <h3>⚙️ 管理菜单</h3>
+      <ul class="admin-sidebar-menu">
+        <li><a href="/admin" class="active">📊 仪表盘</a></li>
+        <li><a href="/admin/users">👥 用户管理</a></li>
+        <li><a href="/admin/posts">📝 帖子管理</a></li>
+        <li><a href="/admin/categories">📁 板块管理</a></li>
+        <li><a href="/admin/promo">🎁 宣传奖励</a></li>
+        <li><a href="/admin/redeem-codes">🎫 兑换码</a></li>
+        <li><a href="/admin/ads">📣 广告位管理</a></li>
+        <li><a href="/admin/payments">💳 支付订单管理</a></li>
+        <li><a href="/admin/settings">⚙️ 系统设置</a></li>
+        <li><a href="/">🏠 返回首页</a></li>
+      </ul>
+    </aside>
+
+    <main class="admin-main">
+      <section class="hero">
+        <div>
+          <h1><%= title %></h1>
+          <p>这里集中展示用户、帖子、审核、举报和违禁词状态。管理员可以直接在首页处理待审帖子、快速拒绝违规内容，并维护违禁词库，减少来回切页。</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-secondary" href="/admin/posts">帖子管理</a>
+          <a class="btn btn-secondary" href="/admin/promo">宣传奖励</a>
+          <a class="btn btn-secondary" href="/admin/redeem-codes">兑换码</a>
+          <a class="btn btn-secondary" href="/admin/payments">支付订单</a>
+          <a class="btn btn-primary" href="/admin/settings">系统设置</a>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stats-card">
+          <div class="stat-label">总用户数</div>
+          <div class="stat-value"><%= stats.users %></div>
+          <div class="stat-hint">包含普通用户、管理员和版主。</div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-label">总帖子数</div>
+          <div class="stat-value"><%= stats.posts %></div>
+          <div class="stat-hint">含待审、已通过和已拒绝内容。</div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-label">总评论数</div>
+          <div class="stat-value"><%= stats.comments %></div>
+          <div class="stat-hint">全站评论沉淀量。</div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-label">总浏览数</div>
+          <div class="stat-value"><%= stats.views %></div>
+          <div class="stat-hint">所有帖子累计浏览量。</div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-label">待审核帖子</div>
+          <div class="stat-value"><%= stats.pendingReviews %></div>
+          <div class="stat-hint">超时会自动通过审核。</div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-label">已通过帖子</div>
+          <div class="stat-value"><%= stats.approvedReviews %></div>
+          <div class="stat-hint">已经完成审核的公开帖子。</div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-label">已拒绝帖子</div>
+          <div class="stat-value"><%= stats.rejectedReviews %></div>
+          <div class="stat-hint">命中违禁词或人工拒绝的帖子。</div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-label">举报通知</div>
+          <div class="stat-value"><%= stats.reports %></div>
+          <div class="stat-hint">待处理举报数量。</div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-label">违规通知</div>
+          <div class="stat-value"><%= stats.violations %></div>
+          <div class="stat-hint">命中违禁词后自动拒绝的帖子数。</div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-label">违禁词数量</div>
+          <div class="stat-value"><%= stats.forbiddenWords %></div>
+          <div class="stat-hint">支持空格批量维护。</div>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <div class="stacked-panels">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>帖子审核队列</h2>
+              <span class="badge badge-pending">待审核 <%= stats.pendingReviews %></span>
+            </div>
+            <div class="panel-body">
+              <% if (pendingPosts && pendingPosts.length > 0) { %>
+                <div class="review-queue">
+                  <% pendingPosts.forEach(post => { %>
+                    <div class="review-item" data-review-post-id="<%= post.id %>">
+                      <div class="review-top">
+                        <div style="min-width:0;">
+                          <div class="post-title"><%= post.title %></div>
+                          <div class="meta-line">
+                            作者：<%= post.nickname || post.username || '未知' %> · 板块：<%= post.category_name || '未分类' %>
+                          </div>
+                          <div class="meta-line">
+                            创建时间：<%= new Date(post.created_at).toLocaleString('zh-CN') %>
+                            <% if (post.review_deadline) { %>
+                              · 超时自动通过：<%= new Date(post.review_deadline).toLocaleString('zh-CN') %>
+                            <% } %>
+                          </div>
+                          <div class="review-tags">
+                            <span class="review-chip primary">待审核</span>
+                            <% if (post.review_deadline) { %>
+                              <span class="review-chip warn">截止：<%= new Date(post.review_deadline).toLocaleString('zh-CN') %></span>
+                            <% } %>
+                            <span class="review-chip">ID：<%= post.id %></span>
+                          </div>
+                        </div>
+                        <span class="badge badge-pending">审核中</span>
+                      </div>
+                      <div class="review-preview"><%= post.content_preview || post.review_reason || '暂无内容预览' %></div>
+                      <% if (post.review_reason) { %>
+                        <div class="review-body">审核备注：<%= post.review_reason %></div>
+                      <% } %>
+                      <div class="review-actions">
+                        <button class="btn btn-success" type="button" onclick="approvePost(<%= post.id %>)">通过</button>
+                        <button class="btn btn-danger" type="button" onclick="rejectPost(<%= post.id %>)">拒绝</button>
+                        <a class="btn btn-ghost" href="/post/<%= post.id %>" target="_blank" rel="noopener noreferrer">查看帖子</a>
+                      </div>
+                    </div>
+                  <% }); %>
+                </div>
+              <% } else { %>
+                <div class="empty-state">暂无待审核帖子</div>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>违禁词管理</h2>
+              <span class="badge badge-muted">空格分隔批量保存</span>
+            </div>
+            <div class="panel-body forbidden-box">
+              <textarea id="forbiddenWordsInput" placeholder="请输入违禁词，使用空格、换行、逗号分隔"><%= forbiddenWordsText || '' %></textarea>
+              <div class="forbidden-actions">
+                <button class="btn btn-primary" type="button" onclick="saveForbiddenWords()">保存违禁词</button>
+                <span class="helper-text">发布帖子时会自动检测标题和正文；命中后直接拒绝并生成违规通知。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>最近帖子</h2>
+            </div>
+            <div class="panel-body">
+              <% if (recentPosts && recentPosts.length > 0) { %>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>标题</th>
+                        <th>作者</th>
+                        <th>状态</th>
+                        <th>发布时间</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% recentPosts.forEach(post => { %>
+                        <tr>
+                          <td>
+                            <a href="/post/<%= post.id %>" style="color:#4f46e5;text-decoration:none;font-weight:700;">
+                              <%= post.title.length > 42 ? post.title.substring(0, 42) + '...' : post.title %>
+                            </a>
+                            <div class="meta-line"><%= post.category_name || '未分类' %></div>
+                          </td>
+                          <td><%= post.nickname || post.username || '未知' %></td>
+                          <td>
+                            <% if (post.review_status === 'approved') { %>
+                              <span class="badge badge-approved">已通过</span>
+                            <% } else if (post.review_status === 'pending') { %>
+                              <span class="badge badge-pending">待审核</span>
+                            <% } else { %>
+                              <span class="badge badge-rejected">已拒绝</span>
+                            <% } %>
+                          </td>
+                          <td><%= new Date(post.created_at).toLocaleString('zh-CN') %></td>
+                          <td>
+                            <a class="btn btn-ghost" href="/post/<%= post.id %>" target="_blank" rel="noopener noreferrer">查看</a>
+                          </td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } else { %>
+                <div class="empty-state">暂无帖子数据</div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <div class="stacked-panels">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>举报通知</h2>
+              <span class="badge badge-report"><%= recentReports.length %> 条</span>
+            </div>
+            <div class="panel-body">
+              <% if (recentReports && recentReports.length > 0) { %>
+                <div class="mini-list">
+                  <% recentReports.forEach(report => { %>
+                    <div class="notice-item" data-report-id="<%= report.id %>">
+                      <div class="notice-top">
+                        <div style="min-width:0;">
+                          <div class="notice-title">
+                            <%= report.post_title || '未知帖子' %>
+                          </div>
+                          <div class="notice-meta">
+                            举报人：<%= report.reporter_nickname || report.reporter_username || '未知' %>
+                            <% if (report.author_nickname || report.author_username) { %>
+                              · 作者：<%= report.author_nickname || report.author_username %>
+                            <% } %>
+                          </div>
+                        </div>
+                        <span class="badge badge-report">待处理</span>
+                      </div>
+                      <div class="notice-body"><%= report.reason %></div>
+                      <div class="notice-meta">提交时间：<%= new Date(report.created_at).toLocaleString('zh-CN') %></div>
+                      <div class="notice-actions">
+                        <button class="btn btn-success" type="button" onclick="handleReport(<%= report.id %>, 'hide')">处理并隐藏</button>
+                        <button class="btn btn-danger" type="button" onclick="handleReport(<%= report.id %>, 'delete')">处理并删除</button>
+                        <button class="btn btn-secondary" type="button" onclick="handleReport(<%= report.id %>, 'reject')">驳回举报</button>
+                        <% if (report.post_id) { %>
+                          <a class="btn btn-ghost" href="/post/<%= report.post_id %>" target="_blank" rel="noopener noreferrer">查看帖子</a>
+                        <% } %>
+                      </div>
+                    </div>
+                  <% }); %>
+                </div>
+              <% } else { %>
+                <div class="empty-state">暂无举报通知</div>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>违规通知</h2>
+              <span class="badge badge-violation"><%= recentViolations.length %> 条</span>
+            </div>
+            <div class="panel-body">
+              <% if (recentViolations && recentViolations.length > 0) { %>
+                <div class="mini-list">
+                  <% recentViolations.forEach(item => { %>
+                    <div class="log-item">
+                      <div class="log-top">
+                        <div style="min-width:0;">
+                          <div class="log-title"><%= item.title %></div>
+                          <div class="log-meta">作者：<%= item.nickname || item.username || '未知' %></div>
+                        </div>
+                        <span class="badge badge-violation">已拒绝</span>
+                      </div>
+                      <div class="review-body"><%= item.review_reason || '命中违禁词' %></div>
+                      <div class="log-meta">
+                        <%= item.reviewed_at ? new Date(item.reviewed_at).toLocaleString('zh-CN') : '未记录时间' %>
+                      </div>
+                    </div>
+                  <% }); %>
+                </div>
+              <% } else { %>
+                <div class="empty-state">暂无违规通知</div>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>最近注册用户</h2>
+            </div>
+            <div class="panel-body">
+              <% if (recentUsers && recentUsers.length > 0) { %>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>用户</th>
+                        <th>角色</th>
+                        <th>状态</th>
+                        <th>注册时间</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% recentUsers.forEach(user => { %>
+                        <tr>
+                          <td>
+                            <strong><%= user.nickname || user.username %></strong>
+                            <div class="meta-line"><%= user.email %></div>
+                          </td>
+                          <td>
+                            <% if (user.role === 'admin') { %>
+                              <span class="badge badge-approved">管理员</span>
+                            <% } else if (user.role === 'moderator') { %>
+                              <span class="badge badge-report">版主</span>
+                            <% } else { %>
+                              <span class="badge badge-muted">用户</span>
+                            <% } %>
+                          </td>
+                          <td>
+                            <% if (user.status === 'active') { %>
+                              <span class="badge badge-approved">正常</span>
+                            <% } else if (user.status === 'banned') { %>
+                              <span class="badge badge-rejected">已封禁</span>
+                            <% } else { %>
+                              <span class="badge badge-muted">停用</span>
+                            <% } %>
+                          </td>
+                          <td><%= new Date(user.created_at).toLocaleString('zh-CN') %></td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } else { %>
+                <div class="empty-state">暂无用户数据</div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    async function requestJson(url, options) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options
+      });
+      return res.json();
+    }
+
+    async function saveForbiddenWords() {
+      const input = document.getElementById('forbiddenWordsInput');
+      const words = input ? input.value : '';
+      const data = await requestJson('/api/admin/moderation/forbidden-words', {
+        method: 'POST',
+        body: JSON.stringify({ words })
+      });
+      if (!data.success) {
+        alert(data.message || '保存失败');
+        return;
+      }
+      alert(data.message || '保存成功');
+      location.reload();
+    }
+
+    async function approvePost(postId) {
+      const data = await requestJson(`/api/admin/posts/${postId}/review/approve`, {
+        method: 'POST',
+        body: JSON.stringify({})
+      });
+      if (!data.success) {
+        alert(data.message || '审核失败');
+        return;
+      }
+      alert(data.message || '已通过');
+      location.reload();
+    }
+
+    async function rejectPost(postId) {
+      const reason = prompt('请输入拒绝原因');
+      if (!reason || !reason.trim()) {
+        return;
+      }
+      const data = await requestJson(`/api/admin/posts/${postId}/review/reject`, {
+        method: 'POST',
+        body: JSON.stringify({ reason: reason.trim() })
+      });
+      if (!data.success) {
+        alert(data.message || '审核失败');
+        return;
+      }
+      alert(data.message || '已拒绝');
+      location.reload();
+    }
+
+    async function handleReport(reportId, action) {
+      const actionLabels = {
+        hide: '隐藏帖子并通知举报方',
+        delete: '删除帖子并通知举报方',
+        reject: '驳回举报并通知举报方'
+      };
+      const note = prompt(`可选：填写${actionLabels[action] || '处理'}说明`, '');
+      const data = await requestJson(`/api/admin/post-reports/${reportId}/review`, {
+        method: 'POST',
+        body: JSON.stringify({ action, adminNote: note || '' })
+      });
+      if (!data.success) {
+        alert(data.message || '处理失败');
+        return;
+      }
+      alert(data.message || actionLabels[action] || '已处理');
+      location.reload();
+    }
+  </script>
+  <%- include('../footer') %>
+</body>
+</html>

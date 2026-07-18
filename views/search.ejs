@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      color: #0f172a;
+      background:
+        radial-gradient(circle at top left, rgba(255, 237, 213, 0.85) 0%, transparent 28%),
+        radial-gradient(circle at right center, rgba(224, 231, 255, 0.9) 0%, transparent 24%),
+        linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    }
+
+    .search-page {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: clamp(16px, 3vw, 28px);
+      box-sizing: border-box;
+    }
+
+    .search-hero,
+    .search-panel,
+    .search-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.92);
+      border-radius: 24px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .search-hero {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .search-kicker {
+      display: inline-flex;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), rgba(37, 99, 235, 0.12));
+      color: #4338ca;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .search-title {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.1;
+    }
+
+    .search-subtitle {
+      margin: 0;
+      color: #475569;
+      line-height: 1.75;
+      max-width: 62ch;
+    }
+
+    .search-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .search-panel {
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .search-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .search-tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .search-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #dbe3f2;
+      color: #334155;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .search-tab.active {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.18);
+    }
+
+    .search-note {
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .search-alert {
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+      line-height: 1.7;
+      font-weight: 600;
+    }
+
+    .search-section {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .section-count {
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .posts-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .post-item {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: 12px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid #e2e8f0;
+      background: linear-gradient(180deg, #fff 0%, #fbfcff 100%);
+    }
+
+    .post-avatar,
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      overflow: hidden;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.14);
+    }
+
+    .post-content {
+      min-width: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .post-header {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .post-author,
+    .post-time {
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    .post-title {
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-decoration: none;
+      word-break: break-word;
+    }
+
+    .post-title:hover {
+      text-decoration: underline;
+    }
+
+    .post-excerpt {
+      margin: 0;
+      color: #475569;
+      line-height: 1.7;
+      word-break: break-word;
+    }
+
+    .post-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .search-user-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .search-user-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(180deg, #fff 0%, #fbfcff 100%);
+      box-shadow: 0 10px 24px rgba(30, 41, 59, 0.05);
+      display: grid;
+      gap: 12px;
+    }
+
+    .user-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .user-meta {
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    .user-name {
+      font-weight: 800;
+      color: #111827;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-sub {
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    .user-bio {
+      margin: 0;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .user-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid #dbe3f2;
+      background: #fff;
+      color: #334155;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.18);
+    }
+
+    .empty-state {
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      padding: 28px 16px;
+      text-align: center;
+    }
+
+    .empty-state-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+      font-size: 28px;
+    }
+
+    .empty-state-text {
+      margin: 0;
+      color: #475569;
+      line-height: 1.75;
+    }
+
+    .search-pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .search-pagination .page-meta {
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 768px) {
+      .search-page {
+        padding: 14px;
+      }
+
+      .search-hero,
+      .search-panel,
+      .search-card {
+        border-radius: 20px;
+      }
+
+      .search-user-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .post-item {
+        grid-template-columns: 40px minmax(0, 1fr);
+      }
+
+      .post-avatar,
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('nav') %>
+
+  <%
+    const currentType = searchType || 'all';
+    const postList = results && results.posts ? results.posts : (posts || []);
+    const userList = results && results.users ? results.users : (users || []);
+    const postTotal = results && typeof results.totalPosts !== 'undefined' ? results.totalPosts : postList.length;
+    const userTotal = results && typeof results.totalUsers !== 'undefined' ? results.totalUsers : userList.length;
+    const totalResultCount = postTotal + userTotal;
+    const safeQuery = query || '';
+    const queryLabel = safeQuery ? `“${safeQuery}”` : '本次';
+    const safeSearchError = String(searchError || '').trim();
+  %>
+
+  <main class="search-page">
+    <section class="search-hero">
+      <span class="search-kicker">搜索结果</span>
+      <div>
+        <h1 class="search-title"><%= safeQuery ? `${safeQuery} 的搜索结果` : '搜索结果' %></h1>
+        <p class="search-subtitle">
+          <%= safeQuery ? `正在查看 ${queryLabel} 的内容结果，帖子和用户会按相关性排序展示。` : '输入关键词后可以同时搜索帖子和用户。' %>
+        </p>
+      </div>
+      <div class="search-stats">
+        <span class="stat-pill">共找到 <%= totalResultCount %> 条结果</span>
+        <span class="stat-pill">帖子 <%= postTotal %></span>
+        <span class="stat-pill">用户 <%= userTotal %></span>
+      </div>
+    </section>
+
+    <section class="search-panel">
+      <div class="search-tabs">
+        <div class="search-tab-group">
+          <a href="/search?q=<%= encodeURIComponent(safeQuery) %>&type=all" class="search-tab <%= currentType === 'all' ? 'active' : '' %>">全部</a>
+          <a href="/search?q=<%= encodeURIComponent(safeQuery) %>&type=posts" class="search-tab <%= currentType === 'posts' ? 'active' : '' %>">帖子</a>
+          <a href="/search?q=<%= encodeURIComponent(safeQuery) %>&type=users" class="search-tab <%= currentType === 'users' ? 'active' : '' %>">用户</a>
+        </div>
+        <div class="search-note">按相关性排序，移动端自动改成单列布局。</div>
+      </div>
+    </section>
+
+    <% if (safeSearchError) { %>
+      <div class="search-alert"><%= safeSearchError %></div>
+    <% } %>
+
+    <% if (postList.length > 0) { %>
+      <section class="search-card search-section">
+        <div class="section-head">
+          <h2>帖子结果</h2>
+          <span class="section-count"><%= postTotal %> 条</span>
+        </div>
+
+        <div class="posts-list">
+          <% postList.forEach(post => { %>
+            <article class="post-item">
+              <div class="post-avatar"><%= (post.nickname || post.username || 'U').charAt(0).toUpperCase() %></div>
+              <div class="post-content">
+                <div class="post-header">
+                  <span class="post-author"><%= post.nickname || post.username || '匿名用户' %></span>
+                  <span class="post-time"><%= post.created_at ? new Date(post.created_at).toLocaleString('zh-CN') : '' %></span>
+                </div>
+                <a href="/post/<%= post.id %>" class="post-title"><%= post.title %></a>
+                <p class="post-excerpt"><%= String(post.excerpt || post.summary || post.content || '').substring(0, 150) %><%= String(post.excerpt || post.summary || post.content || '').length > 150 ? '...' : '' %></p>
+                <div class="post-stats">
+                  <span>👁 <%= post.views || 0 %> 浏览</span>
+                  <span>💬 <%= post.comment_count || 0 %> 评论</span>
+                </div>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (userList.length > 0) { %>
+      <section class="search-card search-section">
+        <div class="section-head">
+          <h2>用户结果</h2>
+          <span class="section-count"><%= userTotal %> 条</span>
+        </div>
+
+        <div class="search-user-grid">
+          <% userList.forEach(user => { %>
+            <article class="search-user-card">
+              <div class="user-head">
+                <% if (user.avatar) { %>
+                  <img src="<%= user.avatar %>" alt="<%= user.nickname || user.username %>" loading="lazy" decoding="async" class="user-avatar" style="object-fit:cover;">
+                <% } else { %>
+                  <div class="user-avatar"><%= (user.nickname || user.username || 'U').charAt(0).toUpperCase() %></div>
+                <% } %>
+                <div class="user-meta">
+                  <div class="user-name"><%= user.nickname || user.username %></div>
+                  <div class="user-sub">@<%= user.username %> · Lv.<%= user.level || 1 %></div>
+                </div>
+              </div>
+
+              <% if (user.bio) { %>
+                <p class="user-bio"><%= String(user.bio).substring(0, 90) %><%= String(user.bio).length > 90 ? '...' : '' %></p>
+              <% } else { %>
+                <p class="user-bio" style="color:#9aa3b2;">这个用户还没有填写个人简介。</p>
+              <% } %>
+
+              <div class="user-actions">
+                <a href="/messages?user=<%= user.id %>" class="btn btn-primary">发消息</a>
+                <a href="/profile?id=<%= user.id %>" class="btn">查看主页</a>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (postList.length === 0 && userList.length === 0) { %>
+      <section class="search-card">
+        <div class="empty-state">
+          <div class="empty-state-icon">🔎</div>
+          <p class="empty-state-text">没有找到与“<%= safeQuery %>”相关的结果。你可以换一个更具体的关键词再试一次。</p>
+          <a href="/" class="btn btn-primary">返回首页</a>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (currentType !== 'users' && totalPages > 1) { %>
+      <section class="search-card" style="margin-top:16px; padding:16px 18px;">
+        <div class="search-pagination">
+          <% if (page > 1) { %>
+            <a href="/search?q=<%= encodeURIComponent(safeQuery) %>&type=<%= currentType %>&page=<%= page - 1 %>" class="btn">上一页</a>
+          <% } %>
+          <span class="page-meta">第 <%= page %> / <%= totalPages %> 页</span>
+          <% if (page < totalPages) { %>
+            <a href="/search?q=<%= encodeURIComponent(safeQuery) %>&type=<%= currentType %>&page=<%= page + 1 %>" class="btn">下一页</a>
+          <% } %>
+        </div>
+      </section>
+    <% } %>
+  </main>
+
+  <%- include('footer') %>
+</body>
+</html>

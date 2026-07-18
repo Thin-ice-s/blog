@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      --admin-bg: #f3f6ff;
+      --admin-card: #ffffff;
+      --admin-border: #dce5f3;
+      --admin-text: #0f172a;
+      --admin-muted: #64748b;
+      --admin-accent: #4f46e5;
+      --admin-accent-2: #0ea5e9;
+      --admin-success: #16a34a;
+      --admin-danger: #ef4444;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at top left, rgba(79, 70, 229, 0.09), transparent 28%),
+        radial-gradient(circle at top right, rgba(14, 165, 233, 0.09), transparent 22%),
+        linear-gradient(180deg, #f8fbff 0%, var(--admin-bg) 100%);
+      color: var(--admin-text);
+    }
+
+    .admin-wrapper {
+      width: 100%;
+      margin: 0;
+      padding: 24px;
+      min-height: calc(100vh - 72px);
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .admin-sidebar {
+      position: sticky;
+      top: 92px;
+      width: 100%;
+      max-height: calc(100vh - 116px);
+      overflow: auto;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(220, 229, 243, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      padding: 18px;
+      backdrop-filter: blur(14px);
+    }
+
+    .admin-sidebar h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: var(--admin-text);
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5edf7;
+    }
+
+    .admin-sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .admin-sidebar-menu li {
+      margin: 0;
+    }
+
+    .admin-sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      color: #334155;
+      text-decoration: none;
+      font-size: 14px;
+      transition: all 0.18s ease;
+    }
+
+    .admin-sidebar-menu a:hover,
+    .admin-sidebar-menu a.active {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(14, 165, 233, 0.09));
+      color: var(--admin-accent);
+      transform: translateX(2px);
+    }
+
+    .admin-content {
+      margin-left: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .admin-wrapper,
+    .admin-content,
+    .settings-panel,
+    .settings-section,
+    .settings-group {
+      min-width: 0;
+    }
+
+    .admin-header,
+    .settings-panel {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--admin-border);
+      border-radius: 20px;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.07);
+      backdrop-filter: blur(14px);
+    }
+
+    .admin-header {
+      padding: 22px 24px;
+    }
+
+    .admin-header h1 {
+      margin: 0;
+      font-size: 28px;
+      color: var(--admin-text);
+      line-height: 1.2;
+    }
+
+    .settings-panel {
+      padding: 24px;
+    }
+
+    .settings-section {
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    .settings-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    .settings-section h3 {
+      margin: 0 0 18px;
+      font-size: 18px;
+      color: var(--admin-text);
+      line-height: 1.3;
+    }
+
+    .settings-group {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .setting-item {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+    }
+
+    .setting-label {
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .setting-input {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .setting-input input,
+    .setting-input select {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid #d7e0ef;
+      border-radius: 12px;
+      background: #fff;
+      font-size: 14px;
+      color: var(--admin-text);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .setting-input input:focus,
+    .setting-input select:focus,
+    .settings-textarea:focus {
+      outline: none;
+      border-color: var(--admin-accent);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .setting-help {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .alert {
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .alert-success {
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      display: flex;
+    }
+
+    .alert-error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      display: flex;
+    }
+
+    .btn-save,
+    .btn-test {
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-save {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #667eea 0%, #4f46e5 100%);
+      color: #fff;
+      padding: 12px 22px;
+      font-size: 15px;
+    }
+
+    .btn-save:hover,
+    .btn-test:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-save:disabled,
+    .btn-test:disabled {
+      background: #cbd5e1 !important;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-test {
+      background: #16a34a;
+      color: #fff;
+      padding: 12px 18px;
+      font-size: 14px;
+    }
+
+    .settings-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px 14px;
+      border: 1px solid #d7e0ef;
+      border-radius: 12px;
+      background: #fff;
+      font-size: 14px;
+      color: var(--admin-text);
+      resize: vertical;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    .placeholder-hints {
+      display: flex;
+      gap: 10px 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .placeholder-hints code {
+      background: #eef2ff;
+      padding: 2px 6px;
+      border-radius: 999px;
+      color: var(--admin-accent);
+      font-family: 'Courier New', monospace;
+    }
+
+    .ad-slot-editor {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fff, #f8fbff);
+    }
+
+    .ad-slot-editor h4 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      color: var(--admin-text);
+    }
+
+    .test-email-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .test-email-group input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid #d7e0ef;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .test-result {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .test-result.success {
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      display: block;
+    }
+
+    .test-result.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      display: block;
+    }
+
+    @media (max-width: 1024px) {
+      .admin-wrapper {
+        display: block;
+        padding: 16px 12px 24px;
+      }
+
+      .admin-sidebar {
+        width: 100%;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        position: static;
+        margin-bottom: 18px;
+      }
+
+      .admin-content {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        overflow-x: hidden;
+      }
+
+      .admin-wrapper {
+        padding: 12px;
+      }
+
+      .admin-header,
+      .settings-panel,
+      .admin-sidebar {
+        border-radius: 18px;
+      }
+
+      .admin-header {
+        padding: 18px;
+      }
+
+      .admin-header h1 {
+        font-size: 22px;
+      }
+
+      .settings-panel {
+        padding: 18px;
+      }
+
+      .settings-section {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+      }
+
+      .setting-item {
+        display: block;
+        width: 100%;
+      }
+
+      .setting-input {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+      }
+
+      .setting-input input,
+      .setting-input select,
+      .settings-textarea {
+        width: 100%;
+      }
+
+      .setting-input > div,
+      .setting-input > span,
+      .setting-input > a {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .setting-input > div[style*="display:grid"] {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+      }
+
+      .friend-link-item {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+
+      .friend-link-item input,
+      .friend-link-item button {
+        width: 100%;
+      }
+
+      .placeholder-hints {
+        gap: 8px;
+      }
+
+      .test-email-group {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-save,
+      .btn-test {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('../nav') %>
+
+  <div class="admin-wrapper">
+    <aside class="admin-sidebar">
+      <h3>后台导航</h3>
+      <ul class="admin-sidebar-menu">
+        <li><a href="/admin">后台首页</a></li>
+        <li><a href="/admin/users">用户管理</a></li>
+        <li><a href="/admin/posts">帖子管理</a></li>
+        <li><a href="/admin/categories">板块管理</a></li>
+        <li><a href="/admin/promo">活动审核</a></li>
+        <li><a href="/admin/redeem-codes">兑换码管理</a></li>
+        <li><a href="/admin/ads">广告位管理</a></li>
+        <li><a href="/admin/settings" class="active">系统设置</a></li>
+        <li><a href="/">返回前台</a></li>
+      </ul>
+    </aside>
+
+    <main class="admin-content">
+      <div class="admin-header">
+        <h1><%= title %></h1>
+        <div style="margin-top:8px;color:#64748b;font-size:14px;line-height:1.7;">
+          统一管理邮件、验证码、站点基础信息、广告、积分与 VIP 规则，以及邮件模板和测试邮件。
+        </div>
+      </div>
+
+      <div class="settings-panel">
+        <div id="alert" class="alert"></div>
+
+        <div class="settings-section">
+          <h3>邮件服务</h3>
+          <div class="settings-group">
+            <div class="setting-item">
+              <div class="setting-label">邮件服务商</div>
+              <div class="setting-input">
+                <select id="emailProvider">
+                  <option value="">请选择邮件服务商</option>
+                  <option value="qq">QQ 邮箱</option>
+                  <option value="gmail">Gmail</option>
+                  <option value="163">163 邮箱</option>
+                  <option value="custom">自定义 SMTP</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">发件邮箱</div>
+              <div class="setting-input">
+                <input type="email" id="emailFrom" placeholder="admin@example.com">
+              </div>
+              <div class="setting-help">用于发送验证码和站内通知邮件。</div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">邮箱密码 / 授权码</div>
+              <div class="setting-input">
+                <input type="password" id="emailPassword" placeholder="邮箱授权码或密码">
+              </div>
+              <div class="setting-help">如果是 QQ 邮箱，通常填写授权码。</div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">SMTP 主机</div>
+              <div class="setting-input">
+                <input type="text" id="smtpHost" placeholder="smtp.qq.com" value="smtp.qq.com">
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">SMTP 端口</div>
+              <div class="setting-input">
+                <input type="number" id="smtpPort" placeholder="465" value="465">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>验证码设置</h3>
+          <div class="settings-group">
+            <div class="setting-item">
+              <div class="setting-label">验证码有效期</div>
+              <div class="setting-input">
+                <input type="number" id="codeExpire" placeholder="300" value="300">
+                <span style="color:#94a3b8;">秒</span>
+              </div>
+              <div class="setting-help">例如 300 表示 5 分钟。</div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">验证码长度</div>
+              <div class="setting-input">
+                <input type="number" id="codeLength" placeholder="6" value="6" min="4" max="8">
+              </div>
+              <div class="setting-help">建议保持在 4 到 8 位之间。</div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">是否开启邮箱验证</div>
+              <div class="setting-input">
+                <select id="emailVerify">
+                  <option value="1">开启</option>
+                  <option value="0">关闭</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>注册设置</h3>
+          <div class="settings-group">
+            <div class="setting-item">
+              <div class="setting-label">是否开启邀请码</div>
+              <div class="setting-input">
+                <select id="registrationInviteRequired">
+                  <option value="0">关闭</option>
+                  <option value="1">开启</option>
+                </select>
+              </div>
+              <div class="setting-help">开启后，新用户必须填写邀请码才能完成注册。</div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">邀请码</div>
+              <div class="setting-input">
+                <input type="text" id="registrationInviteCode" placeholder="请输入邀请码">
+              </div>
+              <div class="setting-help">建议设置为不易猜测的字符串，留空时无法开启邀请码注册。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>站点设置</h3>
+          <div class="settings-group">
+            <div class="setting-item">
+              <div class="setting-label">站点名称</div>
+              <div class="setting-input">
+                <input type="text" id="siteName" placeholder="论坛社区" value="论坛社区">
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">站点简介</div>
+              <div class="setting-input">
+                <input type="text" id="siteDesc" placeholder="写一句话介绍你的站点">
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">站点官网地址</div>
+              <div class="setting-input">
+                <input type="text" id="sitePublicUrl" placeholder="https://your-domain.com">
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">站点 Logo</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                  <input type="text" id="siteLogo" placeholder="Logo 图片地址" style="flex:1; min-width:240px;">
+                  <button class="btn-test" id="uploadLogoBtn" onclick="document.getElementById('logoFileInput').click()">上传 Logo</button>
+                </div>
+                <input type="file" id="logoFileInput" accept="image/*" style="display:none;">
+                <div id="logoPreview" style="margin-top:10px; display:none;">
+                  <img id="logoPreviewImg" style="max-height:60px; border-radius:8px; border:1px solid #e2e8f0; padding:4px; background:#fff;">
+                  <span style="font-size:12px; color:#94a3b8; margin-left:10px;">当前 Logo 预览</span>
+                </div>
+                <div class="setting-help">建议图片宽度 120 到 240px，支持 JPG、PNG、GIF，大小不超过 2MB。</div>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">每页条数</div>
+              <div class="setting-input">
+                <input type="number" id="pageSize" placeholder="20" value="20">
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">允许编辑时长</div>
+              <div class="setting-input">
+                <input type="number" id="editWindowDays" placeholder="5" value="5" min="0">
+                <span style="color:#94a3b8;">天</span>
+              </div>
+              <div class="setting-help">超过这个天数后，用户将无法继续编辑已发布内容。`0` 表示不限制。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>备案信息</h3>
+          <div class="settings-group">
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">版权信息</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <input type="text" id="siteCopyright" placeholder="© 2026 论坛社区. All rights reserved.">
+                <div class="setting-help">通常显示在页面底部。</div>
+              </div>
+            </div>
+
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">备案主体名称</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <input type="text" id="siteFilingName" placeholder="请输入备案主体名称">
+                <div class="setting-help">与工信部备案信息保持一致。</div>
+              </div>
+            </div>
+
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">备案号</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <input type="text" id="siteFilingNumber" placeholder="京ICP备xxxxxxxx号">
+              </div>
+            </div>
+
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">备案证书链接</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <input type="text" id="siteFilingCert" placeholder="https://...">
+                <div class="setting-help">可填写备案证书或证明页面的地址。</div>
+              </div>
+            </div>
+
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">备案跳转地址</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <input type="text" id="siteFilingUrl" placeholder="https://beian.miit.gov.cn/">
+                <div class="setting-help">点击备案号时跳转的地址。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>友情链接</h3>
+          <div id="friendLinksContainer">
+            <div class="friend-link-item" style="display:flex; gap:10px; margin-bottom:10px; align-items:center;">
+              <input type="text" class="fl-name" placeholder="站点名称" style="flex:1; min-width:0;">
+              <input type="text" class="fl-url" placeholder="https://..." style="flex:2; min-width:0;">
+              <button class="btn-test" style="padding:8px 14px; font-size:13px; background:#ef4444;" onclick="removeFriendLink(this)">删除</button>
+            </div>
+          </div>
+          <button class="btn-test" style="padding:8px 20px; font-size:13px; background:#4f46e5;" onclick="addFriendLink()">+ 添加友链</button>
+        </div>
+
+        <div class="settings-section">
+          <h3>内容审核</h3>
+          <div class="settings-group">
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">AI 审核总开关</div>
+              <div class="setting-input">
+                <select id="moderationAiEnabled">
+                  <option value="true">开启</option>
+                  <option value="false">关闭</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">默认协议</div>
+              <div class="setting-input">
+                <select id="moderationAiPrimaryProvider">
+                  <option value="deepseek">DeepSeek（默认）</option>
+                  <option value="thirdparty">第三方 API</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">备用协议</div>
+              <div class="setting-input">
+                <select id="moderationAiFallbackProvider">
+                  <option value="thirdparty">第三方 API</option>
+                  <option value="deepseek">DeepSeek</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">DeepSeek 配置</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <input type="password" id="moderationDeepseekApiKey" placeholder="API Key">
+                <input type="text" id="moderationDeepseekBaseUrl" placeholder="https://api.deepseek.com" style="margin-top:8px;">
+                <div style="display:flex; gap:10px; align-items:center; margin-top:8px;">
+                  <input type="text" id="moderationDeepseekModel" placeholder="deepseek-chat" style="margin-top:0;">
+                  <button type="button" class="btn-test" style="padding:10px 16px; background:#0ea5e9;" onclick="refreshModerationModels('deepseek')">刷新模型</button>
+                </div>
+                <div style="margin-top:8px;">
+                  <select id="moderationDeepseekModelSelect" style="width:100%; padding:12px 14px; border:1px solid #d7e0ef; border-radius:12px; background:#fff; font-size:14px; color:var(--admin-text);">
+                    <option value="">请选择已拉取模型</option>
+                  </select>
+                </div>
+                <div id="moderationDeepseekModelStatus" class="setting-help">默认使用 DeepSeek 进行自动审核。</div>
+              </div>
+            </div>
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">第三方 API 配置</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <input type="password" id="moderationThirdpartyApiKey" placeholder="API Key">
+                <input type="text" id="moderationThirdpartyBaseUrl" placeholder="https://example.com/v1" style="margin-top:8px;">
+                <div style="display:flex; gap:10px; align-items:center; margin-top:8px;">
+                  <input type="text" id="moderationThirdpartyModel" placeholder="model-name" style="margin-top:0;">
+                  <button type="button" class="btn-test" style="padding:10px 16px; background:#0ea5e9;" onclick="refreshModerationModels('thirdparty')">刷新模型</button>
+                </div>
+                <div style="margin-top:8px;">
+                  <select id="moderationThirdpartyModelSelect" style="width:100%; padding:12px 14px; border:1px solid #d7e0ef; border-radius:12px; background:#fff; font-size:14px; color:var(--admin-text);">
+                    <option value="">请选择已拉取模型</option>
+                  </select>
+                </div>
+                <div id="moderationThirdpartyModelStatus" class="setting-help">可接入兼容审核或大模型的第三方服务。</div>
+              </div>
+            </div>
+            <div class="setting-item">
+              <div class="setting-label">自动通过阈值</div>
+              <div class="setting-input">
+                <input type="number" id="moderationAutoApprove" min="0" max="100" step="1" value="0">
+              </div>
+            </div>
+            <div class="setting-item">
+              <div class="setting-label">拒绝阈值</div>
+              <div class="setting-input">
+                <input type="number" id="moderationRejectThreshold" min="0" max="100" step="1" value="85">
+              </div>
+            </div>
+            <div class="setting-item">
+              <div class="setting-label">待审阈值</div>
+              <div class="setting-input">
+                <input type="number" id="moderationPendingThreshold" min="0" max="100" step="1" value="45">
+              </div>
+            </div>
+            <div class="setting-item">
+              <div class="setting-label">请求超时</div>
+              <div class="setting-input">
+                <input type="number" id="moderationTimeoutMs" min="3000" step="1000" value="12000">
+                <span style="color:#94a3b8;">毫秒</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3 style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            广告位管理
+            <a href="/admin/ads" class="btn-test" style="padding:8px 14px; font-size:13px; text-decoration:none;">前往独立页面</a>
+          </h3>
+          <div class="settings-group">
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">说明</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <div class="setting-help" style="font-size:13px; color:#334155; background:#f8fbff; border:1px solid #dbe7f6; border-radius:14px; padding:14px 16px; line-height:1.8;">
+                  广告位、素材、排序和投放位置已拆分到独立的广告管理页面，这里不再重复展示，避免系统设置页过长。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>积分与 VIP</h3>
+          <div class="settings-group">
+            <div class="setting-item">
+              <div class="setting-label">充值功能</div>
+              <div class="setting-input">
+                <select id="commerceRechargeEnabled">
+                  <option value="true">开启</option>
+                  <option value="false">关闭</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">每元兑换积分</div>
+              <div class="setting-input">
+                <input type="number" id="pointsPerYuan" min="1" step="1" value="10">
+              </div>
+              <div class="setting-help">例如 10 表示充值 1 元可得 10 积分。</div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">最低充值金额</div>
+              <div class="setting-input">
+                <input type="number" id="rechargeMinAmountYuan" min="0.01" step="0.01" value="1">
+              </div>
+              <div class="setting-help">低于该金额的充值请求将被拒绝。</div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label">VIP 月费</div>
+              <div class="setting-input">
+                <input type="number" id="vipMonthlyPriceYuan" min="0" step="0.01" value="5">
+              </div>
+            </div>
+
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">经验奖励</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <div class="setting-input" style="display:grid; grid-template-columns:repeat(4, minmax(120px, 1fr)); gap:10px;">
+                  <input type="number" id="expRewardCreatePost" min="0" step="1" placeholder="发帖">
+                  <input type="number" id="expRewardCreateComment" min="0" step="1" placeholder="评论">
+                  <input type="number" id="expRewardDailyLogin" min="0" step="1" placeholder="登录">
+                  <input type="number" id="expRewardPostLiked" min="0" step="1" placeholder="被赞">
+                </div>
+                <div class="setting-help">分别对应发帖、评论、每日登录和帖子被点赞时获得的经验值。</div>
+              </div>
+            </div>
+
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">经验每日上限</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <div class="setting-input" style="display:grid; grid-template-columns:repeat(4, minmax(120px, 1fr)); gap:10px;">
+                  <input type="number" id="expLimitCreatePost" min="0" step="1" placeholder="发帖">
+                  <input type="number" id="expLimitCreateComment" min="0" step="1" placeholder="评论">
+                  <input type="number" id="expLimitDailyLogin" min="0" step="1" placeholder="登录">
+                  <input type="number" id="expLimitPostLiked" min="0" step="1" placeholder="被赞">
+                </div>
+                <div class="setting-help">设置每个动作每天最多可累计多少经验。</div>
+              </div>
+            </div>
+
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">支持的 VIP 套餐月份</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <input type="text" id="vipPackageMonthsText" placeholder="1,3,6,12">
+                <div class="setting-help">多个值用英文逗号分隔。</div>
+              </div>
+            </div>
+
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">VIP 套餐折扣说明</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <textarea id="vipPackageDiscountText" class="settings-textarea" placeholder="例如：3 个月 9 折，6 个月 8 折"></textarea>
+              </div>
+            </div>
+
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">购买说明</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <textarea id="purchaseNotice" class="settings-textarea" placeholder="写给用户看的购买提示"></textarea>
+              </div>
+            </div>
+
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">充值说明</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <textarea id="rechargeNotice" class="settings-textarea" placeholder="写给用户看的充值提示"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group" style="margin-top:20px;">
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">微信支付配置</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <div class="setting-input" style="margin-bottom:10px;">
+                  <select id="wechatEnabled" style="max-width:160px;">
+                    <option value="true">开启</option>
+                    <option value="false">关闭</option>
+                  </select>
+                  <input type="text" id="wechatMerchantName" placeholder="商户名称">
+                  <input type="text" id="wechatMerchantId" placeholder="商户号 / AppID">
+                </div>
+                <input type="text" id="wechatQrCode" placeholder="收款二维码 URL">
+                <input type="text" id="wechatNote" placeholder="支付备注说明">
+              </div>
+            </div>
+
+            <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">支付宝配置</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <div class="setting-input" style="margin-bottom:10px;">
+                  <select id="alipayEnabled" style="max-width:160px;">
+                    <option value="true">开启</option>
+                    <option value="false">关闭</option>
+                  </select>
+                  <input type="text" id="alipayMerchantName" placeholder="商户名称">
+                  <input type="text" id="alipayMerchantId" placeholder="商户号 / AppID">
+                </div>
+                <input type="text" id="alipayQrCode" placeholder="收款二维码 URL">
+                <input type="text" id="alipayNote" placeholder="支付备注说明">
+                <input type="text" id="alipayAppId" placeholder="支付宝 AppId">
+                <textarea id="alipayPrivateKey" class="settings-textarea" placeholder="支付宝私钥，支持 PEM 多行格式"></textarea>
+                <textarea id="alipayPublicKey" class="settings-textarea" placeholder="支付宝公钥，支持 PEM 多行格式"></textarea>
+                <input type="text" id="alipayGatewayUrl" placeholder="https://openapi.alipay.com/gateway.do">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="setting-item" style="grid-template-columns:1fr;">
+              <div class="setting-label">虎皮椒支付配置</div>
+              <div class="setting-input" style="flex-direction:column; align-items:stretch;">
+                <div class="setting-input" style="margin-bottom:10px;">
+                  <select id="hupijiaoEnabled" style="max-width:160px;">
+                    <option value="true">开启</option>
+                    <option value="false">关闭</option>
+                  </select>
+                  <input type="text" id="hupijiaoAppId" placeholder="虎皮椒 AppID">
+                  <input type="password" id="hupijiaoAppSecret" placeholder="虎皮椒 AppSecret">
+                </div>
+                <input type="text" id="hupijiaoAttach" placeholder="附加参数 attach（默认 forum_recharge）">
+                <div class="setting-help">虎皮椒（迅虎）支付：接入后用户可在充值页选择虎皮椒支付。需要先在 <a href="https://www.xunhupay.com" target="_blank" rel="noopener">xunhupay.com</a> 注册并获取 AppID 和 AppSecret。</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>邮件模板</h3>})
+        .filter(Boolean);
+
+      select.innerHTML = [
+        '<option value="">自定义 / 手动输入</option>',
+        ...safeModels.map((model) => {
+          const isSelected = model.id === effectiveValue;
+          const label = model.name && model.name !== model.id ? `${model.id} (${model.name})` : model.id;
+          return `<option value="${escapeHtml(model.id)}"${isSelected ? ' selected' : ''}>${escapeHtml(label)}</option>`;
+        })
+      ].join('');
+
+      if (safeModels.some(model => model.id === effectiveValue)) {
+        input.value = effectiveValue;
+        select.value = effectiveValue;
+      } else if (!currentValue && normalizedSelected) {
+        input.value = normalizedSelected;
+        select.value = safeModels.some(model => model.id === normalizedSelected) ? normalizedSelected : '';
+      } else if (!currentValue && config.defaultModel) {
+        input.value = config.defaultModel;
+        select.value = safeModels.some(model => model.id === config.defaultModel) ? config.defaultModel : '';
+      } else {
+        select.value = '';
+      }
+
+      const activeModel = input.value.trim();
+      const matched = Boolean(activeModel && safeModels.some(model => model.id === activeModel));
+      const suffix = safeModels.length > 0
+        ? (matched ? '，当前模型已在列表中' : '，当前模型不在列表中，可手动输入')
+        : '，未拉取到可用模型';
+      setModerationModelStatus(provider, `已拉取 ${safeModels.length} 个模型${suffix}`);
+    }
+
+    function bindModerationModelControls(provider) {
+      const config = getModerationModelFieldConfig(provider);
+      const input = document.getElementById(config.modelId);
+      const select = document.getElementById(config.selectId);
+      if (input && !input.dataset.modelControlBound) {
+        input.addEventListener('input', () => syncModerationModelSelection(provider));
+        input.dataset.modelControlBound = '1';
+      }
+      if (select && !select.dataset.modelControlBound) {
+        select.addEventListener('change', () => {
+          if (select.value && input) {
+            input.value = select.value;
+          }
+          syncModerationModelSelection(provider);
+          setModerationModelStatus(provider, select.value ? `已切换到模型：${select.value}` : '已切换为自定义模型');
+        });
+        select.dataset.modelControlBound = '1';
+      }
+    }
+
+    bindModerationModelControls('deepseek');
+    bindModerationModelControls('thirdparty');
+  </script>
+  <%- include('../footer') %>
+</body>
+</html>

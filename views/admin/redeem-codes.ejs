@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .admin-shell {
+      width: 100%;
+      margin: 0;
+      padding: 20px 24px 40px;
+    }
+    .admin-sidebar,
+    .panel,
+    .admin-header {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+    .admin-sidebar {
+      position: fixed;
+      left: 24px;
+      top: 92px;
+      width: 286px;
+      max-height: calc(100vh - 116px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 18px;
+      z-index: 20;
+    }
+    .admin-sidebar h3 {
+      margin: 0 0 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eef2f7;
+      font-size: 18px;
+      color: #111827;
+    }
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 6px;
+    }
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: #334155;
+      text-decoration: none;
+      transition: all .2s ease;
+    }
+    .sidebar-menu a:hover,
+    .sidebar-menu a.active {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+    .admin-main {
+      margin-left: 314px;
+      width: calc(100% - 314px);
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+    .admin-header {
+      padding: 18px 20px;
+    }
+    .admin-header h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #111827;
+    }
+    .panel {
+      padding: 20px;
+    }
+    .panel h3 {
+      margin: 0 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eef2f7;
+      font-size: 16px;
+      color: #111827;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #dbe3f2;
+      border-radius: 12px;
+      background: #fff;
+      color: #111827;
+      font: inherit;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .2s ease;
+    }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #4f46e5 100%); color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-ghost { background: #f8fafc; color: #334155; border: 1px solid #dbe3f2; }
+    .btn:hover { transform: translateY(-1px); }
+    .hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+    .alert {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .alert-success {
+      display: block;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #bbf7d0;
+    }
+    .alert-error {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    .recipient-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .recipient-box,
+    .search-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      padding: 16px;
+    }
+    .recipient-box h4,
+    .search-box h4 {
+      margin: 0 0 12px;
+      color: #111827;
+      font-size: 15px;
+    }
+    .recipient-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 56px;
+      padding: 12px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.84);
+    }
+    .recipient-empty {
+      color: #94a3b8;
+      font-size: 13px;
+      padding: 6px 0;
+    }
+    .recipient-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .recipient-chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .recipient-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+    }
+    .search-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    .suggestions {
+      margin-top: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+    .suggestion-item:hover {
+      background: #f8fbff;
+    }
+    .suggestion-name {
+      font-weight: 700;
+      color: #111827;
+    }
+    .suggestion-sub {
+      margin-top: 3px;
+      font-size: 12px;
+      color: #64748b;
+      word-break: break-all;
+    }
+    .code-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .code-table th,
+    .code-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #eef2f7;
+      font-size: 13px;
+    }
+    .code-table th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .no-data {
+      padding: 42px 20px;
+      text-align: center;
+      color: #94a3b8;
+    }
+    @media (max-width: 1200px) {
+      .recipient-shell,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 1024px) {
+      .admin-shell { padding: 16px; }
+      .admin-sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        left: auto;
+        top: auto;
+        margin-bottom: 16px;
+      }
+      .admin-main {
+        margin-left: 0;
+        width: 100%;
+      }
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 720px) {
+      .admin-shell {
+        padding: 12px;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .admin-header {
+        padding: 16px;
+      }
+
+      .admin-header h1 {
+        font-size: 22px;
+      }
+
+      .grid-4,
+      .search-row {
+        grid-template-columns: 1fr;
+        flex-direction: column;
+      }
+
+      .recipient-shell {
+        gap: 12px;
+      }
+
+      .recipient-box,
+      .search-box {
+        padding: 14px;
+      }
+
+      .recipient-actions,
+      .search-row {
+        flex-direction: column;
+      }
+
+      .recipient-actions {
+        align-items: stretch;
+      }
+
+      .recipient-actions label {
+        width: 100%;
+      }
+
+      .recipient-actions select {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .recipient-actions .btn,
+      .search-row .btn,
+      .grid-4 .btn {
+        width: 100%;
+      }
+
+      .code-table {
+        display: block;
+      }
+
+      .code-table thead {
+        display: none;
+      }
+
+      .code-table tbody {
+        display: grid;
+        gap: 12px;
+      }
+
+      .code-table tr {
+        display: block;
+        padding: 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.04);
+      }
+
+      .code-table td {
+        display: grid;
+        grid-template-columns: 88px minmax(0, 1fr);
+        gap: 8px;
+        padding: 7px 0;
+        border-bottom: none;
+      }
+
+      .code-table td::before {
+        content: attr(data-label);
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+      }
+
+      .code-table td:last-child {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      .code-table td:last-child::before {
+        content: '操作';
+        flex-basis: 100%;
+        margin-bottom: 4px;
+      }
+
+      .code-table .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<%- include('../../views/nav') %>
+
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <h3>管理菜单</h3>
+    <ul class="sidebar-menu">
+      <li><a href="/admin">📊 仪表盘</a></li>
+      <li><a href="/admin/users">👥 用户管理</a></li>
+      <li><a href="/admin/posts">📝 帖子管理</a></li>
+      <li><a href="/admin/categories">📂 板块管理</a></li>
+      <li><a href="/admin/promo">🎁 宣传奖励</a></li>
+      <li><a href="/admin/redeem-codes" class="active">🎫 兑换码</a></li>
+      <li><a href="/admin/ads">📣 广告位管理</a></li>
+      <li><a href="/admin/settings">⚙️ 系统设置</a></li>
+      <li><a href="/">🏠 返回首页</a></li>
+    </ul>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1><%= title %></h1>
+    </div>
+
+    <section class="panel">
+      <h3>生成兑换码</h3>
+      <div class="grid-4">
+        <input type="number" id="genCount" value="10" min="1" max="100" placeholder="生成数量">
+        <select id="genRewardType" style="width:100%;padding:12px 14px;border:1px solid #dbe3f2;border-radius:12px;">
+          <option value="exp">经验值(exp)</option>
+          <option value="points">积分(points)</option>
+          <option value="vip">VIP会员(vip)</option>
+        </select>
+        <input type="number" id="genValue" value="50" min="1" placeholder="奖励数值(积分/月数/经验值)">
+        <input type="number" id="genMaxUses" value="100" min="1" placeholder="总使用次数">
+        <input type="number" id="genMaxPerUser" value="1" min="1" placeholder="每人限制">
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn btn-primary" onclick="generateCodes()">生成兑换码</button>
+      </div>
+      <div class="hint">支持一次生成 1-100 个兑换码。总使用次数和每人限制都必须是正整数。</div>
+      <div id="genResult" class="alert"></div>
+    </section>
+
+    <section class="panel">
+      <h3>发放兑换码给用户</h3>
+      <div class="recipient-shell">
+        <div class="recipient-box">
+          <h4>目标用户</h4>
+          <label style="display:block;font-size:13px;color:#64748b;margin-bottom:8px;">粘贴用户 ID，支持逗号、空格和换行分隔</label>
+          <textarea id="recipientInput" rows="4" placeholder="例如：1, 2, 3"></textarea>
+          <div class="recipient-actions">
+            <button class="btn btn-ghost" onclick="parseRecipientInput()">解析名单</button>
+            <button class="btn btn-ghost" onclick="clearRecipients()">清空所选</button>
+          </div>
+          <div style="margin-top:16px;">
+            <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:8px;">已选用户</div>
+            <div id="recipientList" class="recipient-list">
+              <div class="recipient-empty">尚未选择用户</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <h4>搜索用户</h4>
+          <div class="search-row">
+            <input type="text" id="userSearch" placeholder="搜索用户名、昵称或用户 ID" oninput="searchUsers(this.value)">
+            <button class="btn btn-success" onclick="searchUsers(document.getElementById('userSearch').value)">搜索</button>
+          </div>
+          <div class="hint">可从搜索结果中点击“添加”加入发放名单，也可以继续粘贴更多 ID。</div>
+          <div id="userSuggestions" class="suggestions" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="recipient-actions" style="margin-top:18px; align-items:flex-end;">
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#475569;">
+          <span>选择兑换码</span>
+          <select id="giveCodeId" style="min-width:260px;">
+            <option value="">请选择兑换码</option>
+            <% codes.forEach(function(c){ %>
+              <option value="<%= c.id %>">
+                [<%= c.code %>] <%= (c.reward_type || "exp") === "vip" ? "VIP" : (c.reward_type || "exp") === "points" ? "积分" : "经验值" %>: <%= c.reward_value || c.exp_value %> / 剩余 <%= typeof c.remaining_uses === 'number' ? c.remaining_uses : Math.max(0, c.max_uses - c.used_count) %>
+              </option>
+            <% }) %>
+          </select>
+        </label>
+        <button class="btn btn-success" onclick="sendRedeemCode()">发放给所选用户</button>
+      </div>
+      <div class="hint">发放名单会自动去重，并过滤掉无效用户 ID 和已经发放过的用户。</div>
+      <div id="giveResult" class="alert"></div>
+    </section>
+
+    <section class="panel">
+      <h3>已有兑换码</h3>
+      <div id="codesTable"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+let allCodes = <%= JSON.stringify(codes || []) %>;
+const selectedRecipients = new Map();
+let searchTimer = null;
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function parseRecipientIds(raw) {
+  return String(raw || '')
+    .split(/[\s,;|]+/)
+    .map(v => parseInt(v, 10))
+    .filter(v => Number.isInteger(v) && v > 0);
+}
+
+function addRecipient(user) {
+  if (!user || !user.id) return;
+  selectedRecipients.set(String(user.id), {
+    id: Number(user.id),
+    username: user.username || '',
+    nickname: user.nickname || user.username || `用户 ${user.id}`
+  });
+  renderRecipients();
+}
+
+function removeRecipient(id) {
+  selectedRecipients.delete(String(id));
+  renderRecipients();
+}
+
+function clearRecipients() {
+  selectedRecipients.clear();
+  document.getElementById('recipientInput').value = '';
+  renderRecipients();
+}
+
+function parseRecipientInput() {
+  const ids = parseRecipientIds(document.getElementById('recipientInput').value);
+  ids.forEach(id => addRecipient({ id, nickname: `用户 ${id}` }));
+  renderRecipients();
+}
+
+function renderRecipients() {
+  const box = document.getElementById('recipientList');
+  const values = Array.from(selectedRecipients.values());
+  if (!values.length) {
+    box.innerHTML = '<div class="recipient-empty">尚未选择用户</div>';
+    return;
+  }
+  box.innerHTML = values.map(user => `
+    <span class="recipient-chip">
+      #${escapeHtml(user.id)} ${escapeHtml(user.nickname)}
+      <button type="button" title="移除" onclick="removeRecipient(${user.id})">×</button>
+    </span>
+  `).join('');
+}
+
+function renderCodes() {
+  const container = document.getElementById('codesTable');
+  if (!allCodes || allCodes.length === 0) {
+    container.innerHTML = '<div class="no-data">暂无兑换码</div>';
+    return;
+  }
+
+  container.innerHTML = `
+    <table class="code-table">
+      <thead>
+        <tr>
+          <th>兑换码</th>
+          <th>奖励类型</th>
+          <th>奖励值</th>
+          <th>已用/总量</th>
+          <th>每人限制</th>
+          <th>状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${allCodes.map(code => `
+          <tr>
+            <td data-label="兑换码"><strong>${escapeHtml(code.code)}</strong></td>
+            <td data-label="奖励类型">${escapeHtml(code.reward_type === 'vip' ? 'VIP会员' : code.reward_type === 'points' ? '积分' : '经验值')}</td>
+            <td data-label="奖励值">${escapeHtml(code.reward_value || code.exp_value)}</td>
+            <td data-label="已用/总量">${escapeHtml(code.used_count)}/${escapeHtml(code.max_uses)}</td>
+            <td data-label="每人限制">${escapeHtml(code.max_per_user)}</td>
+            <td data-label="状态"><span class="badge ${code.is_active ? 'badge-green' : 'badge-red'}">${code.is_active ? '启用' : '停用'}</span></td>
+            <td data-label="操作">
+              <button class="btn ${code.is_active ? 'btn-danger' : 'btn-primary'}" style="padding:8px 12px;font-size:12px;" onclick="toggleCode(${code.id})">${code.is_active ? '停用' : '启用'}</button>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function showStatus(id, success, message) {
+  const box = document.getElementById(id);
+  box.className = `alert ${success ? 'alert-success' : 'alert-error'}`;
+  box.textContent = message;
+}
+
+async function generateCodes() {
+  const count = parseInt(document.getElementById('genCount').value, 10) || 10;
+  const rewardType = document.getElementById('genRewardType').value || 'exp';
+  const rewardValue = parseInt(document.getElementById('genValue').value, 10) || 50;
+  const maxUses = parseInt(document.getElementById('genMaxUses').value, 10) || 100;
+  const maxPerUser = parseInt(document.getElementById('genMaxPerUser').value, 10) || 1;
+
+  try {
+    const r = await fetch('/api/admin/redeem-codes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ count, rewardType, rewardValue, maxUses, maxPerUser })
+    });
+    const d = await r.json();
+    if (d.success) {
+      let message = d.message || '生成成功';
+      if (Array.isArray(d.codes) && d.codes.length) {
+        message += `：${d.codes.join(' | ')}`;
+      }
+      showStatus('genResult', true, message);
+      setTimeout(() => location.reload(), 1200);
+    } else {
+      showStatus('genResult', false, d.message || '生成失败');
+    }
+  } catch (e) {
+    showStatus('genResult', false, '操作失败');
+  }
+}
+
+async function toggleCode(id) {
+  try {
+    const r = await fetch(`/api/admin/redeem-codes/${id}/toggle`, { method: 'POST' });
+    const d = await r.json();
+    if (d.success) {
+      location.reload();
+    } else {
+      alert(d.message || '操作失败');
+    }
+  } catch (e) {
+    alert('操作失败');
+  }
+}
+
+function renderSuggestions(users) {
+  const container = document.getElementById('userSuggestions');
+  if (!users || !users.length) {
+    container.style.display = 'none';
+    container.innerHTML = '';
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  users.forEach(user => {
+    const row = document.createElement('div');
+    row.className = 'suggestion-item';
+
+    const meta = document.createElement('div');
+    meta.innerHTML = `
+      <div class="suggestion-name">${escapeHtml(user.nickname || user.username || '用户')}</div>
+      <div class="suggestion-sub">ID: ${escapeHtml(user.id)} · @${escapeHtml(user.username || '-')} · ${escapeHtml(user.email || '')}</div>
+    `;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-primary';
+    btn.textContent = '添加';
+    btn.addEventListener('click', () => {
+      addRecipient({
+        id: user.id,
+        username: user.username,
+        nickname: user.nickname || user.username || `用户 ${user.id}`
+      });
+    });
+
+    row.appendChild(meta);
+    row.appendChild(btn);
+    fragment.appendChild(row);
+  });
+
+  container.replaceChildren(fragment);
+  container.style.display = 'block';
+}
+
+async function searchUsers(q) {
+  clearTimeout(searchTimer);
+  const query = String(q || '').trim();
+  if (!query) {
+    renderSuggestions([]);
+    return;
+  }
+
+  searchTimer = setTimeout(async () => {
+    try {
+      const res = await fetch('/api/users/suggest?q=' + encodeURIComponent(query));
+      const data = await res.json();
+      if (!data.success || !Array.isArray(data.users)) {
+        renderSuggestions([]);
+        return;
+      }
+      renderSuggestions(data.users);
+    } catch (e) {
+      renderSuggestions([]);
+    }
+  }, 250);
+}
+
+async function sendRedeemCode() {
+  const codeId = document.getElementById('giveCodeId').value;
+  const userIds = Array.from(selectedRecipients.values()).map(user => user.id);
+
+  if (!codeId) {
+    showStatus('giveResult', false, '请选择要发放的兑换码');
+    return;
+  }
+  if (!userIds.length) {
+    showStatus('giveResult', false, '请先添加至少一个用户');
+    return;
+  }
+
+  if (!confirm(`确认将所选兑换码发放给 ${userIds.length} 位用户？`)) return;
+
+  try {
+    const res = await fetch('/api/admin/redeem-codes/give', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codeId, userIds })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showStatus('giveResult', true, data.message || '发放成功');
+      clearRecipients();
+      document.getElementById('userSearch').value = '';
+      renderSuggestions([]);
+      setTimeout(() => location.reload(), 1200);
+    } else {
+      showStatus('giveResult', false, data.message || '发放失败');
+    }
+  } catch (e) {
+    showStatus('giveResult', false, '发放失败');
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.search-box')) {
+    renderSuggestions([]);
+  }
+});
+
+renderRecipients();
+renderCodes();
+</script>
+
+<%- include('../footer') %>
+</body>
+</html>

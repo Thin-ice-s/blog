@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <style>
+    :root {
+      --bg: #081120;
+      --panel: rgba(10, 18, 35, 0.82);
+      --panel-2: rgba(15, 26, 48, 0.9);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e5eefc;
+      --muted: #9fb0cc;
+      --accent: #38bdf8;
+      --accent-2: #8b5cf6;
+      --success: #22c55e;
+      --danger: #f43f5e;
+      --warning: #f59e0b;
+      --shadow: 0 24px 70px rgba(2, 6, 23, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.22), transparent 28%),
+        radial-gradient(circle at top right, rgba(139, 92, 246, 0.24), transparent 24%),
+        linear-gradient(180deg, #050816 0%, var(--bg) 100%);
+    }
+
+    .shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 18px 40px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 900px;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.7fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .panel-body {
+      padding: 22px;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .panel-title h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .status-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: rgba(255,255,255,0.04);
+      white-space: nowrap;
+    }
+
+    .status-pill.ok {
+      color: #bbf7d0;
+      border-color: rgba(34,197,94,0.35);
+      background: rgba(34,197,94,0.12);
+    }
+
+    .status-pill.warn {
+      color: #fde68a;
+      border-color: rgba(245,158,11,0.38);
+      background: rgba(245,158,11,0.14);
+    }
+
+    .status-pill.err {
+      color: #fecdd3;
+      border-color: rgba(244,63,94,0.38);
+      background: rgba(244,63,94,0.14);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: #d6e0f2;
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field input:focus {
+      border-color: rgba(56, 189, 248, 0.7);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #2563eb); }
+    .btn-green { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .btn-purple { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--text);
+    }
+
+    .info-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .info-card {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .info-card h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+    }
+
+    .info-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .alert {
+      display: none;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .alert.show { display: block; }
+    .alert.success { background: rgba(34,197,94,0.12); border-color: rgba(34,197,94,0.32); color: #dcfce7; }
+    .alert.error { background: rgba(244,63,94,0.12); border-color: rgba(244,63,94,0.32); color: #ffe4e6; }
+    .alert.warn { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.32); color: #fef3c7; }
+
+    .footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .footer code {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: #dbeafe;
+    }
+
+    @media (max-width: 960px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        padding: 18px 12px 28px;
+      }
+
+      .panel-body {
+        padding: 18px;
+      }
+
+      .actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="badge">数据库初始化面板</div>
+      <h1>自动填入、测试连接、自动初始化</h1>
+      <p>
+        这个页面可以在数据库未就绪时直接打开。它会自动读取当前保存的数据库配置，并允许你保存新配置、测试 MySQL 连接，最后一键创建数据库和初始化表结构。
+      </p>
+    </section>
+
+    <div id="alert" class="alert"></div>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-body">
+          <div class="panel-title">
+            <h2>数据库配置</h2>
+            <div id="readyPill" class="status-pill">状态未知</div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="dbHost">DB_HOST</label>
+              <input id="dbHost" type="text" placeholder="localhost">
+            </div>
+            <div class="field">
+              <label for="dbPort">DB_PORT</label>
+              <input id="dbPort" type="number" placeholder="3306">
+            </div>
+            <div class="field">
+              <label for="dbUser">DB_USER</label>
+              <input id="dbUser" type="text" placeholder="root">
+            </div>
+            <div class="field">
+              <label for="dbPassword">DB_PASSWORD</label>
+              <input id="dbPassword" type="password" placeholder="请输入数据库密码">
+            </div>
+            <div class="field">
+              <label for="dbName">DB_NAME</label>
+              <input id="dbName" type="text" placeholder="forum">
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="reloadBtn" class="btn btn-ghost" type="button">重新载入当前配置</button>
+            <button id="saveBtn" class="btn btn-primary" type="button">保存配置</button>
+            <button id="testBtn" class="btn btn-green" type="button">测试连接</button>
+            <button id="initBtn" class="btn btn-purple" type="button">初始化数据库</button>
+          </div>
+
+          <div class="footer">
+            提示：如果你已经手动把 MySQL 开好了，通常只需要点一次 <code>测试连接</code>，确认成功后再点 <code>初始化数据库</code>。
+            如果数据库名变了，先保存配置，再初始化。
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-body">
+          <div class="panel-title">
+            <h2>操作说明</h2>
+            <div class="status-pill warn">无需登录</div>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-card">
+              <h3>1. 自动回填</h3>
+              <p>页面打开后会从服务器读取当前的 `config/database.json`，没有的话就回退到 `.env`。</p>
+            </div>
+            <div class="info-card">
+              <h3>2. 测试连接</h3>
+              <p>先验证 MySQL 主机、用户名和密码是否能连上，再判断数据库名是否已经存在。</p>
+            </div>
+            <div class="info-card">
+              <h3>3. 一键初始化</h3>
+              <p>会自动创建数据库、建表、补索引，并写入默认管理员和默认板块。</p>
+            </div>
+            <div class="info-card">
+              <h3>完成后</h3>
+              <p>如果你改了 host/user/password，建议顺手重启一次服务，让主进程读取新的配置。</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const fields = {
+      host: document.getElementById('dbHost'),
+      port: document.getElementById('dbPort'),
+      user: document.getElementById('dbUser'),
+      password: document.getElementById('dbPassword'),
+      database: document.getElementById('dbName')
+    };
+
+    const alertEl = document.getElementById('alert');
+    const readyPill = document.getElementById('readyPill');
+
+    function getConfig() {
+      return {
+        host: fields.host.value.trim(),
+        port: fields.port.value.trim(),
+        user: fields.user.value.trim(),
+        password: fields.password.value,
+        database: fields.database.value.trim()
+      };
+    }
+
+    function setConfig(config = {}) {
+      fields.host.value = config.host || 'localhost';
+      fields.port.value = config.port || '3306';
+      fields.user.value = config.user || 'root';
+      fields.password.value = config.password || '';
+      fields.database.value = config.database || '';
+    }
+
+    function showAlert(message, type = 'success') {
+      alertEl.className = 'alert show ' + type;
+      alertEl.textContent = message;
+    }
+
+    function setLoading(button, text) {
+      const label = button.dataset.label || button.textContent;
+      if (!button.dataset.label) {
+        button.dataset.label = label;
+      }
+      button.disabled = true;
+      button.textContent = text;
+      return () => {
+        button.disabled = false;
+        button.textContent = button.dataset.label;
+      };
+    }
+
+    function updateReadyPill(data) {
+      if (data && data.ready) {
+        readyPill.className = 'status-pill ok';
+        readyPill.textContent = '数据库已就绪';
+        return;
+      }
+
+      readyPill.className = 'status-pill warn';
+      readyPill.textContent = '等待初始化';
+    }
+
+    async function requestJson(url, method = 'GET', body = null) {
+      const options = { method, headers: {} };
+      if (body) {
+        options.headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+      }
+      const response = await fetch(url, options);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || '请求失败');
+      }
+      return data;
+    }
+
+    async function loadCurrentConfig() {
+      const data = await requestJson('/api/setup/database', 'GET');
+      setConfig(data.config || {});
+      updateReadyPill(data);
+      showAlert(data.ready ? '数据库已经就绪。' : '已载入数据库配置，尚可继续初始化。', data.ready ? 'success' : 'warn');
+    }
+
+    async function saveConfig() {
+      const btn = document.getElementById('saveBtn');
+      const restore = setLoading(btn, '保存中...');
+      try {
+        const data = await requestJson('/api/setup/database/save', 'POST', getConfig());
+        setConfig(data.config || getConfig());
+        showAlert('数据库配置已保存。', 'success');
+      } catch (err) {
+        showAlert('保存失败：' + err.message, 'error');
+      } finally {
+        restore();
+      }
+    }
+
+    async function testConnection() {
+      const btn = document.getElementById('testBtn');
+      const restore = setLoading(btn, '测试中...');
+      try {
+        const data = await requestJson('/api/setup/database/test', 'POST', getConfig());
+        showAlert(data.message || '连接成功。', data.databaseExists ? 'success' : 'warn');
+      } catch (err) {
+        showAlert('测试失败：' + err.message, 'error');
+      } finally {
+        restore();
+      }
+    }
+
+    async function initDatabase() {
+      const btn = document.getElementById('initBtn');
+      const restore = setLoading(btn, '初始化中...');
+      try {
+        const data = await requestJson('/api/setup/database/init', 'POST', getConfig());
+        updateReadyPill({ ready: Boolean(data.ready) });
+        showAlert(data.message || '数据库初始化完成。', data.ready ? 'success' : 'warn');
+      } catch (err) {
+        showAlert('初始化失败：' + err.message, 'error');
+      } finally {
+        restore();
+      }
+    }
+
+    document.getElementById('reloadBtn').addEventListener('click', () => {
+      loadCurrentConfig().catch((err) => {
+        showAlert('读取配置失败：' + err.message, 'error');
+      });
+    });
+    document.getElementById('saveBtn').addEventListener('click', saveConfig);
+    document.getElementById('testBtn').addEventListener('click', testConnection);
+    document.getElementById('initBtn').addEventListener('click', initDatabase);
+
+    loadCurrentConfig().catch((err) => {
+      setConfig({ host: 'localhost', port: '3306', user: 'root', database: '' });
+      updateReadyPill({ ready: false });
+      showAlert('读取服务器配置失败，已回退为空白表单：' + err.message, 'warn');
+    });
+  </script>
+</body>
+</html>

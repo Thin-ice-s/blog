@@ -1,0 +1,512 @@
+﻿<script src="/js/safe-dom.js"></script>
+<script>document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    var nb = document.getElementById('navNotifications');
+    if (nb && nb.innerHTML.indexOf('novalue') === -1 && nb.innerHTML.indexOf('暂无') === -1 && nb.innerHTML.indexOf('失败') === -1) {
+      nb.innerHTML = '<div style="text-align:center;padding:20px;color:#999;">暂无通知</div>';
+    }
+  }, 3000);
+});</script>
+<script>
+function escHtml(s) {
+  var d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+  (function () {
+    const themeKey = 'sudocg.theme';
+    let savedTheme = null;
+    try {
+      savedTheme = localStorage.getItem(themeKey);
+    } catch (err) {}
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const useDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+    document.documentElement.classList.toggle('theme-dark', useDark);
+  })();
+</script>
+
+<%
+  const navSite = typeof site !== 'undefined' && site ? site : { name: '论坛社区', logo: '' };
+  const navUser = typeof user !== 'undefined' && user ? user : null;
+  const navMedia = typeof media !== 'undefined' && media && typeof media.sanitizeUrl === 'function'
+    ? media
+    : { sanitizeUrl: function(url) { return url || ''; } };
+%>
+
+<% const navAnnouncementItems = typeof navAnnouncements !== 'undefined' && Array.isArray(navAnnouncements) ? navAnnouncements.filter(function(item) { return item && String(item.displayText || item.content || '').trim(); }).slice(0, 5) : []; %>
+
+<nav class="site-nav" id="siteNav">
+  <div class="nav-container">
+    <a href="/" class="nav-brand">
+      <% if (navSite.logo) { %>
+        <img src="<%= navMedia.sanitizeUrl(navSite.logo) %>" class="nav-brand-logo" alt="<%= navSite.name %>" loading="eager" decoding="async" fetchpriority="high">
+      <% } else { %>
+        <span class="nav-brand-icon">社区</span>
+      <% } %>
+      <span><%= navSite.name %></span>
+    </a>
+
+    <button type="button" class="nav-mobile-toggle" id="navMobileToggle" aria-controls="navMenu" aria-expanded="false" onclick="toggleMobileNav(event)">菜单</button>
+
+    <div class="nav-search" id="navSearch">
+      <span class="nav-search-icon" aria-hidden="true">🔍</span>
+      <input type="text" placeholder="搜索帖子、用户..." id="searchInput" onkeypress="handleSearch(event)" aria-label="站内搜索">
+    </div>
+
+    <div class="nav-announcement" id="navAnnouncement" role="status" aria-live="polite">
+      <div class="nav-announcement-label">
+        <span class="nav-announcement-label-icon">公告</span>
+      </div>
+      <div class="nav-announcement-viewport">
+        <% if (navAnnouncementItems.length > 0) { %>
+          <% navAnnouncementItems.forEach(function(item, index) { %>
+            <div class="nav-announcement-item <%= index === 0 ? 'is-active' : '' %>" data-nav-announcement-item aria-hidden="<%= index === 0 ? 'false' : 'true' %>">
+              <span class="nav-announcement-text"><%= item.displayText || item.content || '' %></span>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <div class="nav-announcement-item is-active" data-nav-announcement-item aria-hidden="false">
+            <span class="nav-announcement-text">欢迎来到 <%= navSite.name %> 主站</span>
+          </div>
+        <% } %>
+      </div>
+      <% if (navAnnouncementItems.length > 1) { %>
+        <span class="nav-announcement-count" id="navAnnouncementCount">1/<%= navAnnouncementItems.length %></span>
+      <% } %>
+    </div>
+
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="/">首页</a></li>
+      <li><a href="/categories">分类</a></li>
+
+      <% if (typeof moduleNavItems !== 'undefined') { %>
+        <% moduleNavItems.forEach(function(item) { %>
+          <% if (!item.adminOnly || (navUser && navUser.role === 'admin')) { %>
+            <li><a href="<%= item.url %>"><%= item.icon || '' %> <%= item.label %></a></li>
+          <% } %>
+        <% }) %>
+      <% } %>
+
+      <li class="nav-tool-group ignore">
+        <button type="button" class="nav-icon-btn" id="themeToggleBtn" title="切换深色模式" aria-pressed="false" onclick="toggleSiteTheme(event)">主题</button>
+        <button type="button" class="nav-icon-btn nav-translate-btn" id="translateToggleBtn" title="Translate page to English" aria-pressed="false" onclick="toggleSiteTranslation(event)">Translate</button>
+      </li>
+
+      <% if (navUser) { %>
+        <li><a href="/post/create" class="btn-primary">+ 发帖</a></li>
+
+        <li><a href="/recharge" class="btn-secondary">充值</a></li>
+        <li class="dropdown">
+          <button class="nav-icon-btn" title="消息" onclick="window.location.href='/messages'">
+            消息
+            <span id="msgBadge" class="nav-badge" style="display:none;">0</span>
+          </button>
+          <div class="dropdown-menu" style="width:320px; right:-20px;">
+            <div style="padding:15px; border-bottom:1px solid #e0e0e0;">
+              <h4 style="margin:0; font-size:16px; color:#333;">消息</h4>
+            </div>
+            <div class="message-list" id="navMessages">
+              <div style="text-align:center; padding:20px; color:#999;">加载中...</div>
+            </div>
+            <div style="padding:10px; text-align:center; border-top:1px solid #e0e0e0;">
+              <a href="/messages" style="color:#667eea; text-decoration:none; font-size:13px; font-weight:600;">查看全部消息</a>
+            </div>
+          </div>
+        </li>
+
+        <li class="dropdown">
+          <button class="nav-icon-btn" title="通知" onclick="window.location.href='/notifications'">
+            通知
+            <span id="notifBadge" class="nav-badge" style="display:none;">0</span>
+          </button>
+          <div class="dropdown-menu" style="width:340px; right:-20px;">
+            <div style="padding:15px; border-bottom:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center;">
+              <h4 style="margin:0; font-size:16px; color:#333;">通知</h4>
+              <span id="notifActions" style="display:none;">
+                <a href="javascript:void(0)" onclick="markAllRead(event)" style="color:#667eea; font-size:12px; text-decoration:none; padding:0;">全部已读</a>
+                <a href="javascript:void(0)" onclick="clearAllNotif(event)" style="color:#ff6b6b; font-size:12px; text-decoration:none; padding:0;">清空</a>
+              </span>
+            </div>
+            <div class="notification-list" id="navNotifications">
+              <div style="text-align:center; padding:20px; color:#999;">加载中...</div>
+            </div>
+            <div style="padding:10px; text-align:center; border-top:1px solid #e0e0e0;">
+              <a href="/notifications" style="color:#667eea; text-decoration:none; font-size:13px; font-weight:600;">查看全部通知</a>
+            </div>
+          </div>
+        </li>
+
+        <li class="dropdown dropdown-user">
+          <button type="button" class="user-avatar nav-avatar-btn" title="用户菜单" aria-haspopup="menu" aria-expanded="false" onclick="toggleUserMenu(event)">
+            <%= (navUser.nickname || navUser.username).charAt(0).toUpperCase() %>
+          </button>
+          <div class="dropdown-menu" style="width:220px; right:0;">
+            <div style="padding:15px; border-bottom:1px solid #e0e0e0; color:#333;">
+              <div style="font-weight:600;"><%= navUser.nickname || navUser.username %></div>
+              <div style="font-size:12px; color:#999;">用户ID：<%= navUser.username %></div>
+            </div>
+            <div style="padding:10px 0;">
+              <a href="/profile">个人中心</a>
+              <a href="/my-posts">我的帖子</a>
+              <a href="/favorites">收藏</a>
+              <a href="/followers">关注</a>
+              <% if (navUser.role === 'admin') { %>
+                <div class="divider"></div>
+                <a href="/admin" style="color:#667eea; font-weight:600;">管理后台</a>
+              <% } %>
+              <div class="divider"></div>
+              <a href="/help">帮助中心</a>
+              <div class="divider"></div>
+              <a href="/logout" style="color:#ff6b6b;">退出登录</a>
+            </div>
+          </div>
+        </li>
+      <% } else { %>
+        <li class="auth-buttons">
+          <a href="/login" class="btn-login">登录</a>
+          <a href="/register" class="btn-register">注册</a>
+        </li>
+      <% } %>
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .nav-announcement {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 280px;
+  }
+  .nav-announcement-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #4f46e5;
+    white-space: nowrap;
+  }
+  .nav-announcement-viewport {
+    overflow: hidden;
+    flex: 1;
+    min-width: 0;
+  }
+  .nav-announcement-item {
+    display: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-announcement-item.is-active {
+    display: block;
+  }
+  .nav-announcement-text {
+    font-size: 13px;
+    color: #334155;
+  }
+</style>
+
+<script>
+  function syncSearchPromptState() {
+    const searchBox = document.getElementById('navSearch');
+    const input = document.getElementById('searchInput');
+    if (!searchBox || !input) return;
+    searchBox.classList.toggle('has-value', Boolean(input.value.trim()));
+  }
+
+  function handleSearch(event) {
+    if (event.key !== 'Enter') return;
+    const input = document.getElementById('searchInput');
+    const q = input ? input.value.trim() : '';
+    if (!q) return;
+    window.location.href = '/search?q=' + encodeURIComponent(q);
+  }
+
+  function toggleSiteTheme(event) {
+    if (event) event.preventDefault();
+    const root = document.documentElement;
+    const isDark = !root.classList.contains('theme-dark');
+    root.classList.toggle('theme-dark', isDark);
+    try {
+      localStorage.setItem('sudocg.theme', isDark ? 'dark' : 'light');
+    } catch (err) {}
+  }
+
+  function toggleSiteTranslation(event) {
+    if (event) event.preventDefault();
+    alert('翻译功能目前由页面脚本接管。');
+  }
+
+  function isMobileNav() {
+    return window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+  }
+
+  function getOpenUserDropdowns() {
+    return Array.from(document.querySelectorAll('nav .dropdown-user.is-open'));
+  }
+
+  function setUserMenuState(dropdown, isOpen) {
+    if (!dropdown) return;
+    dropdown.classList.toggle('is-open', isOpen);
+    const button = dropdown.querySelector('.nav-avatar-btn');
+    if (button) button.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  function closeUserMenus(exceptDropdown) {
+    getOpenUserDropdowns().forEach(function(item) {
+      if (exceptDropdown && item === exceptDropdown) return;
+      setUserMenuState(item, false);
+    });
+  }
+
+  function syncNavState() {
+    const nav = document.getElementById('siteNav');
+    const mobileToggle = document.getElementById('navMobileToggle');
+    if (!nav || !mobileToggle) return;
+
+    if (!isMobileNav()) {
+      nav.classList.remove('is-mobile-open');
+      mobileToggle.setAttribute('aria-expanded', 'false');
+      closeUserMenus();
+    }
+  }
+
+  function toggleMobileNav(event) {
+    if (event) event.preventDefault();
+    const nav = document.getElementById('siteNav');
+    const mobileToggle = document.getElementById('navMobileToggle');
+    if (!nav || !mobileToggle) return;
+
+    const isOpen = !nav.classList.contains('is-mobile-open');
+    nav.classList.toggle('is-mobile-open', isOpen);
+    mobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+    if (!isOpen) {
+      closeUserMenus();
+    }
+  }
+
+  function toggleUserMenu(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    const dropdown = event && event.currentTarget ? event.currentTarget.closest('.dropdown-user') : null;
+    if (!dropdown) return;
+
+    const isOpen = !dropdown.classList.contains('is-open');
+    closeUserMenus(dropdown);
+    setUserMenuState(dropdown, isOpen);
+  }
+
+  window.addEventListener('resize', syncNavState);
+  document.addEventListener('click', function(event) {
+    const nav = document.getElementById('siteNav');
+    if (nav && !nav.contains(event.target)) {
+      nav.classList.remove('is-mobile-open');
+      const mobileToggle = document.getElementById('navMobileToggle');
+      if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
+      closeUserMenus();
+      return;
+    }
+
+    closeUserMenus(event.target.closest ? event.target.closest('.dropdown-user') : null);
+  });
+
+  document.addEventListener('keydown', function(event) {
+    if (event.key !== 'Escape') return;
+    const nav = document.getElementById('siteNav');
+    if (nav && nav.classList.contains('is-mobile-open')) {
+      nav.classList.remove('is-mobile-open');
+      const mobileToggle = document.getElementById('navMobileToggle');
+      if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
+    }
+    closeUserMenus();
+  });
+
+  function initSearchPromptState() {
+    const searchBox = document.getElementById('navSearch');
+    const searchInput = document.getElementById('searchInput');
+    if (!searchBox || !searchInput) return;
+
+    syncSearchPromptState();
+    searchInput.addEventListener('input', syncSearchPromptState);
+    searchInput.addEventListener('focus', function() {
+      searchBox.classList.add('is-focused');
+      syncSearchPromptState();
+    });
+    searchInput.addEventListener('blur', function() {
+      searchBox.classList.remove('is-focused');
+      syncSearchPromptState();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSearchPromptState, { once: true });
+  } else {
+    initSearchPromptState();
+  }
+
+  syncNavState();
+
+  async function markAllRead(event) {
+    if (event) event.preventDefault();
+    try {
+      await fetch('/api/notifications/mark-all-read', { method: 'POST' });
+      location.reload();
+    } catch (err) {}
+  }
+
+  async function clearAllNotif(event) {
+    if (event) event.preventDefault();
+    try {
+      await fetch('/api/notifications/clear-all', { method: 'POST' });
+      location.reload();
+    } catch (err) {}
+  }
+
+
+// Load notification previews in nav
+async function loadNavNotificationPreview() {
+    const box = document.getElementById('navNotifications');
+    if (!box) return;
+    try {
+        const resp = await fetch('/api/notifications?limit=5', { credentials: 'same-origin' });
+        const data = await resp.json();
+        if (!data.success || !data.notifications || data.notifications.length === 0) {
+            box.innerHTML = '<div style="text-align:center;padding:20px;color:#999;font-size:13px;">暂无通知</div>';
+            return;
+        }
+        let html = '';
+        data.notifications.forEach(function(n) {
+            var url = n.target_url || '/notifications';
+            var title = n.content || '';
+            var isBold = Number(n.is_read) === 0 ? '700' : '400';
+            var time = new Date(n.created_at).toLocaleString('zh-CN');
+            html += '<a href="' + url + '" style="display:block;padding:10px 14px;border-bottom:1px solid #eee;text-decoration:none;color:#333;font-size:13px;">';
+            html += '<div style="font-weight:' + isBold + ';">' + escHtml(title) + '</div>';
+            html += '<div style="font-size:11px;color:#999;margin-top:4px;">' + time + '</div></a>';
+        });
+        box.innerHTML = html;
+    } catch(e) {
+        box.innerHTML = '<div style="text-align:center;padding:20px;color:#999;font-size:13px;">加载失败</div>';
+    }
+}
+
+// Load message count badge
+async function loadNavMessageCount() {
+    try {
+        const resp = await fetch('/api/messages/count', { credentials: 'same-origin' });
+        const data = await resp.json();
+        if (data.success && data.count > 0) {
+            var btns = document.querySelectorAll('[title*="消息"]');
+            btns.forEach(function(btn) {
+                var badge = btn.querySelector('[class*="badge"]');
+                if (badge) badge.textContent = data.count;
+            });
+        }
+    } catch(e) {}
+}
+
+// Run both on load
+
+
+// Load message previews
+async function loadNavMessagePreview() {
+    var box = document.getElementById("navMessages");
+    if (!box) { return; }
+    try {
+        var resp = await fetch("/api/messages", { credentials: "same-origin" });
+        var data = await resp.json();
+        if (!data.success || !data.messages || data.messages.length === 0) {
+            box.innerHTML = "<div style="text-align:center;padding:20px;color:#999;font-size:13px;">暂无消息</div>";
+            return;
+        }
+        var recent = data.messages.slice(0, 5);
+        var html = "";
+        for (var i = 0; i < recent.length; i++) {
+            var m = recent[i];
+            var sender = m.sender_name || m.sender_id || "用户";
+            var text = m.last_message || m.content || "";
+            var time = "";
+            if (m.last_time) { try { time = new Date(m.last_time).toLocaleString("zh-CN"); } catch(e) {} }
+            else if (m.created_at) { try { time = new Date(m.created_at).toLocaleString("zh-CN"); } catch(e) {} }
+            html += "<a href=\"/messages\" style=\"display:block;padding:10px 14px;border-bottom:1px solid #eee;text-decoration:none;color:#333;font-size:13px;\">";
+            html += "<div style=\"font-weight:700;\">" + escHtml(sender) + "</div>";
+            if (text) { html += "<div style=\"font-size:12px;color:#666;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\">" + escHtml(text) + "</div>"; }
+            if (time) { html += "<div style=\"font-size:11px;color:#999;margin-top:2px;\">" + time + "</div>"; }
+            html += "</a>";
+        }
+        box.innerHTML = html;
+    } catch(e) {
+        box.innerHTML = "<div style=\"text-align:center;padding:20px;color:#999;font-size:13px;\">暂无消息</div>";
+    }
+}
+
+function initNavPreviews() {
+    loadNavNotificationPreview();
+    loadNavMessagePreview();
+    loadNavMessageCount();
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNavPreviews, { once: true });
+} else {
+    initNavPreviews();
+}
+</script>
+<script>
+(function() {
+    function loadPreview() {
+        var nbox = document.getElementById('navNotifications');
+        var mbox = document.getElementById('navMessages');
+        function loadUrl(url, box, emptyMsg) {
+            var x = new XMLHttpRequest();
+            x.open('GET', url, true);
+            x.withCredentials = true;
+            x.onload = function() {
+                try {
+                    var d = JSON.parse(x.responseText);
+                    if (d.success && d.notifications && d.notifications.length > 0) {
+                        var h = '';
+                        for (var i = 0; i < d.notifications.length; i++) {
+                            var n = d.notifications[i];
+                            h += '<a href="' + (n.target_url || '/notifications') + '" style="display:block;padding:8px 12px;border-bottom:1px solid #eee;text-decoration:none;color:#333;font-size:12px;"><div>' + (n.content || '') + '</div></a>';
+                        }
+                        box.innerHTML = h;
+                    } else if (d.success && d.messages && d.messages.length > 0) {
+                        var h = '';
+                        var items = d.messages.slice(0, 5);
+                        for (var i = 0; i < items.length; i++) {
+                            var m = items[i];
+                            var s = m.sender_name || m.sender_id || '用户';
+                            var t = m.last_message || m.content || '';
+                            h += '<a href="/messages" style="display:block;padding:8px 12px;border-bottom:1px solid #eee;text-decoration:none;color:#333;font-size:12px;"><div style="font-weight:700;">' + s + '</div>';
+                            if (t) { h += '<div style="color:#666;">' + t + '</div>'; }
+                            h += '</a>';
+                        }
+                        box.innerHTML = h;
+                    } else {
+                        box.innerHTML = emptyMsg;
+                    }
+                } catch(e) {
+                    box.innerHTML = emptyMsg;
+                }
+            };
+            x.onerror = function() { box.innerHTML = emptyMsg; };
+            x.send();
+        }
+        if (nbox) { loadUrl('/api/notifications?limit=5', nbox, '<div style="text-align:center;padding:20px;color:#999;">暂无通知</div>'); }
+        if (mbox) { loadUrl('/api/messages', mbox, '<div style="text-align:center;padding:20px;color:#999;">暂无消息</div>'); }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', loadPreview, { once: true });
+    } else {
+        loadPreview();
+    }
+})();
+</script>
+
+

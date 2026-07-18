@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      color: #0f172a;
+      background:
+        radial-gradient(circle at top left, rgba(255, 237, 213, 0.8) 0%, transparent 30%),
+        radial-gradient(circle at bottom right, rgba(224, 231, 255, 0.95) 0%, transparent 28%),
+        linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    }
+
+    .result-shell {
+      width: min(760px, 100%);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 24px;
+      box-shadow: 0 24px 72px rgba(15, 23, 42, 0.12);
+      padding: 28px;
+      backdrop-filter: blur(12px);
+    }
+
+    .result-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .result-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      font-size: 26px;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      box-shadow: 0 16px 30px rgba(79, 70, 229, 0.22);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.15;
+    }
+
+    .subtext {
+      margin: 8px 0 0;
+      color: #475569;
+      line-height: 1.75;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .status-chip.paid {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .status-chip.pending {
+      background: #fffbeb;
+      color: #a16207;
+    }
+
+    .status-chip.cancelled,
+    .status-chip.refunded,
+    .status-chip.failed {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .info-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .info-label {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .info-value {
+      margin-top: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #111827;
+      word-break: break-all;
+      line-height: 1.45;
+    }
+
+    .notice {
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      background: #f8fafc;
+      padding: 16px;
+      color: #334155;
+      line-height: 1.75;
+    }
+
+    .notice + .notice {
+      margin-top: 12px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 800;
+      border: 1px solid transparent;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: #fff;
+      box-shadow: 0 14px 34px rgba(37, 99, 235, 0.24);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 14px;
+      }
+
+      .result-shell {
+        padding: 20px;
+        border-radius: 20px;
+      }
+
+      .result-head {
+        gap: 12px;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="result-shell">
+    <%
+      const safeOrder = order || {};
+      const orderStatus = String(safeOrder.status || 'pending').toLowerCase();
+      const statusLabelMap = {
+        paid: '支付成功',
+        pending: '等待确认',
+        cancelled: '已取消',
+        refunded: '已退款',
+        failed: '支付失败'
+      };
+      const statusLabel = statusLabelMap[orderStatus] || '处理中';
+      const statusText = orderStatus === 'paid'
+        ? '充值成功，积分已到账。你可以返回钱包中心继续使用。'
+        : orderStatus === 'pending'
+          ? '订单已生成，系统正在等待确认。确认后会自动返回钱包中心。'
+          : '请返回钱包中心重新查看订单状态。';
+    %>
+
+    <div class="result-head">
+      <div class="result-badge">单</div>
+      <div>
+        <h1>充值结果</h1>
+        <p class="subtext"><%= statusText %></p>
+        <span class="status-chip <%= orderStatus %>"><%= statusLabel %></span>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="info-card">
+        <div class="info-label">订单号</div>
+        <div class="info-value"><%= safeOrder.orderNo || '-' %></div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">充值金额</div>
+        <div class="info-value"><%= Number(safeOrder.amountYuan || 0).toFixed(2) %> 元</div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">到账积分</div>
+        <div class="info-value"><%= Number(safeOrder.points || 0).toLocaleString('zh-CN') %> 分</div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">支付方式</div>
+        <div class="info-value"><%= safeOrder.paymentMethod || '-' %></div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <div>交易流水：<%= safeOrder.tradeNo || '-' %></div>
+      <div>支付时间：<%= safeOrder.paidAt ? new Date(safeOrder.paidAt).toLocaleString('zh-CN') : '-' %></div>
+      <div>备注：<%= safeOrder.note || '-' %></div>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="<%= walletUrl %>">返回钱包中心</a>
+      <a class="btn btn-secondary" href="<%= rechargeUrl %>">继续充值</a>
+    </div>
+  </main>
+
+  <script>
+    const orderNo = <%- JSON.stringify(safeOrder.orderNo || '') %>;
+    const walletUrl = <%- JSON.stringify(walletUrl || '/wallet') %>;
+
+    async function pollStatus() {
+      if (!orderNo) return;
+
+      try {
+        const res = await fetch(`/api/recharge/orders/${encodeURIComponent(orderNo)}`);
+        const data = await res.json();
+        if (!data.success || !data.order) return;
+
+        const nextOrder = data.order;
+        const nextStatus = String(nextOrder.status || 'pending').toLowerCase();
+        const nextLabel = nextStatus === 'paid'
+          ? '支付成功'
+          : nextStatus === 'pending'
+            ? '等待确认'
+            : nextStatus === 'cancelled'
+              ? '已取消'
+              : nextStatus === 'refunded'
+                ? '已退款'
+                : nextStatus === 'failed'
+                  ? '支付失败'
+                  : '处理中';
+
+        const chip = document.querySelector('.status-chip');
+        if (chip) {
+          chip.className = `status-chip ${nextStatus}`;
+          chip.textContent = nextLabel;
+        }
+
+        if (nextStatus === 'paid') {
+          setTimeout(() => {
+            window.location.href = walletUrl;
+          }, 1500);
+        }
+      } catch (_) {}
+    }
+
+    pollStatus();
+    setInterval(pollStatus, 3000);
+  </script>
+</body>
+</html>

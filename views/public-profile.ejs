@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      color: #0f172a;
+      background:
+        radial-gradient(circle at top left, rgba(251, 191, 36, 0.16), transparent 30%),
+        radial-gradient(circle at right center, rgba(59, 130, 246, 0.14), transparent 28%),
+        linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    }
+
+    .public-profile-page {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: clamp(16px, 3vw, 28px);
+      box-sizing: border-box;
+    }
+
+    .profile-hero,
+    .profile-panel,
+    .profile-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.92);
+      border-radius: 24px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .profile-hero {
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .hero-top {
+      padding: 28px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #334155 100%);
+      color: #f8fafc;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+
+    .hero-avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 28px;
+      overflow: hidden;
+      flex: 0 0 auto;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.22);
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .hero-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-copy {
+      min-width: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .profile-kicker {
+      display: inline-flex;
+      width: fit-content;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(248, 250, 252, 0.92);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .profile-name {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 44px);
+      line-height: 1.05;
+    }
+
+    .profile-username {
+      margin: 0;
+      color: rgba(248, 250, 252, 0.8);
+      font-size: 14px;
+    }
+
+    .profile-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .badge--vip {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.9), rgba(245, 158, 11, 0.9));
+    }
+
+    .badge--role-admin { background: rgba(249, 115, 22, 0.18); color: #ffedd5; }
+    .badge--role-moderator { background: rgba(59, 130, 246, 0.18); color: #dbeafe; }
+    .badge--role-user { background: rgba(16, 185, 129, 0.18); color: #d1fae5; }
+
+    .hero-actions {
+      padding: 18px 28px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hero-actions-left,
+    .hero-actions-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+      border: 1px solid transparent;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .action-btn--primary {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.18);
+    }
+
+    .action-btn--secondary {
+      background: #fff;
+      color: #334155;
+      border-color: #dbe3f2;
+    }
+
+    .action-btn--ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .profile-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .profile-panel {
+      padding: 22px;
+    }
+
+    .profile-panel h2,
+    .profile-panel h3 {
+      margin: 0 0 14px;
+      color: #111827;
+    }
+
+    .summary-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .summary-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      padding: 14px 16px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .summary-value {
+      font-size: 15px;
+      color: #0f172a;
+      font-weight: 800;
+      word-break: break-word;
+      line-height: 1.55;
+    }
+
+    .bio-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px 14px;
+      background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+      display: grid;
+      gap: 6px;
+      align-items: start;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 900;
+      color: #2563eb;
+    }
+
+    .stat-label {
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .social-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 14px;
+      background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+      display: grid;
+      gap: 12px;
+    }
+
+    .social-card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .social-card h4 {
+      margin: 0;
+      font-size: 14px;
+      color: #111827;
+    }
+
+    .social-card-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .social-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .social-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      text-decoration: none;
+    }
+
+    .social-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    }
+
+    .social-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .social-meta {
+      min-width: 0;
+      display: grid;
+      gap: 2px;
+    }
+
+    .social-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .social-sub {
+      font-size: 12px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .social-empty {
+      margin: 0;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .post-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .post-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(180deg, #fff 0%, #fbfcff 100%);
+      box-shadow: 0 10px 24px rgba(30, 41, 59, 0.05);
+      display: grid;
+      gap: 10px;
+    }
+
+    .post-card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .post-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .post-title a {
+      color: #0f172a;
+      text-decoration: none;
+    }
+
+    .post-title a:hover {
+      text-decoration: underline;
+    }
+
+    .post-meta {
+      color: #64748b;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .post-excerpt {
+      margin: 0;
+      color: #475569;
+      line-height: 1.75;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      padding: 36px 16px;
+      text-align: center;
+    }
+
+    .empty-state-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+      font-size: 30px;
+    }
+
+    .empty-state-text {
+      margin: 0;
+      color: #475569;
+      line-height: 1.75;
+    }
+
+    @media (max-width: 980px) {
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .public-profile-page {
+        padding: 14px;
+      }
+
+      .profile-hero,
+      .profile-panel {
+        border-radius: 20px;
+      }
+
+      .hero-top {
+        grid-template-columns: 1fr;
+        padding: 22px;
+      }
+
+      .hero-actions {
+        padding: 16px 22px 22px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .social-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('nav') %>
+
+  <%
+    const user = profileUser || {};
+    const viewerId = viewer ? Number(viewer.id) : null;
+    const profileName = user.nickname || user.username || '未命名用户';
+    const profileRole = user.role || 'user';
+    const roleLabel = profileRole === 'admin' ? '管理员' : profileRole === 'moderator' ? '版主' : '普通会员';
+    const roleBadgeClass = profileRole === 'admin' ? 'badge--role-admin' : profileRole === 'moderator' ? 'badge--role-moderator' : 'badge--role-user';
+    const isVip = Boolean(user.is_vip);
+    const followLabel = isFollowing ? '取消关注' : '关注';
+    const followAction = isFollowing ? 'unfollow' : 'follow';
+    const introText = user.bioVisible && user.publicBio ? user.publicBio : '该用户暂未公开简介。';
+    const locationText = user.locationVisible && user.publicLocation ? user.publicLocation : '未公开';
+    const levelText = user.levelVisible && typeof user.publicLevel !== 'undefined' && user.publicLevel !== null ? `Lv.${user.publicLevel}` : '未公开';
+    const canFollowButton = viewer && !isOwnProfile;
+    const canMessageButton = viewer && !isOwnProfile && isFriend;
+    const joinDate = user.created_at ? new Date(user.created_at).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }) : '未记录';
+    const followers = typeof recentFollowers !== 'undefined' && Array.isArray(recentFollowers) ? recentFollowers : [];
+    const following = typeof recentFollowing !== 'undefined' && Array.isArray(recentFollowing) ? recentFollowing : [];
+  %>
+
+  <main class="public-profile-page">
+    <section class="profile-hero">
+      <div class="hero-top">
+        <div class="hero-avatar">
+          <% if (user.avatar) { %>
+            <img src="<%= user.avatar %>" alt="<%= profileName %>">
+          <% } else { %>
+            <%= (profileName || 'U').charAt(0).toUpperCase() %>
+          <% } %>
+        </div>
+        <div class="hero-copy">
+          <span class="profile-kicker">公开主页</span>
+          <h1 class="profile-name"><%= profileName %></h1>
+          <p class="profile-username">@<%= user.username || 'unknown' %></p>
+          <div class="profile-badges">
+            <span class="badge <%= roleBadgeClass %>"><%= roleLabel %></span>
+            <% if (isVip) { %>
+              <span class="badge badge--vip">VIP 会员</span>
+            <% } %>
+            <span class="badge">注册于 <%= joinDate %></span>
+            <span class="badge"><%= levelText %></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <div class="hero-actions-left">
+          <% if (viewer) { %>
+            <% if (isOwnProfile) { %>
+              <a href="/profile" class="action-btn action-btn--primary">进入个人中心</a>
+              <a href="/my-posts" class="action-btn action-btn--secondary">查看我的帖子</a>
+            <% } else { %>
+              <button type="button" class="action-btn <%= isFollowing ? 'action-btn--secondary' : 'action-btn--primary' %>" onclick="toggleFollow()"><%= followLabel %></button>
+              <% if (canMessageButton) { %>
+                <a href="/messages?user=<%= user.id %>" class="action-btn action-btn--secondary">发私信</a>
+              <% } else { %>
+                <span class="action-btn action-btn--ghost" style="cursor:default;">互相关注后可私信</span>
+              <% } %>
+            <% } %>
+          <% } else { %>
+            <a href="/login" class="action-btn action-btn--primary">登录后关注</a>
+            <a href="/register" class="action-btn action-btn--secondary">注册账号</a>
+          <% } %>
+        </div>
+
+        <div class="hero-actions-right">
+          <a href="/" class="action-btn action-btn--secondary">返回首页</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="profile-layout">
+      <div class="profile-panel">
+        <h2>主页信息</h2>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <div class="summary-label">个人简介</div>
+            <div class="summary-value"><%= introText %></div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">所在地</div>
+            <div class="summary-value"><%= locationText %></div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">等级</div>
+            <div class="summary-value"><%= levelText %></div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <h3>统计概览</h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-num"><%= postCount %></div>
+              <div class="stat-label">公开帖子</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num"><%= followerCount %></div>
+              <div class="stat-label">粉丝</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num"><%= followingCount %></div>
+              <div class="stat-label">关注</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <h3>最近粉丝 / 关注</h3>
+          <div class="social-grid">
+            <div class="social-card">
+              <div class="social-card-header">
+                <h4>最近粉丝</h4>
+                <span class="social-card-count"><%= followers.length %> 人</span>
+              </div>
+              <% if (followers.length > 0) { %>
+                <div class="social-list">
+                  <% followers.forEach(function(item) { %>
+                    <a class="social-item" href="/profile?id=<%= item.id %>">
+                      <div class="social-avatar">
+                        <% if (item.avatar) { %>
+                          <img src="<%= item.avatar %>" alt="<%= item.nickname || item.username || '用户' %>">
+                        <% } else { %>
+                          <%= String(item.nickname || item.username || 'U').charAt(0).toUpperCase() %>
+                        <% } %>
+                      </div>
+                      <div class="social-meta">
+                        <div class="social-name"><%= item.nickname || item.username || '未命名用户' %></div>
+                        <div class="social-sub">关注于 <%= item.created_at ? new Date(item.created_at).toLocaleDateString('zh-CN') : '未知时间' %></div>
+                      </div>
+                    </a>
+                  <% }) %>
+                </div>
+              <% } else { %>
+                <p class="social-empty">暂时还没有新的粉丝。</p>
+              <% } %>
+            </div>
+
+            <div class="social-card">
+              <div class="social-card-header">
+                <h4>最近关注</h4>
+                <span class="social-card-count"><%= following.length %> 人</span>
+              </div>
+              <% if (following.length > 0) { %>
+                <div class="social-list">
+                  <% following.forEach(function(item) { %>
+                    <a class="social-item" href="/profile?id=<%= item.id %>">
+                      <div class="social-avatar">
+                        <% if (item.avatar) { %>
+                          <img src="<%= item.avatar %>" alt="<%= item.nickname || item.username || '用户' %>">
+                        <% } else { %>
+                          <%= String(item.nickname || item.username || 'U').charAt(0).toUpperCase() %>
+                        <% } %>
+                      </div>
+                      <div class="social-meta">
+                        <div class="social-name"><%= item.nickname || item.username || '未命名用户' %></div>
+                        <div class="social-sub">关注于 <%= item.created_at ? new Date(item.created_at).toLocaleDateString('zh-CN') : '未知时间' %></div>
+                      </div>
+                    </a>
+                  <% }) %>
+                </div>
+              <% } else { %>
+                <p class="social-empty">暂时还没有最近关注的人。</p>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-panel">
+        <h2>最近公开帖子</h2>
+
+        <% if (publicPosts && publicPosts.length > 0) { %>
+          <div class="post-list">
+            <% publicPosts.forEach(function(post) { %>
+              <article class="post-card">
+                <div class="post-card-top">
+                  <h3 class="post-title">
+                    <a href="/post/<%= post.id %>"><%= post.title %></a>
+                  </h3>
+                  <span class="summary-label"><%= post.category_name || '未分类' %></span>
+                </div>
+                <div class="post-meta">
+                  <span><%= post.created_at ? new Date(post.created_at).toLocaleString('zh-CN') : '' %></span>
+                  <span><%= post.views || 0 %> 浏览</span>
+                  <span><%= post.likes || 0 %> 赞</span>
+                </div>
+                <p class="post-excerpt"><%= String(post.content || '').substring(0, 160) %><%= String(post.content || '').length > 160 ? '...' : '' %></p>
+              </article>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div class="empty-state">
+            <div class="empty-state-icon">✨</div>
+            <p class="empty-state-text">该用户暂时还没有公开帖子。</p>
+            <% if (viewer && isOwnProfile) { %>
+              <a href="/post/create" class="action-btn action-btn--primary">去发布帖子</a>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function toggleFollow() {
+      const profileId = <%- JSON.stringify(user.id) %>;
+      const isFollowing = <%- JSON.stringify(!!isFollowing) %>;
+      const url = isFollowing ? `/api/unfollow/${profileId}` : `/api/follow/${profileId}`;
+      try {
+        const res = await fetch(url, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          window.location.reload();
+        } else {
+          alert(data.message || '操作失败');
+        }
+      } catch (err) {
+        alert('操作失败，请稍后重试');
+      }
+    }
+  </script>
+
+  <%- include('footer') %>
+</body>
+</html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .recovery-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 40px;
+      display: grid;
+      gap: 18px;
+    }
+    .recovery-hero,
+    .recovery-panel,
+    .recovery-option {
+      border-radius: 24px;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+    .recovery-hero {
+      padding: 24px;
+      background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+      border-color: rgba(102,126,234,0.14);
+    }
+    .recovery-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(102,126,234,0.1);
+      color: #4f46e5;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .recovery-hero h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+    .recovery-hero p {
+      color: #475569;
+      line-height: 1.7;
+      max-width: 760px;
+    }
+    .recovery-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .recovery-option {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px;
+    }
+    .recovery-option h3 {
+      font-size: 16px;
+      color: #111827;
+    }
+    .recovery-option p {
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.6;
+      flex: 1;
+    }
+    .recovery-option a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid #dbe3f2;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      color: #334155;
+      transition: all 0.2s ease;
+    }
+    .recovery-option a:hover {
+      border-color: #667eea;
+      color: #4f46e5;
+      box-shadow: 0 8px 18px rgba(102,126,234,0.12);
+      transform: translateY(-1px);
+    }
+    .recovery-panel {
+      padding: 24px;
+    }
+    .recovery-panel h2 {
+      font-size: 20px;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+    .recovery-panel .sub {
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    .step {
+      display: none;
+    }
+    .step.active {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 700;
+      color: #334155;
+      font-size: 14px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #dbe3f2;
+      border-radius: 12px;
+      font-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-group input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.12);
+    }
+    .hint-text {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 6px;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 13px 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #4f46e5 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(102,126,234,0.22);
+    }
+    .back-link {
+      display: inline-flex;
+      margin-top: 14px;
+      color: #4f46e5;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .question-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      line-height: 1.6;
+    }
+    .locked-note {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      line-height: 1.7;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    .alert {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .alert-success {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+    .alert-error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    @media (max-width: 920px) {
+      .recovery-options {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<%- include('nav') %>
+
+<div class="recovery-shell">
+  <section class="recovery-hero">
+    <div class="recovery-kicker">账号恢复中心</div>
+    <h1>先判断是注册冲突，还是需要找回密码</h1>
+    <p>如果系统提示用户ID或邮箱已经被占用，说明这组信息已经注册过。你可以先在这里找回账号，再继续登录或修改资料。</p>
+  </section>
+
+  <section class="recovery-options">
+    <div class="recovery-option">
+      <h3>找回密码</h3>
+      <p>输入注册时使用的用户ID或邮箱，通过密保问题验证后重置密码。</p>
+      <a href="#recovery-flow">开始找回</a>
+    </div>
+    <div class="recovery-option">
+      <h3>返回注册</h3>
+      <p>如果你确认当前邮箱和用户ID都没有被占用，可以返回注册页重新提交。</p>
+      <a href="/register">返回注册</a>
+    </div>
+    <div class="recovery-option">
+      <h3>返回登录</h3>
+      <p>如果你已经记得账号，只是想重新登录，可以直接回到登录页。</p>
+      <a href="/login">返回登录</a>
+    </div>
+  </section>
+
+  <section class="recovery-panel" id="recovery-flow">
+    <h2>找回密码流程</h2>
+    <p class="sub">输入用户ID或邮箱后，系统会返回对应的账号信息和密保问题。验证成功后即可设置新密码。</p>
+    <div class="locked-note">
+      管理员账号不会出现在找回密码流程中，也不能通过此页面重置。管理员账号只能由系统维护人员直接处理。
+    </div>
+
+    <div id="alert" style="display:none;margin-bottom:16px;"></div>
+
+    <div class="step active" id="step1">
+      <div class="form-group">
+        <label for="account">用户ID或邮箱</label>
+        <input type="text" id="account" placeholder="输入注册时的用户ID或邮箱" autocomplete="username">
+        <div class="hint-text">如果邮箱或用户ID已被占用，也可以在这里继续找回账号。</div>
+      </div>
+      <button class="btn-submit" type="button" onclick="getQuestion()">下一步</button>
+    </div>
+
+    <div class="step" id="step2">
+      <div class="form-group">
+        <label>当前账号</label>
+        <div id="foundUserLabel" class="question-box">-</div>
+      </div>
+      <div class="form-group">
+        <label>密保问题</label>
+        <div id="securityQuestion" class="question-box">-</div>
+      </div>
+      <div class="form-group">
+        <label for="securityAnswer">密保答案</label>
+        <input type="text" id="securityAnswer" placeholder="输入你的答案" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="newPassword">新密码</label>
+        <input type="password" id="newPassword" placeholder="至少 6 个字符" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label for="confirmPassword">确认新密码</label>
+        <input type="password" id="confirmPassword" placeholder="再次输入新密码" autocomplete="new-password">
+      </div>
+      <button class="btn-submit" type="button" onclick="resetPassword()">重置密码</button>
+      <a href="javascript:void(0)" class="back-link" onclick="goBack()">返回上一步</a>
+    </div>
+  </section>
+</div>
+
+<script>
+let currentUserId = null;
+
+async function getQuestion() {
+  const account = document.getElementById('account').value.trim();
+  if (!account) return showAlert('请输入用户ID或邮箱。', 'error');
+
+  try {
+    const response = await fetch('/api/user/security-question', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ account })
+    });
+    const result = await response.json();
+
+    if (!result.success) {
+      if (result.code === 'ADMIN_LOCKED') {
+        showAlert(result.message || '管理员账号已锁定，不能找回密码。', 'error');
+        return;
+      }
+      showAlert(result.message || '未找到对应账号信息。', 'error');
+      return;
+    }
+
+    currentUserId = result.userId;
+    document.getElementById('foundUserLabel').textContent = `用户ID：${result.username}${result.nickname ? ' · ' + result.nickname : ''}`;
+    document.getElementById('securityQuestion').textContent = result.question || '-';
+    document.getElementById('step1').classList.remove('active');
+    document.getElementById('step2').classList.add('active');
+  } catch (err) {
+    console.error('获取密保问题失败:', err);
+    showAlert('网络错误，请稍后重试。', 'error');
+  }
+}
+
+async function resetPassword() {
+  const answer = document.getElementById('securityAnswer').value.trim();
+  const newPwd = document.getElementById('newPassword').value;
+  const confirmPwd = document.getElementById('confirmPassword').value;
+
+  if (!answer) return showAlert('请输入密保答案。', 'error');
+  if (newPwd.length < 6) return showAlert('密码不能少于 6 个字符。', 'error');
+  if (newPwd !== confirmPwd) return showAlert('两次密码输入不一致。', 'error');
+
+  try {
+    const response = await fetch('/api/user/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: currentUserId, securityAnswer: answer, newPassword: newPwd })
+    });
+    const result = await response.json();
+
+    if (result.success) {
+      showAlert((result.message || '重置成功') + '，即将跳转到登录页。', 'success');
+      setTimeout(() => location.href = '/login', 1500);
+      return;
+    }
+
+    if (result.code === 'ADMIN_LOCKED') {
+      showAlert(result.message || '管理员账号已锁定，不能重置密码。', 'error');
+      return;
+    }
+
+    showAlert(result.message || '重置失败。', 'error');
+  } catch (err) {
+    console.error('重置密码失败:', err);
+    showAlert('网络错误，请稍后重试。', 'error');
+  }
+}
+
+function goBack() {
+  document.getElementById('step2').classList.remove('active');
+  document.getElementById('step1').classList.add('active');
+}
+
+function showAlert(message, type) {
+  const box = document.getElementById('alert');
+  box.className = 'alert alert-' + type;
+  const icon = document.createElement('span');
+  icon.textContent = type === 'error' ? '!' : '✓';
+  const text = document.createElement('span');
+  text.textContent = message;
+  box.replaceChildren(icon, text);
+  box.style.display = 'flex';
+  if (type === 'error') {
+    clearTimeout(window.__recoveryAlertTimer);
+    window.__recoveryAlertTimer = setTimeout(() => {
+      box.style.display = 'none';
+    }, 5000);
+  }
+}
+
+window.getQuestion = getQuestion;
+window.resetPassword = resetPassword;
+window.goBack = goBack;
+</script>
+
+<%- include('footer') %>
+</body>
+</html>

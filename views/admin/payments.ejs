@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      --admin-bg: #f3f6ff;
+      --admin-card: #ffffff;
+      --admin-border: #dce5f3;
+      --admin-text: #0f172a;
+      --admin-muted: #64748b;
+      --admin-accent: #4f46e5;
+      --admin-accent-2: #0ea5e9;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(79, 70, 229, 0.09), transparent 28%),
+        radial-gradient(circle at top right, rgba(14, 165, 233, 0.09), transparent 22%),
+        linear-gradient(180deg, #f8fbff 0%, var(--admin-bg) 100%);
+    }
+
+    .admin-shell {
+      width: 100%;
+      margin: 0;
+      padding: 24px;
+      min-height: calc(100vh - 72px);
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .admin-sidebar {
+      position: sticky;
+      top: 92px;
+      width: auto;
+      max-height: calc(100vh - 116px);
+      overflow: auto;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(220, 229, 243, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      padding: 18px;
+      backdrop-filter: blur(14px);
+    }
+
+    .admin-sidebar h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: var(--admin-text);
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5edf7;
+    }
+
+    .admin-sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .admin-sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      color: #334155;
+      text-decoration: none;
+      font-size: 14px;
+      transition: all .18s ease;
+    }
+
+    .admin-sidebar-menu a:hover,
+    .admin-sidebar-menu a.active {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(14, 165, 233, 0.09));
+      color: var(--admin-accent);
+      transform: translateX(2px);
+    }
+
+    .admin-main {
+      width: 100%;
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--admin-card);
+      border: 1px solid var(--admin-border);
+      border-radius: 20px;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.07);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 20px;
+      border-bottom: 1px solid #eef2f7;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .panel-header h1, .panel-header h2 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--admin-text);
+    }
+
+    .panel-body {
+      padding: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .18s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #4f46e5 100%); color: #fff; }
+    .btn-ghost { background: #eef2ff; color: #4338ca; }
+    .muted { color: var(--admin-muted); font-size: 13px; line-height: 1.6; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      border: 1px solid #e5edf7;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fff, #fbfdff);
+    }
+
+    .stat-card .label {
+      font-size: 12px;
+      color: var(--admin-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-card .value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--admin-text);
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .filter-row .field input,
+    .filter-row .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #dbe3f2;
+      border-radius: 12px;
+      font: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    th, td { padding: 14px 16px; border-bottom: 1px solid #edf2f7; text-align: left; vertical-align: top; white-space: nowrap; }
+
+    th {
+      color: var(--admin-muted);
+      font-size: 13px;
+      font-weight: 600;
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-ok { background: #ecfdf5; color: #047857; }
+    .badge-warn { background: #fff7ed; color: #c2410c; }
+    .badge-danger { background: #fef2f2; color: #b91c1c; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+    .empty { padding: 32px; text-align: center; color: #94a3b8; }
+
+    @media (max-width: 1024px) {
+      .admin-shell {
+        grid-template-columns: 1fr;
+      }
+      .admin-sidebar {
+        position: static;
+        max-height: none;
+      }
+      .admin-sidebar-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .admin-sidebar-menu a {
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .admin-shell { padding: 14px; }
+      .filter-row { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <%- include('../nav') %>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <h3>管理菜单</h3>
+      <ul class="admin-sidebar-menu">
+        <li><a href="/admin">📊 仪表盘</a></li>
+        <li><a href="/admin/users">👥 用户管理</a></li>
+        <li><a href="/admin/posts">📝 帖子管理</a></li>
+        <li><a href="/admin/categories">📚 板块管理</a></li>
+        <li><a href="/admin/promo">🎁 宣传奖励</a></li>
+        <li><a href="/admin/bans">🔨 封禁管理</a></li>
+        <li><a href="/admin/redeem-codes">🎟️ 兑换码</a></li>
+        <li><a href="/admin/ads">📣 广告位管理</a></li>
+        <li><a href="/admin/payments" class="active">💳 支付订单</a></li>
+        <li><a href="/admin/settings">⚙️ 系统设置</a></li>
+        <li><a href="/">🏠 返回首页</a></li>
+      </ul>
+    </aside>
+
+    <main class="admin-main">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h1><%= title %></h1>
+            <div class="muted">充值订单查询、异常订单和缺失交易号追踪</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-ghost" href="/admin">← 返回仪表盘</a>
+            <button class="btn btn-primary" type="button" onclick="loadOrders()">刷新</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h2>统计数据</h2></div>
+        <div class="panel-body">
+          <div class="stats-grid" id="summaryGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h2>筛选条件</h2></div>
+        <div class="panel-body">
+          <div class="filter-row">
+            <div class="field"><input id="q" placeholder="订单号 / 交易号 / 用户名 / 昵称"></div>
+            <div class="field">
+              <select id="status">
+                <option value="">全部状态</option>
+                <option value="pending">待支付</option>
+                <option value="paid">已支付</option>
+                <option value="cancelled">已取消</option>
+                <option value="refunded">已退款</option>
+              </select>
+            </div>
+            <div class="field">
+              <select id="paymentMethod">
+                <option value="">全部方式</option>
+                <option value="alipay">支付宝</option>
+                <option value="manual">手动</option>
+                <option value="points">积分</option>
+              </select>
+            </div>
+            <div class="field">
+              <select id="anomaly">
+                <option value="">全部订单</option>
+                <option value="pending">待支付</option>
+                <option value="alipay_pending">支付宝待支付</option>
+                <option value="missing_trade_no">已支付缺交易号</option>
+              </select>
+            </div>
+            <div class="field">
+              <select id="pageSize">
+                <option value="20">20 条/页</option>
+                <option value="50">50 条/页</option>
+                <option value="100">100 条/页</option>
+              </select>
+            </div>
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-primary" type="button" onclick="loadOrders()">搜索</button>
+            <button class="btn btn-ghost" type="button" onclick="resetFilters()">重置</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>订单列表</h2>
+          <div class="muted" id="pagerMeta">-</div>
+        </div>
+        <div class="panel-body" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>订单号</th>
+                  <th>用户</th>
+                  <th>金额 / 积分</th>
+                  <th>方式</th>
+                  <th>状态</th>
+                  <th>交易号</th>
+                  <th>时间</th>
+                  <th>备注</th>
+                </tr>
+              </thead>
+              <tbody id="orderBody">
+                <tr><td colspan="8" class="empty">加载中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    var summaryItems = [
+      ['totalOrders', '总订单数'],
+      ['paidOrders', '已支付'],
+      ['pendingOrders', '待支付'],
+      ['alipayOrders', '支付宝订单'],
+      ['alipayPending', '支付宝待支付'],
+      ['alipayMissingTradeNo', '缺交易号'],
+      ['paidAmountYuan', '支付金额']
+    ];
+
+    function fmtMoney(v) { return Number(v || 0).toFixed(2); }
+
+    function badgeClass(status) {
+      if (status === 'paid') return 'badge-ok';
+      if (status === 'pending') return 'badge-warn';
+      return 'badge-danger';
+    }
+
+    function readFilters(page) {
+      if (!page) page = 1;
+      return {
+        q: document.getElementById('q').value.trim(),
+        status: document.getElementById('status').value,
+        paymentMethod: document.getElementById('paymentMethod').value,
+        anomaly: document.getElementById('anomaly').value,
+        pageSize: document.getElementById('pageSize').value,
+        page: page
+      };
+    }
+
+    async function loadOrders(page) {
+      if (!page) page = 1;
+      var params = new URLSearchParams(readFilters(page));
+      var res = await fetch('/api/admin/payments/orders?' + params.toString());
+      var data = await res.json();
+      if (!data.success) { alert(data.message || '加载失败'); return; }
+      renderSummary(data.summary || {});
+      renderRows(data.orders || []);
+      document.getElementById('pagerMeta').textContent = '第 ' + data.page + ' 页，共 ' + data.total + ' 条';
+    }
+
+    function renderSummary(summary) {
+      var grid = document.getElementById('summaryGrid');
+      grid.innerHTML = summaryItems.map(function(item) {
+        var key = item[0], label = item[1];
+        var value = key === 'paidAmountYuan' ? fmtMoney(summary[key] || 0) : Number(summary[key] || 0);
+        return '<div class="stat-card"><div class="label">' + label + '</div><div class="value">' + value + '</div></div>';
+      }).join('');
+    }
+
+    function renderRows(rows) {
+      var body = document.getElementById('orderBody');
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="8" class="empty">没有匹配的订单</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(function(order) {
+        var status = String(order.status || '').toLowerCase();
+        var method = String(order.paymentMethod || '').toLowerCase();
+        var methodLabel = method === 'alipay' ? '<span class="badge badge-ok">支付宝</span>' : method === 'manual' ? '<span class="badge badge-warn">手动</span>' : '<span class="badge badge-danger">积分</span>';
+        var created = order.createdAt ? new Date(order.createdAt).toLocaleString('zh-CN') : '-';
+        var paid = order.paidAt ? new Date(order.paidAt).toLocaleString('zh-CN') : '-';
+        var statusLabel = status === 'paid' ? '已支付' : status === 'pending' ? '待支付' : status === 'cancelled' ? '已取消' : status === 'refunded' ? '已退款' : status;
+        return '<tr>' +
+          '<td class="mono">' + (order.orderNo || '-') + '</td>' +
+          '<td><div><strong>#' + (order.userId || '-') + '</strong></div><div class="muted">' + methodLabel + '</div></td>' +
+          '<td><div><strong>' + fmtMoney(order.amountYuan) + ' 元</strong></div><div class="muted">' + Number(order.points || 0) + ' 积分</div></td>' +
+          '<td>' + methodLabel + '</td>' +
+          '<td><span class="badge ' + badgeClass(status) + '">' + statusLabel + '</span></td>' +
+          '<td class="mono">' + (order.tradeNo || '<span class="muted">-</span>') + '</td>' +
+          '<td><div class="muted">创建: ' + created + '</div><div class="muted">支付: ' + paid + '</div></td>' +
+          '<td>' + (order.note || '<span class="muted">-</span>') + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    function resetFilters() {
+      document.getElementById('q').value = '';
+      document.getElementById('status').value = '';
+      document.getElementById('paymentMethod').value = '';
+      document.getElementById('anomaly').value = '';
+      document.getElementById('pageSize').value = '20';
+      loadOrders();
+    }
+
+    loadOrders();
+  </script>
+  <%- include('../footer') %>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('nav') %>
+
+<% const sortLabels = { all: '全部', latest: '最新', hot: '热门', featured: '精华' }; %>
+<% const activeSort = (typeof sort === 'string' && sortLabels[sort]) ? sort : 'hot'; %>
+<% const hotAdPlacements = (typeof adPlacements !== 'undefined' && adPlacements)
+  || (typeof site !== 'undefined' && site && site.adPlacements)
+  || {}; %>
+<% const hotBaseUrl = '/hot'; %>
+<% const cardExcerpt = function(text, limit) {
+  const raw = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!raw) return '暂无摘要';
+  return raw.length > limit ? raw.slice(0, limit) + '...' : raw;
+}; %>
+
+<div class="layout-with-sidebar feed-page">
+  <main class="layout-main">
+    <section class="feed-hero">
+      <div class="feed-hero-main">
+        <div class="feed-kicker">热门帖子</div>
+        <h1>热门帖子</h1>
+      </div>
+      <div class="feed-hero-stats">
+        <div class="feed-stat">
+          <div class="num"><%= totalPosts %></div>
+          <div class="label">帖子总数</div>
+        </div>
+        <div class="feed-stat">
+          <div class="num"><%= totalViews %></div>
+          <div class="label">总浏览量</div>
+        </div>
+        <div class="feed-stat">
+          <div class="num"><%= totalLikes %></div>
+          <div class="label">总点赞</div>
+        </div>
+        <div class="feed-stat">
+          <div class="num"><%= totalComments %></div>
+          <div class="label">总评论</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="feed-toolbar">
+      <div class="feed-tabs">
+        <a href="/hot?sort=all" class="feed-tab <%= activeSort === 'all' ? 'is-active' : '' %>">全部</a>
+        <a href="/hot?sort=latest" class="feed-tab <%= activeSort === 'latest' ? 'is-active' : '' %>">最新</a>
+        <a href="/hot?sort=hot" class="feed-tab <%= activeSort === 'hot' ? 'is-active' : '' %>">热门</a>
+        <a href="/hot?sort=featured" class="feed-tab <%= activeSort === 'featured' ? 'is-active' : '' %>">精华</a>
+      </div>
+    </div>
+
+    <% if (posts.length === 0) { %>
+      <div class="feed-empty">
+        <div class="icon">🔥</div>
+        <p>暂无帖子。</p>
+      </div>
+    <% } else { %>
+      <div class="feed-grid">
+        <% posts.forEach(function(post) { const coverImage = post.cover_image ? media.sanitizeUrl(post.cover_image) : ''; %>
+          <a href="/post/<%= post.id %>" class="feed-card">
+          <div class="feed-card-cover <%= coverImage ? 'lazy-bg' : 'is-placeholder' %>" <% if (coverImage) { %>data-bg="<%= coverImage %>"<% } %>>
+              <span class="feed-card-badge <%= post.is_sticky ? 'feed-card-badge--sticky' : post.is_featured ? 'feed-card-badge--featured' : '' %>">
+                <%= post.is_sticky ? '置顶' : post.is_featured ? '精华' : (post.category_name || '帖子') %>
+              </span>
+            </div>
+            <div class="feed-card-body">
+              <h3 class="feed-card-title"><%= post.title %></h3>
+              <p class="feed-card-excerpt"><%= cardExcerpt(post.excerpt || post.summary || post.content, 120) %></p>
+              <div class="feed-card-footer">
+                <span>👤 <%= post.nickname || post.username || '未知用户' %></span>
+                <span>👁 <%= post.views %></span>
+                <span>👍 <%= post.likes %></span>
+                <span>💬 <%= post.comment_count || 0 %></span>
+              </div>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+
+      <% if (totalPages > 1) { %>
+        <div class="pagination">
+          <% for (let p = 1; p <= totalPages; p++) { %>
+            <a href="<%= hotBaseUrl %>?page=<%= p %>&sort=<%= activeSort %>" class="<%= p === currentPage ? 'active' : '' %>"><%= p %></a>
+          <% } %>
+        </div>
+      <% } %>
+    <% } %>
+  </main>
+
+  <aside class="layout-sidebar">
+    <% const hotSidebarSlots = [
+      hotAdPlacements.hot_sidebar_top && hotAdPlacements.hot_sidebar_top.enabled ? hotAdPlacements.hot_sidebar_top : null,
+      hotAdPlacements.hot_sidebar_bottom && hotAdPlacements.hot_sidebar_bottom.enabled ? hotAdPlacements.hot_sidebar_bottom : null
+    ].filter(Boolean); %>
+    <% if (hotSidebarSlots.length > 0) { %>
+      <% hotSidebarSlots.forEach(function(slot, idx) { 
+        const adLink = media.sanitizeUrl(slot.url || '') || '#';
+        const adImage = media.sanitizeUrl(slot.image || '');
+        const adVideo = media.sanitizeUrl(slot.video || '');
+        const adTitle = slot.title || ('广告位 ' + (idx + 1));
+      %>
+        <a href="<%= adLink %>" class="sidebar-card sidebar-ad-card" target="_blank" rel="noopener noreferrer">
+          <% if (slot.mediaType === 'video' && adVideo) { %>
+            <video class="sidebar-ad-media" src="<%= adVideo %>" muted autoplay loop playsinline></video>
+          <% } else if (adImage) { %>
+            <img class="sidebar-ad-media" src="<%= adImage %>" alt="<%= adTitle %>" loading="lazy" decoding="async">
+          <% } else { %>
+            <div class="sidebar-ad-media" style="display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#667eea,#764ba2);font-weight:700;">广告位</div>
+          <% } %>
+          <div class="sidebar-ad-body">
+            <div class="sidebar-ad-title"><%= adTitle %></div>
+          </div>
+        </a>
+      <% }); %>
+    <% } %>
+  </aside>
+</div>
+
+<%- include('footer') %>
+</body>
+</html>

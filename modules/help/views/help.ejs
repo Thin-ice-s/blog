@@ -1,0 +1,178 @@
+<!-- modules/help/views/help.ejs -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>帮助中心 - <%= site.name %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body {
+      background: linear-gradient(180deg, #f6f8ff 0%, #f8fafc 50%, #ffffff 100%);
+    }
+    .help-shell {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 20px 56px;
+      box-sizing: border-box;
+    }
+    .help-hero {
+      padding: 28px 30px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #1e293b 0%, #334155 45%, #4f46e5 100%);
+      color: #fff;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+      margin-bottom: 22px;
+    }
+    .help-hero h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      line-height: 1.2;
+    }
+    .help-hero p {
+      margin: 0;
+      color: rgba(255,255,255,0.84);
+      line-height: 1.7;
+    }
+    .help-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .help-card {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(148,163,184,0.16);
+      border-radius: 18px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+    .help-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      cursor: pointer;
+      user-select: none;
+      transition: background .2s ease;
+    }
+    .help-card-header:hover {
+      background: #f8fafc;
+    }
+    .help-card-header h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #0f172a;
+    }
+    .help-card-header .meta {
+      font-size: 12px;
+      color: #64748b;
+      white-space: nowrap;
+    }
+    .help-card-body {
+      display: none;
+      padding: 0 20px 20px;
+      color: #334155;
+      line-height: 1.85;
+    }
+    .help-card.open .help-card-body {
+      display: block;
+    }
+    .help-card-body h3 {
+      margin: 18px 0 8px;
+      font-size: 16px;
+      color: #111827;
+    }
+    .help-card-body p,
+    .help-card-body li {
+      margin: 0 0 10px;
+    }
+    .help-card-body ul {
+      margin: 0 0 10px 18px;
+    }
+    .help-empty {
+      text-align: center;
+      padding: 72px 20px;
+      color: #64748b;
+      background: rgba(255,255,255,0.85);
+      border: 1px dashed #cbd5e1;
+      border-radius: 18px;
+    }
+    .help-empty-icon {
+      font-size: 54px;
+      margin-bottom: 14px;
+    }
+    .help-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+    @media (max-width: 768px) {
+      .help-shell {
+        padding: 22px 14px 40px;
+      }
+      .help-hero {
+        padding: 22px 18px;
+      }
+      .help-hero h1 {
+        font-size: 26px;
+      }
+      .help-card-header {
+        padding: 16px;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .help-card-header .meta {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('../../../views/nav') %>
+
+  <main class="help-shell">
+    <section class="help-hero">
+      <span class="help-tag">帮助中心</span>
+      <h1>快速上手说明</h1>
+      <p>这里汇总了账号注册、VIP、积分、发帖、评论、审核和常见问题等说明，方便你快速了解站点的使用方式。</p>
+    </section>
+
+    <% if (articles && articles.length > 0) { %>
+      <section class="help-grid">
+        <% articles.forEach(function(article, index) { %>
+          <article class="help-card <%= index === 0 ? 'open' : '' %>">
+            <header class="help-card-header" onclick="toggleCard(this)">
+              <h2><%= article.title %></h2>
+              <div class="meta">点击展开或收起</div>
+            </header>
+            <div class="help-card-body">
+              <%- article.content %>
+            </div>
+          </article>
+        <% }); %>
+      </section>
+    <% } else { %>
+      <div class="help-empty">
+        <div class="help-empty-icon">📘</div>
+        <p>暂无帮助内容，请联系管理员补充。</p>
+      </div>
+    <% } %>
+  </main>
+
+  <script>
+    function toggleCard(header) {
+      const card = header.closest('.help-card');
+      const isOpen = card.classList.contains('open');
+      document.querySelectorAll('.help-card.open').forEach(item => item.classList.remove('open'));
+      if (!isOpen) card.classList.add('open');
+    }
+  </script>
+</body>
+</html>

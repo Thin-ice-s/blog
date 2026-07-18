@@ -1,0 +1,1298 @@
+<!-- views/index.ejs -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* ========== Full-width reset ========== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--page-bg); color: var(--page-text); }
+
+    .home-carousel-section {
+      width: 100vw;
+      margin-left: calc(-50vw + 50%);
+      padding: 8px max(12px, calc((100vw - 1800px) / 2));
+      position: relative;
+      overflow: hidden;
+    }
+    .home-carousel-section--featured {
+      background: linear-gradient(135deg, #1f3c88 0%, #2d5bff 52%, #6c63ff 100%);
+      color: #fff;
+    }
+    .home-carousel-section--sticky {
+      background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #374151 100%);
+      color: #fff;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .home-carousel-live {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .home-carousel-stage {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .home-carousel-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+      border-radius: 16px;
+      background: #0f172a;
+      border: 1px solid #e8edf6;
+      box-shadow: 0 10px 24px rgba(15,23,42,0.14);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      min-height: 100%;
+      aspect-ratio: 16 / 15;
+    }
+    .home-carousel-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 32px rgba(15,23,42,0.2);
+      border-color: rgba(102,126,234,0.24);
+    }
+    .home-carousel-media {
+      position: absolute;
+      inset: 0;
+      min-height: 0;
+      background-size: cover;
+      background-position: center top;
+    }
+    .home-carousel-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15,23,42,0.02) 0%, rgba(15,23,42,0.06) 40%, rgba(15,23,42,0.52) 100%);
+    }
+    .home-carousel-media.is-placeholder {
+      background: linear-gradient(135deg, #eef2ff 0%, #dbeafe 50%, #f8fafc 100%);
+    }
+    .home-carousel-media.is-placeholder::after {
+      background: linear-gradient(180deg, rgba(15,23,42,0.02) 0%, rgba(15,23,42,0.10) 40%, rgba(79,70,229,0.22) 100%);
+    }
+    .home-carousel-badge {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      z-index: 2;
+      display: inline-flex;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.5);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .home-carousel-badge--sticky {
+      background: rgba(245,158,11,0.26);
+    }
+    .home-carousel-body {
+      position: relative;
+      z-index: 1;
+      padding: 10px 10px 10px;
+      background: linear-gradient(180deg, rgba(15,23,42,0) 0%, rgba(15,23,42,0.26) 18%, rgba(15,23,42,0.84) 100%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 4px;
+      height: 38%;
+      margin-top: auto;
+      backdrop-filter: blur(6px);
+    }
+    .home-carousel-card-title {
+      font-size: 11px;
+      line-height: 1.2;
+      margin: 0;
+      color: #ffffff;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-shadow:
+        -1px -1px 0 rgba(0,0,0,0.85),
+         1px -1px 0 rgba(0,0,0,0.85),
+        -1px  1px 0 rgba(0,0,0,0.85),
+         1px  1px 0 rgba(0,0,0,0.85),
+         0    1px 2px rgba(0,0,0,0.7);
+    }
+    .home-carousel-card-excerpt {
+      font-size: 10px;
+      line-height: 1.35;
+      color: rgba(255,255,255,0.84);
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: 0;
+      text-shadow:
+        -1px -1px 0 rgba(0,0,0,0.78),
+         1px -1px 0 rgba(0,0,0,0.78),
+        -1px  1px 0 rgba(0,0,0,0.78),
+         1px  1px 0 rgba(0,0,0,0.78),
+         0    1px 2px rgba(0,0,0,0.65);
+    }
+    .home-carousel-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      font-size: 10px;
+      color: rgba(255,255,255,0.72);
+      text-shadow:
+        -1px -1px 0 rgba(0,0,0,0.78),
+         1px -1px 0 rgba(0,0,0,0.78),
+        -1px  1px 0 rgba(0,0,0,0.78),
+         1px  1px 0 rgba(0,0,0,0.78);
+    }
+    @media (max-width: 900px) {
+      .home-carousel-card-title {
+        -webkit-line-clamp: 1;
+      }
+      .home-carousel-card-excerpt {
+        display: none;
+      }
+      .home-carousel-card-meta {
+        display: none;
+      }
+      .home-carousel-body {
+        height: 34%;
+        padding: 9px 9px 8px;
+      }
+    }
+    .home-carousel-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .home-carousel-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 10px;
+      flex-wrap: wrap;
+    }
+    .home-carousel-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .home-carousel-section-btn {
+      border: 1px solid rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(8px);
+    }
+    .home-carousel-section-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .home-carousel-section-btn--primary {
+      background: #fff;
+      color: #1f3c88;
+      border-color: rgba(255,255,255,0.92);
+      box-shadow: 0 8px 18px rgba(15,23,42,0.16);
+    }
+    .home-carousel-section-btn--primary:hover {
+      background: #f8fbff;
+      color: #17306b;
+    }
+    .home-carousel-section-btn:hover {
+      background: rgba(255,255,255,0.22);
+      transform: translateY(-1px);
+    }
+    .home-carousel-section-label {
+      font-size: 12px;
+      color: rgba(255,255,255,0.78);
+      font-weight: 600;
+    }
+    .home-carousel-tip {
+      font-size: 12px;
+      opacity: 0.75;
+    }
+    .home-carousel-empty {
+      padding: 28px 20px;
+      text-align: center;
+      color: rgba(255,255,255,0.82);
+      border-radius: 16px;
+      border: 1px dashed rgba(255,255,255,0.24);
+      background: rgba(255,255,255,0.08);
+    }
+    .home-carousel-slide {
+      display: none;
+      min-width: 0;
+    }
+    .home-carousel-slide.is-active {
+      display: block;
+    }
+    .home-carousel-slide-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .home-carousel-grid-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 8px 18px rgba(15,23,42,0.1);
+      text-decoration: none;
+      color: inherit;
+      min-height: 112px;
+    }
+    .home-carousel-grid-media {
+      height: 52px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+    .home-carousel-grid-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 18%, rgba(0,0,0,0.26) 100%);
+    }
+    .home-carousel-grid-body {
+      padding: 8px;
+      background: rgba(255,255,255,0.94);
+      color: #1f2937;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .home-carousel-grid-topline {
+      margin-bottom: 4px;
+    }
+    .home-carousel-grid-title {
+      font-size: 11px;
+      line-height: 1.35;
+      margin: 0 0 6px;
+      color: #111827;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .home-carousel-grid-excerpt {
+      font-size: 9px;
+      line-height: 1.35;
+      color: #4b5563;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: 0 0 6px;
+    }
+    .home-carousel-grid-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      font-size: 9px;
+      color: #6b7280;
+    }
+    .home-carousel-grid-card--placeholder {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .home-carousel-section--sticky .home-carousel-body {
+      background: #fff;
+    }
+    .home-carousel-section--sticky .home-carousel-card {
+      border-color: #e8edf6;
+    }
+    .home-carousel-section--featured .home-carousel-grid-card {
+      border-color: rgba(255,255,255,0.12);
+    }
+    .carousel-section,
+    .sticky-bar {
+      display: none !important;
+    }
+
+    /* ========== Carousel ========== */
+    .carousel-section {
+      width: 100vw;
+      margin-left: calc(-50vw + 50%);
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 30px max(16px, calc((100vw - 1800px) / 2));
+      position: relative;
+      overflow: hidden;
+    }
+    .carousel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .carousel-header h2 { color: #fff; font-size: 22px; margin: 0; }
+    .carousel-refresh {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.3s;
+    }
+    .carousel-refresh:hover { background: rgba(255,255,255,0.35); }
+    .carousel-track {
+      display: flex;
+      gap: 16px;
+      overflow: hidden;
+      min-height: 200px;
+    }
+    .carousel-item {
+      flex: 0 0 calc(100% / 6 - 14px);
+      min-width: 0;
+      display: none;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(4px);
+      border-radius: 12px;
+      padding: 20px;
+      transition: transform 0.3s;
+      cursor: pointer;
+      text-decoration: none;
+      color: #fff;
+    }
+    .carousel-item:first-child { display: block; }
+    .carousel-item:hover { transform: translateY(-4px); background: rgba(255,255,255,0.25); }
+    .carousel-item-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .carousel-item-excerpt { font-size: 12px; opacity: 0.85; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 10px; }
+    .carousel-item-meta { font-size: 11px; opacity: 0.7; }
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .carousel-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .carousel-dot.active { background: #fff; transform: scale(1.2); }
+
+    /* ========== Sticky Posts Bar ========== */
+    .sticky-bar {
+      width: 100vw;
+      margin-left: calc(-50vw + 50%);
+      background: #fff;
+      padding: 16px max(16px, calc((100vw - 1800px) / 2));
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      overflow-x: auto;
+    }
+    .sticky-bar-label { font-weight: 700; font-size: 14px; color: #f57c00; white-space: nowrap; }
+    .sticky-card {
+      flex: 0 0 auto;
+      background: #fff9e6;
+      border: 1px solid #ffe0a0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      text-decoration: none;
+      color: #333;
+      font-size: 13px;
+      white-space: nowrap;
+      transition: all 0.3s;
+    }
+    .sticky-card:hover { background: #fff3cd; border-color: #ffc107; }
+
+    /* ========== Main Content Area (full width, 3 columns + sidebars) ========== */
+    .main-layout {
+      width: 100vw;
+      margin-left: calc(-50vw + 50%);
+      padding: 30px max(16px, calc((100vw - 1800px) / 2));
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    /* Left Sidebar */
+    .sidebar-left {
+      width: 250px;
+      flex-shrink: 0;
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      position: sticky;
+      top: 90px;
+    }
+    .sidebar-left h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #667eea;
+      color: #333;
+    }
+    .hot-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f5f5f5;
+      text-decoration: none;
+      color: #333;
+      font-size: 13px;
+      transition: all 0.3s;
+    }
+    .hot-item:last-child { border-bottom: none; }
+    .hot-item:hover { color: #667eea; }
+    .hot-rank {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #e0e0e0;
+      color: #666;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .hot-rank.top3 { background: #ff6b6b; color: #fff; }
+    .hot-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hot-views { font-size: 11px; color: #999; white-space: nowrap; }
+
+    /* Center: Unified Card Grid */
+    .center-area { flex: 1; min-width: 0; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .pagination-jump {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .pagination-jump input {
+      width: 80px;
+      padding: 8px 10px;
+      border: 1px solid #d9deea;
+      border-radius: 8px;
+      font-size: 13px;
+      text-align: center;
+      background: #fff;
+    }
+    .pagination-jump button {
+      border: none;
+      background: #667eea;
+      color: #fff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Right Sidebar */
+    .sidebar-right {
+      width: 250px;
+      flex-shrink: 0;
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      position: sticky;
+      top: 90px;
+    }
+    .sidebar-right h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #667eea;
+      color: #333;
+    }
+    .random-card {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f5f5f5;
+      text-decoration: none;
+      color: #333;
+      transition: all 0.3s;
+    }
+    .random-card:last-child { border-bottom: none; }
+    .random-card:hover { color: #667eea; }
+    .random-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .random-info { flex: 1; min-width: 0; }
+    .random-title {
+      font-size: 13px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 3px;
+    }
+    .random-author { font-size: 11px; color: #999; }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f5f5f5;
+      text-decoration: none;
+      color: #333;
+      transition: all 0.3s;
+    }
+    .user-card:last-child { border-bottom: none; }
+    .user-card:hover { color: #667eea; }
+    .user-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .user-meta { font-size: 11px; color: #999; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 30px;
+      padding: 16px 0;
+    }
+    .pagination a, .pagination span {
+      padding: 8px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 13px;
+      color: #333;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      transition: all 0.3s;
+    }
+    .pagination a:hover { color: #667eea; border-color: #667eea; }
+    .pagination .active { background: #667eea; color: #fff; border-color: #667eea; }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .main-layout { flex-direction: column; }
+      .sidebar-left, .sidebar-right { width: 100%; position: static; }
+    }
+    @media (max-width: 768px) {
+      .home-carousel-section {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .home-carousel-section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .home-carousel-section-title {
+        font-size: 16px;
+      }
+      .home-carousel-section-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .home-carousel-section-btn,
+      .home-carousel-section-btn--primary {
+        width: 100%;
+      }
+      .main-layout,
+      .carousel-section {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .main-layout {
+        gap: 16px;
+      }
+      .sidebar-left,
+      .sidebar-right {
+        padding: 16px;
+        border-radius: 16px;
+      }
+      .card-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px;
+      }
+      .pagination {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .pagination-jump {
+        width: 100%;
+      }
+      .pagination-jump input {
+        flex: 1;
+        width: auto;
+      }
+    }
+    @media (max-width: 560px) {
+      .card-grid { grid-template-columns: 1fr; }
+      .carousel-item { flex: 0 0 calc(50% - 10px); }
+      .carousel-section, .main-layout { padding-left: 16px; padding-right: 16px; }
+      .home-carousel-section { padding-left: 16px; padding-right: 16px; }
+      .home-carousel-slide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 420px) {
+      .home-carousel-slide-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <%- include('nav') %>
+
+  <%
+    const homeFeaturedPosts = (typeof featuredPosts !== 'undefined' && Array.isArray(featuredPosts)) ? featuredPosts : [];
+    const homeStickyPosts = (typeof stickyPosts !== 'undefined' && Array.isArray(stickyPosts)) ? stickyPosts : [];
+    const homeCarouselPageSize = 8;
+    const homeAdPlacements = (typeof adPlacements !== 'undefined' && adPlacements)
+      || (typeof site !== 'undefined' && site && site.adPlacements)
+      || {};
+    const homeCardExcerpt = function(text, limit) {
+      return String(text || '').replace(/\s+/g, ' ').trim().slice(0, limit || 120);
+    };
+    const homeCardCover = function(post) {
+      return post && (post.cover_image || media.deriveCoverImageFromBlocks(post.blocks) || '');
+    };
+    const homeCardAuthor = function(post) {
+      return (post && (post.nickname || post.username || '未知')) || '未知';
+    };
+    const homeLeftAdSlot = homeAdPlacements.home_left && homeAdPlacements.home_left.enabled ? homeAdPlacements.home_left : null;
+    const homeRightAdSlot = homeAdPlacements.home_right && homeAdPlacements.home_right.enabled ? homeAdPlacements.home_right : null;
+  %>
+
+  <% const homeCarouselChunk = function(list) {
+       const pages = [];
+       for (let i = 0; i < list.length; i += homeCarouselPageSize) {
+         pages.push(list.slice(i, i + homeCarouselPageSize));
+       }
+       return pages;
+     };
+  %>
+
+  <section class="home-carousel-section home-carousel-section--featured">
+    <div class="home-carousel-section-header">
+      <div>
+        <div class="home-carousel-section-title">精选推荐</div>
+      </div>
+      <div class="home-carousel-section-actions">
+        <button type="button" class="home-carousel-section-btn home-carousel-section-btn--primary" onclick="refreshCarouselPool()">刷新轮播池</button>
+      </div>
+    </div>
+    <div class="home-carousel-stage" id="featuredCarouselStage" data-carousel="featured">
+      <% if (homeFeaturedPosts.length > 0) { %>
+        <% homeFeaturedPosts.forEach(function(post, idx) {
+          const coverImage = homeCardCover(post);
+        %>
+          <a href="/post/<%= post.id %>" class="home-carousel-card <%= idx === 0 ? 'is-active' : '' %>" data-carousel-item style="<%= idx === 0 ? 'display:flex;' : 'display:none;' %>">
+            <div class="home-carousel-media <%= coverImage ? 'lazy-bg' : 'is-placeholder' %>" <% if (coverImage) { %>data-bg="<%= coverImage %>"<% } %>>
+              <span class="home-carousel-badge">精选</span>
+            </div>
+            <div class="home-carousel-body">
+              <h3 class="home-carousel-card-title"><%= post.title %></h3>
+              <p class="home-carousel-card-excerpt"><%= homeCardExcerpt(post.excerpt || post.summary || post.content, 120) %></p>
+              <div class="home-carousel-card-meta">
+                <span>作者：<%= homeCardAuthor(post) %></span>
+                <span>👁 <%= post.views || 0 %></span>
+                <span>❤ <%= post.likes || 0 %></span>
+                <span>💬 <%= post.comment_count || post.comments || 0 %></span>
+              </div>
+            </div>
+          </a>
+        <% }); %>
+      <% } else { %>
+        <div class="home-carousel-empty">暂无精选内容</div>
+      <% } %>
+    </div>
+    <div class="home-carousel-controls">
+      <div class="carousel-dots" id="featuredCarouselDots">
+        <% homeFeaturedPosts.forEach(function(_, idx) { %>
+          <span class="carousel-dot <%= idx === 0 ? 'active' : '' %>" data-carousel-dot></span>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <% if (homeStickyPosts.length > 0) { %>
+    <section class="home-carousel-section home-carousel-section--sticky">
+      <div class="home-carousel-section-header">
+        <div>
+          <div class="home-carousel-section-title">置顶内容</div>
+        </div>
+        <div class="home-carousel-section-actions">
+          <button type="button" class="home-carousel-section-btn" onclick="refreshStickyCarousel()">刷新置顶</button>
+        </div>
+      </div>
+      <div class="home-carousel-stage" id="stickyCarouselStage" data-carousel="sticky">
+        <% homeStickyPosts.forEach(function(post, idx) {
+          const coverImage = homeCardCover(post);
+        %>
+          <a href="/post/<%= post.id %>" class="home-carousel-card <%= idx === 0 ? 'is-active' : '' %>" data-carousel-item style="<%= idx === 0 ? 'display:flex;' : 'display:none;' %>">
+            <div class="home-carousel-media home-carousel-media--sticky <%= coverImage ? 'lazy-bg' : 'is-placeholder' %>" <% if (coverImage) { %>data-bg="<%= coverImage %>"<% } %>>
+              <span class="home-carousel-badge home-carousel-badge--sticky">置顶</span>
+            </div>
+            <div class="home-carousel-body">
+              <h3 class="home-carousel-card-title"><%= post.title %></h3>
+              <p class="home-carousel-card-excerpt"><%= homeCardExcerpt(post.excerpt || post.summary || post.content, 110) %></p>
+              <div class="home-carousel-card-meta">
+                <span>作者：<%= homeCardAuthor(post) %></span>
+                <span>👁 <%= post.views || 0 %></span>
+                <span>❤ <%= post.likes || 0 %></span>
+                <span>💬 <%= post.comment_count || post.comments || 0 %></span>
+              </div>
+            </div>
+          </a>
+        <% }); %>
+      </div>
+      <div class="home-carousel-controls">
+        <div class="carousel-dots" id="stickyCarouselDots">
+          <% homeStickyPosts.forEach(function(_, idx) { %>
+            <span class="carousel-dot <%= idx === 0 ? 'active' : '' %>" data-carousel-dot></span>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+  <% } %>
+
+  <!-- ========== Main Content: 3 Columns + Sidebars ========== -->
+  <div class="main-layout">
+    <aside class="sidebar-left">
+      <h3>🔥 热门排行</h3>
+      <% if (typeof hotPosts !== 'undefined' && hotPosts.length > 0) { %>
+        <% hotPosts.slice(0, 10).forEach(function(post, idx) { %>
+          <a href="/post/<%= post.id %>" class="hot-item">
+            <span class="hot-rank <%= idx < 3 ? 'top3' : '' %>"><%= idx + 1 %></span>
+            <span class="hot-title"><%= post.title %></span>
+            <span class="hot-views"><%= post.views %> 次浏览</span>
+          </a>
+        <% }); %>
+      <% } else { %>
+        <div style="color:#999;font-size:13px;text-align:center;padding:20px 0;">暂无热门</div>
+      <% } %>
+
+      <% if (homeLeftAdSlot) {
+        const leftAdLink = media.sanitizeUrl(homeLeftAdSlot.url || '') || '#';
+        const leftAdImage = media.sanitizeUrl(homeLeftAdSlot.image || '');
+        const leftAdVideo = media.sanitizeUrl(homeLeftAdSlot.video || '');
+        const leftAdTitle = homeLeftAdSlot.title || '广告位';
+      %>
+        <h3 style="margin-top:18px;">广告位</h3>
+        <a href="<%= leftAdLink %>" class="sidebar-card sidebar-ad-card" target="_blank" rel="noopener noreferrer">
+          <% if (homeLeftAdSlot.mediaType === 'video' && leftAdVideo) { %>
+            <video class="sidebar-ad-media" src="<%= leftAdVideo %>" muted autoplay loop playsinline></video>
+          <% } else if (leftAdImage) { %>
+            <img class="sidebar-ad-media" src="<%= leftAdImage %>" alt="<%= leftAdTitle %>" loading="lazy" decoding="async">
+          <% } else { %>
+            <div class="sidebar-ad-media" style="display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#667eea,#764ba2);font-weight:700;">广告位</div>
+          <% } %>
+          <div class="sidebar-ad-body">
+            <div class="sidebar-ad-title"><%= leftAdTitle %></div>
+          </div>
+        </a>
+      <% } %>
+    </aside>
+
+    <main class="center-area">
+      <% if (posts && posts.length > 0) { %>
+        <div class="card-grid">
+          <% posts.forEach(function(post) {
+            const coverImage = media.sanitizeUrl(post.cover_image || media.deriveCoverImageFromBlocks(post.blocks) || '');
+            const previewText = homeCardExcerpt(post.excerpt || post.summary || post.content, 120);
+            const badgeText = post.is_sticky ? '置顶' : post.is_featured ? '精华' : (post.category_name || '全部帖子');
+          %>
+            <a href="/post/<%= post.id %>" class="feed-card">
+              <div class="feed-card-cover <%= coverImage ? 'lazy-bg' : 'is-placeholder' %>" <% if (coverImage) { %>data-bg="<%= coverImage %>"<% } %>>
+                <span class="feed-card-badge <%= post.is_sticky ? 'feed-card-badge--sticky' : post.is_featured ? 'feed-card-badge--featured' : '' %>"><%= badgeText %></span>
+              </div>
+              <div class="feed-card-body">
+                <h3 class="feed-card-title"><%= post.title %></h3>
+                <p class="feed-card-excerpt"><%= previewText %></p>
+                <div class="feed-card-footer">
+                  <span>👤 <%= post.nickname || post.username || '未知用户' %></span>
+                  <span>👀 <%= post.views || 0 %></span>
+                  <span>👍 <%= post.likes || 0 %></span>
+                  <span>💬 <%= post.comment_count || post.comments || 0 %></span>
+                </div>
+              </div>
+            </a>
+          <% }); %>
+        </div>
+
+        <% if (typeof currentPage !== 'undefined' && currentPage) { %>
+        <div class="pagination">
+          <% if (currentPage > 1) { %>
+            <a href="?page=<%= currentPage - 1 %>">← 上一页</a>
+          <% } %>
+          <% for (let p = 1; p <= totalPages; p++) { %>
+            <% if (p === currentPage) { %>
+              <span class="active"><%= p %></span>
+            <% } else { %>
+              <a href="?page=<%= p %>"><%= p %></a>
+            <% } %>
+          <% } %>
+          <% if (currentPage < totalPages) { %>
+            <a href="?page=<%= currentPage + 1 %>">下一页 →</a>
+          <% } %>
+        </div>
+        <div class="pagination-jump">
+          <span>跳转到</span>
+          <input id="pageJumpInput" type="number" min="1" max="<%= totalPages %>" placeholder="页码">
+          <button type="button" onclick="jumpToPage(<%= totalPages %>)">跳转</button>
+        </div>
+        <% } %>
+      <% } else { %>
+        <div class="card">
+          <div class="empty-state">
+            <div class="empty-state-icon">📑</div>
+            <p class="empty-state-text">暂无帖子，<a href="/post/create" style="color: #667eea; text-decoration: none; font-weight: 600;">发布第一个帖子</a>吧！</p>
+          </div>
+        </div>
+      <% } %>
+    </main>
+
+    <aside class="sidebar-right">
+      <h3>🎲 随机推荐</h3>
+      <% if (typeof randomPosts !== 'undefined' && randomPosts.length > 0) { %>
+        <% randomPosts.forEach(function(post) { %>
+          <a href="/post/<%= post.id %>" class="random-card">
+            <div class="random-avatar"><%= (post.nickname || post.username || '?').charAt(0).toUpperCase() %></div>
+            <div class="random-info">
+              <div class="random-title"><%= post.title %></div>
+              <div class="random-author"><%= post.nickname || post.username || '未知' %></div>
+            </div>
+          </a>
+        <% }); %>
+      <% } else { %>
+        <div style="color:#999;font-size:13px;text-align:center;padding:20px 0;">暂无推荐</div>
+      <% } %>
+
+      <h3 style="margin-top:18px;">👥 推荐用户</h3>
+      <% if (typeof recommendedUsers !== 'undefined' && recommendedUsers.length > 0) { %>
+        <% recommendedUsers.forEach(function(u) { %>
+          <div class="user-card">
+            <div class="user-avatar"><%= (u.nickname || u.username || '?').charAt(0).toUpperCase() %></div>
+            <div class="user-info">
+              <div class="user-name"><%= u.nickname || u.username || '未知' %></div>
+              <div class="user-meta">Lv.<%= u.level || 1 %><%= u.bio ? ' · ' + u.bio.substring(0, 18) : '' %></div>
+            </div>
+          </div>
+        <% }); %>
+      <% } else { %>
+        <div style="color:#999;font-size:13px;text-align:center;padding:20px 0;">暂无用户推荐</div>
+      <% } %>
+
+      <% if (homeRightAdSlot) {
+        const rightAdLink = media.sanitizeUrl(homeRightAdSlot.url || '') || '#';
+        const rightAdImage = media.sanitizeUrl(homeRightAdSlot.image || '');
+        const rightAdVideo = media.sanitizeUrl(homeRightAdSlot.video || '');
+        const rightAdTitle = homeRightAdSlot.title || '广告位';
+      %>
+        <h3 style="margin-top:18px;">广告位</h3>
+        <a href="<%= rightAdLink %>" class="sidebar-card sidebar-ad-card" target="_blank" rel="noopener noreferrer">
+          <% if (homeRightAdSlot.mediaType === 'video' && rightAdVideo) { %>
+            <video class="sidebar-ad-media" src="<%= rightAdVideo %>" muted autoplay loop playsinline></video>
+          <% } else if (rightAdImage) { %>
+            <img class="sidebar-ad-media" src="<%= rightAdImage %>" alt="<%= rightAdTitle %>" loading="lazy" decoding="async">
+          <% } else { %>
+            <div class="sidebar-ad-media" style="display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#667eea,#764ba2);font-weight:700;">广告位</div>
+          <% } %>
+          <div class="sidebar-ad-body">
+            <div class="sidebar-ad-title"><%= rightAdTitle %></div>
+          </div>
+        </a>
+      <% } %>
+    </aside>
+  </div>
+  <script>
+    // ========== Carousel auto-rotate ==========
+    let carouselIndex = 0;
+    let carouselItems = [];
+    let carouselDots = [];
+    let carouselInterval = null;
+
+    function initCarousel() {
+      const trackRoot = document.getElementById('carouselTrack');
+      const dotsRoot = document.getElementById('carouselDots');
+      carouselItems = trackRoot ? trackRoot.querySelectorAll('.carousel-item') : [];
+      carouselDots = dotsRoot ? dotsRoot.querySelectorAll('.carousel-dot') : [];
+      if (carouselItems.length === 0) return;
+      // Show first item
+      carouselItems.forEach((item, i) => {
+        item.style.display = i === 0 ? 'block' : 'none';
+      });
+      if (carouselDots.length > 0) {
+        carouselDots.forEach((d, i) => d.classList.toggle('active', i === 0));
+      }
+      carouselIndex = 0;
+      if (carouselInterval) clearInterval(carouselInterval);
+      carouselInterval = setInterval(rotateCarousel, 5000);
+    }
+
+    function rotateCarousel() {
+      if (carouselItems.length === 0) return;
+      carouselIndex = (carouselIndex + 1) % carouselItems.length;
+      carouselItems.forEach((item, i) => {
+        item.style.display = i === carouselIndex ? 'block' : 'none';
+      });
+      if (carouselDots.length > 0) {
+        carouselDots.forEach((d, i) => d.classList.toggle('active', i === carouselIndex));
+      }
+    }
+
+    function goToCarousel(idx) {
+      if (carouselItems.length === 0) return;
+      carouselIndex = idx;
+      carouselItems.forEach((item, i) => {
+        item.style.display = i === idx ? 'block' : 'none';
+      });
+      if (carouselDots.length > 0) {
+        carouselDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      }
+      // Reset interval
+      if (carouselInterval) clearInterval(carouselInterval);
+      carouselInterval = setInterval(rotateCarousel, 5000);
+    }
+
+    async function refreshCarousel() {
+      const track = document.getElementById('carouselTrack');
+      const dotsContainer = document.getElementById('carouselDots');
+      try {
+        const res = await fetch('/api/posts/featured');
+        const data = await res.json();
+        let posts = [];
+        if (data.success) {
+          posts = data.posts || data.data || [];
+        } else if (Array.isArray(data)) {
+          posts = data;
+        }
+        if (posts.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'color:rgba(255,255,255,0.7);padding:40px;text-align:center;width:100%;';
+          empty.textContent = '\u6682\u65e0\u7cbe\u9009\u5185\u5bb9';
+          track.replaceChildren(empty);
+          dotsContainer.replaceChildren();
+          carouselItems = [];
+          if (carouselInterval) clearInterval(carouselInterval);
+          return;
+        }
+        const trackFragment = document.createDocumentFragment();
+        const dotsFragment = document.createDocumentFragment();
+        posts.forEach((post, idx) => {
+          const item = document.createElement('a');
+          item.href = '/post/' + post.id;
+          item.className = 'carousel-item';
+          if (idx === 0) item.style.display = 'block';
+
+          const title = document.createElement('div');
+          title.className = 'carousel-item-title';
+          title.textContent = post.title || '';
+
+          const excerpt = document.createElement('div');
+          excerpt.className = 'carousel-item-excerpt';
+          excerpt.textContent = (post.content || '').substring(0, 80);
+
+          const meta = document.createElement('div');
+          meta.className = 'carousel-item-meta';
+          meta.textContent = 'V ' + (post.views || 0) + '  L ' + (post.likes || 0) + '  C ' + (post.comments || 0);
+
+          item.appendChild(title);
+          item.appendChild(excerpt);
+          item.appendChild(meta);
+          trackFragment.appendChild(item);
+
+          const dot = document.createElement('span');
+          dot.className = 'carousel-dot' + (idx === 0 ? ' active' : '');
+          dot.addEventListener('click', () => goToCarousel(idx));
+          dotsFragment.appendChild(dot);
+        });
+        track.replaceChildren(trackFragment);
+        dotsContainer.replaceChildren(dotsFragment);
+        initCarousel();
+      } catch (err) {
+        const failed = document.createElement('div');
+        failed.style.cssText = 'color:rgba(255,255,255,0.7);padding:40px;text-align:center;width:100%;';
+        failed.textContent = '\u52a0\u8f7d\u5931\u8d25';
+        track.replaceChildren(failed);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initCarousel);
+  </script>
+
+  <script>
+    const homeCarouselState = window.__homeCarouselState || (window.__homeCarouselState = {});
+
+    function escapeHtml(text) {
+      const el = document.createElement('div');
+      el.textContent = String(text || '');
+      return el.innerHTML;
+    }
+
+    function safeUrl(url) {
+      const raw = String(url || '').trim();
+      return /^(https?:\/\/|\/|data:image\/)/i.test(raw) ? raw : '';
+    }
+
+    function splitHomeCarouselItems(items, pageSize) {
+      const pages = [];
+      for (let i = 0; i < items.length; i += pageSize) {
+        pages.push(items.slice(i, i + pageSize));
+      }
+      return pages;
+    }
+
+    function normalizeHomeCarousel(root, pageSize) {
+      if (!root) return [];
+      const existingSlides = Array.from(root.querySelectorAll('[data-carousel-slide]'));
+      if (existingSlides.length > 0) return existingSlides;
+
+      const cards = Array.from(root.querySelectorAll('[data-carousel-item]'));
+      if (cards.length === 0) return [];
+
+      const pages = splitHomeCarouselItems(cards, pageSize);
+      const slides = [];
+      root.replaceChildren();
+      pages.forEach((pageCards, pageIdx) => {
+        const slide = document.createElement('div');
+        slide.className = 'home-carousel-slide' + (pageIdx === 0 ? ' is-active' : '');
+        slide.setAttribute('data-carousel-slide', '');
+        slide.style.display = pageIdx === 0 ? 'block' : 'none';
+
+        const grid = document.createElement('div');
+        grid.className = 'home-carousel-slide-grid';
+
+        pageCards.forEach((card) => {
+          card.style.display = '';
+          grid.appendChild(card);
+        });
+
+        for (let filler = pageCards.length; filler < pageSize; filler++) {
+          const placeholder = document.createElement('div');
+          placeholder.className = 'home-carousel-card home-carousel-grid-card--placeholder';
+          placeholder.setAttribute('aria-hidden', 'true');
+          grid.appendChild(placeholder);
+        }
+
+        slide.appendChild(grid);
+        root.appendChild(slide);
+        slides.push(slide);
+      });
+      return slides;
+    }
+
+    function setHomeCarouselIndex(stageId, idx) {
+      const state = homeCarouselState[stageId];
+      if (!state || !state.items || state.items.length === 0) return;
+      const total = state.items.length;
+      state.index = ((idx % total) + total) % total;
+      state.items.forEach((item, i) => {
+        const active = i === state.index;
+        item.style.display = active ? 'block' : 'none';
+        item.classList.toggle('is-active', active);
+      });
+      state.dots.forEach((dot, i) => dot.classList.toggle('active', i === state.index));
+      if (state.root) state.root.dataset.activeIndex = String(state.index);
+    }
+
+    function pauseHomeCarousel(stageId) {
+      const state = homeCarouselState[stageId];
+      if (!state || !state.timer) return;
+      clearInterval(state.timer);
+      state.timer = null;
+    }
+
+    function resumeHomeCarousel(stageId) {
+      const state = homeCarouselState[stageId];
+      if (!state || !state.items || state.items.length < 2) return;
+      pauseHomeCarousel(stageId);
+      state.timer = setInterval(() => setHomeCarouselIndex(stageId, state.index + 1), state.interval || 5000);
+    }
+
+    function setupHomeCarousel(stageId, dotsId, interval) {
+      const root = document.getElementById(stageId);
+      const dotsRoot = document.getElementById(dotsId);
+      if (!root || !dotsRoot) return;
+
+      const state = homeCarouselState[stageId] || (homeCarouselState[stageId] = {});
+      state.root = root;
+      state.dotsRoot = dotsRoot;
+      state.items = normalizeHomeCarousel(root, 8);
+      state.dots = Array.from(dotsRoot.querySelectorAll('[data-carousel-dot]'));
+      state.interval = interval || state.interval || 5000;
+
+      if (state.items.length > 0 && state.dots.length !== state.items.length) {
+        dotsRoot.innerHTML = state.items.map((_, idx) => `<span class="carousel-dot ${idx === 0 ? 'active' : ''}" data-carousel-dot></span>`).join('');
+        state.dots = Array.from(dotsRoot.querySelectorAll('[data-carousel-dot]'));
+      }
+
+      if (!state.bound) {
+        root.addEventListener('mouseenter', () => pauseHomeCarousel(stageId));
+        root.addEventListener('mouseleave', () => resumeHomeCarousel(stageId));
+        state.bound = true;
+      }
+
+      state.dots.forEach((dot, idx) => {
+        dot.onclick = () => setHomeCarouselIndex(stageId, idx);
+      });
+
+      if (state.timer) clearInterval(state.timer);
+      if (state.items.length > 0) {
+        setHomeCarouselIndex(stageId, 0);
+        resumeHomeCarousel(stageId);
+      }
+    }
+
+    function buildHomeCarouselCard(post, idx, total, kind) {
+      const coverImage = safeUrl(post.cover_image || '');
+      const badge = kind === 'sticky' ? '\u7f6e\u9876' : '\u7cbe\u9009';
+      const author = escapeHtml(post.nickname || post.username || '\u672a\u77e5');
+      const title = escapeHtml(post.title || '');
+      const excerpt = escapeHtml(String(post.excerpt || post.summary || post.content || '').replace(/\s+/g, ' ').trim().slice(0, kind === 'sticky' ? 110 : 120));
+      const views = Number(post.views || 0);
+      const likes = Number(post.likes || 0);
+      const comments = Number(post.comment_count || post.comments || 0);
+
+      return `
+        <a href="/post/${post.id}" class="home-carousel-card" data-carousel-item style="display:${idx === 0 ? 'flex' : 'none'};">
+          <div class="home-carousel-media ${coverImage ? 'lazy-bg' : 'is-placeholder'} ${kind === 'sticky' ? 'home-carousel-media--sticky' : ''}" ${coverImage ? `data-bg="${coverImage}"` : ''}>
+            <span class="home-carousel-badge ${kind === 'sticky' ? 'home-carousel-badge--sticky' : ''}">${badge}</span>
+          </div>
+          <div class="home-carousel-body">
+            <h3 class="home-carousel-card-title">${title}</h3>
+            <p class="home-carousel-card-excerpt">${excerpt}</p>
+            <div class="home-carousel-card-meta">
+              <span>作者：${author}</span>
+              <span>👁 ${views}</span>
+              <span>❤ ${likes}</span>
+              <span>💬 ${comments}</span>
+            </div>
+          </div>
+        </a>
+      `;
+    }
+
+    async function refreshHomeCarouselStage(stageId, dotsId, url, kind, interval) {
+      const stage = document.getElementById(stageId);
+      const dots = document.getElementById(dotsId);
+      if (!stage || !dots) return false;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const posts = data && data.success ? (data.posts || []) : (Array.isArray(data) ? data : []);
+        if (!posts.length) {
+          stage.innerHTML = '<div class="home-carousel-empty">\u6682\u65e0\u5185\u5bb9</div>';
+          dots.innerHTML = '';
+          pauseHomeCarousel(stageId);
+          return false;
+        }
+        stage.innerHTML = posts.map((post, idx) => buildHomeCarouselCard(post, idx, posts.length, kind)).join('');
+        dots.innerHTML = posts.map((_, idx) => `<span class="carousel-dot ${idx === 0 ? 'active' : ''}" data-carousel-dot></span>`).join('');
+        setupHomeCarousel(stageId, dotsId, interval || 5000);
+        return true;
+      } catch (err) {
+        stage.innerHTML = '<div class="home-carousel-empty">\u52a0\u8f7d\u5931\u8d25</div>';
+        return false;
+      }
+    }
+
+    async function refreshFeaturedCarousel() {
+      return refreshHomeCarouselStage('featuredCarouselStage', 'featuredCarouselDots', '/api/posts/featured', 'featured', 5000);
+    }
+
+    async function refreshStickyCarousel() {
+      return refreshHomeCarouselStage('stickyCarouselStage', 'stickyCarouselDots', '/api/posts/sticky', 'sticky', 6500);
+    }
+
+    function jumpToPage(totalPages) {
+      const input = document.getElementById('pageJumpInput');
+      if (!input) return;
+      const page = Number.parseInt(input.value, 10);
+      if (!Number.isInteger(page) || page < 1 || page > totalPages) {
+        input.focus();
+        input.select();
+        return;
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set('page', String(page));
+      window.location.href = url.toString();
+    }
+
+    async function refreshCarouselPool() {
+      await Promise.all([
+        refreshFeaturedCarousel(),
+        refreshStickyCarousel()
+      ]);
+    }
+
+    window.refreshCarousel = refreshFeaturedCarousel;
+    window.refreshCarouselPool = refreshCarouselPool;
+    window.refreshFeaturedCarousel = refreshFeaturedCarousel;
+    window.refreshStickyCarousel = refreshStickyCarousel;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupHomeCarousel('featuredCarouselStage', 'featuredCarouselDots', 5000);
+      setupHomeCarousel('stickyCarouselStage', 'stickyCarouselDots', 6500);
+    });
+  </script>
+
+  <%- include('footer') %>
+</body>
+</html>

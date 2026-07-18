@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title %></title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .reward-card { background:#fff;border-radius:12px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:20px; }
+  .reward-card h2 { font-size:20px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #667eea; }
+  .reward-card label { display:block;font-weight:600;margin:12px 0 4px;color:#333; }
+  .reward-card input,.reward-card textarea { width:100%;padding:10px 14px;border:1px solid #ddd;border-radius:8px;font-size:14px;font-family:inherit; }
+  .reward-card textarea { min-height:80px;resize:vertical; }
+  .reward-hint { font-size:12px;color:#999;margin-top:4px; }
+  .history-table { width:100%;border-collapse:collapse;margin-top:16px; }
+  .history-table th,.history-table td { border:1px solid #eee;padding:10px 14px;text-align:left;font-size:14px; }
+  .history-table th { background:#f5f5f5;font-weight:600; }
+  .notif-row { cursor:pointer;transition:background 0.15s; }
+  .notif-row:hover { background:#f9f9f9; }
+  .user-search { position:relative; }
+  .user-suggest { position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #ddd;border-radius:0 0 8px 8px;max-height:200px;overflow-y:auto;display:none;z-index:10; }
+  .user-suggest-item { padding:8px 14px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px; }
+  .user-suggest-item:hover { background:#f5f5f5; }
+</style>
+</head>
+<body>
+<%- include('../../../views/nav') %>
+<div class="full-width-container">
+  <div class="layout-with-sidebar">
+    <main class="layout-main">
+      <div class="reward-card">
+        <h2>🏅 全服奖励发放</h2>
+        <p style="color:#666;margin-bottom:12px;">当前共有 <strong><%= totalUsers %></strong> 位正常用户，发放后会向所有在线/正常账号同步写入通知。</p>
+        <label>经验值数量</label>
+        <input type="number" id="globalExp" min="1" max="10000" value="100" style="max-width:200px;">
+        <label>奖励原因</label>
+        <textarea id="globalReason" placeholder="例如：庆祝帖子突破 1000 篇"></textarea>
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="sendGlobalReward()">🚀 发放全服奖励</button>
+        </div>
+      </div>
+
+      <div class="reward-card">
+        <h2>🎁 单独奖励用户</h2>
+        <label>选择用户</label>
+        <div class="user-search">
+          <input type="text" id="singleUserSearch" placeholder="搜索用户名或昵称..." oninput="searchUser(this.value)">
+          <div class="user-suggest" id="userSuggest"></div>
+          <input type="hidden" id="singleUserId">
+        </div>
+        <div id="selectedUser" style="display:none;margin-top:8px;padding:10px 14px;background:#f0f4ff;border-radius:8px;font-weight:600;"></div>
+        <label>经验值数量</label>
+        <input type="number" id="singleExp" min="1" value="50" style="max-width:200px;">
+        <label>奖励原因</label>
+        <textarea id="singleReason" placeholder="例如：优质回复奖励"></textarea>
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="sendSingleReward()">🎯 发放用户奖励</button>
+        </div>
+      </div>
+
+      <div class="reward-card">
+        <h2>📜 奖励记录</h2>
+        <% if (recentRewards && recentRewards.length > 0) { %>
+          <table class="history-table">
+            <thead><tr><th>时间</th><th>内容</th></tr></thead>
+            <tbody>
+              <% recentRewards.forEach(function(r) { %>
+                <tr class="notif-row"><td style="color:#999;white-space:nowrap;font-size:13px;"><%= new Date(r.created_at).toLocaleString('zh-CN') %></td><td><%= r.content %></td></tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } else { %>
+          <p style="text-align:center;color:#999;padding:20px;">暂无奖励记录</p>
+        <% } %>
+      </div>
+    </main>
+    <aside class="layout-sidebar">
+      <div class="card" style="padding:20px;">
+        <h4 style="margin-top:0;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #667eea;">后台导航</h4>
+        <a href="/admin" style="display:block;padding:10px 0;color:#333;text-decoration:none;">🏠 仪表盘</a>
+        <a href="/admin/users" style="display:block;padding:10px 0;color:#333;text-decoration:none;">👥 用户管理</a>
+        <a href="/admin/permissions" style="display:block;padding:10px 0;color:#333;text-decoration:none;">🔐 权限管理</a>
+        <a href="/admin/posts" style="display:block;padding:10px 0;color:#333;text-decoration:none;">📝 帖子管理</a>
+        <a href="/admin/categories" style="display:block;padding:10px 0;color:#333;text-decoration:none;">📂 分类管理</a>
+        <a href="/admin/settings" style="display:block;padding:10px 0;color:#333;text-decoration:none;">⚙️ 系统设置</a>
+        <a href="/admin/help" style="display:block;padding:10px 0;color:#333;text-decoration:none;">❓ 帮助中心</a>
+        <a href="/admin/announcements" style="display:block;padding:10px 0;color:#333;text-decoration:none;">📣 公告管理</a>
+        <a href="/admin/rewards" style="display:block;padding:10px 0;color:#667eea;font-weight:600;text-decoration:none;">🏅 全服奖励</a>
+        <a href="/admin/bans" style="display:block;padding:10px 0;color:#333;text-decoration:none;">🚫 封禁管理</a>
+        <a href="/admin/redeem-codes" style="display:block;padding:10px 0;color:#333;text-decoration:none;">🎫 兑换码</a>
+        <a href="/admin/promo" style="display:block;padding:10px 0;color:#333;text-decoration:none;">🎁 宣传奖励</a>
+        <% if (typeof moduleAdminNavItems !== 'undefined') { %>
+          <% moduleAdminNavItems.forEach(function(item) { %>
+            <a href="<%= item.url %>" style="display:block;padding:10px 0;color:#333;text-decoration:none;"><%= item.icon || '' %> <%= item.label %></a>
+          <% }) %>
+        <% } %>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+async function sendGlobalReward() {
+  const exp = parseInt(document.getElementById('globalExp').value);
+  const reason = document.getElementById('globalReason').value.trim();
+  if (!reason) return alert('请填写奖励原因');
+  if (!confirm(`确定给全服用户发放 ${exp} 经验？\n原因：${reason}`)) return;
+
+  const btn = document.querySelector('.reward-card:first-child .btn-primary');
+  btn.disabled = true; btn.textContent = '发放中...';
+
+  const res = await fetch('/api/admin/rewards/global', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ expAmount: exp, reason })
+  });
+  const data = await res.json();
+  btn.disabled = false; btn.textContent = '🚀 发放全服奖励';
+  if (data.success) { alert(data.message); location.reload(); }
+  else { alert(data.message); }
+}
+
+async function sendSingleReward() {
+  const userId = parseInt(document.getElementById('singleUserId').value);
+  const exp = parseInt(document.getElementById('singleExp').value);
+  const reason = document.getElementById('singleReason').value.trim();
+  if (!userId) return alert('请先选择用户');
+  if (!reason) return alert('请填写奖励原因');
+
+  const res = await fetch('/api/admin/rewards/single', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ userId, expAmount: exp, reason })
+  });
+  const data = await res.json();
+  if (data.success) { alert(data.message); location.reload(); }
+  else { alert(data.message); }
+}
+
+let searchTimer;
+async function searchUser(q) {
+  clearTimeout(searchTimer);
+  if (!q || q.length < 1) { document.getElementById('userSuggest').style.display = 'none'; return; }
+  searchTimer = setTimeout(async () => {
+    const res = await fetch('/api/users/suggest?q=' + encodeURIComponent(q));
+    const data = await res.json();
+    const container = document.getElementById('userSuggest');
+    if (!data.success || !data.users.length) { container.style.display = 'none'; return; }
+    const fragment = document.createDocumentFragment();
+    data.users.forEach(u => {
+      const item = document.createElement('div');
+      item.className = 'user-suggest-item';
+
+      const avatar = document.createElement('span');
+      avatar.style.cssText = 'width:28px;height:28px;border-radius:50%;background:#667eea;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0;';
+      avatar.textContent = (u.nickname || u.username).charAt(0).toUpperCase();
+
+      const textWrap = document.createElement('span');
+      const name = document.createElement('strong');
+      name.textContent = u.nickname || u.username;
+      const handle = document.createElement('span');
+      handle.style.color = '#999';
+      handle.textContent = ' @' + u.username;
+
+      textWrap.appendChild(name);
+      textWrap.appendChild(handle);
+      item.appendChild(avatar);
+      item.appendChild(textWrap);
+      item.addEventListener('click', () => selectUser(u.id, u.nickname || u.username));
+      fragment.appendChild(item);
+    });
+    container.replaceChildren(fragment);
+    container.style.display = 'block';
+  }, 300);
+}
+
+function selectUser(id, name) {
+  document.getElementById('singleUserId').value = id;
+  document.getElementById('selectedUser').style.display = 'block';
+  document.getElementById('selectedUser').textContent = '已选择 ' + name;
+  document.getElementById('singleUserSearch').value = name;
+  document.getElementById('userSuggest').style.display = 'none';
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.user-search')) {
+    document.getElementById('userSuggest').style.display = 'none';
+  }
+});
+</script>
+<%- include('../../../views/footer') %>
+</body>
+</html>

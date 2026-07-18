@@ -585,6 +585,16 @@
 - `views/admin/settings.ejs`：Admin page template (settings).
 - `views/admin/users.ejs`：Admin page template (users).
 
+
+### admin-react/
+- `admin-react/src/AdminApp.jsx`：一体化 React 后台根组件与 hash 路由菜单。
+- `admin-react/src/Sidebar.jsx`：一体化后台侧栏。
+- `admin-react/src/pages/*.jsx`：各管理页面（仪表盘/用户/帖子/分类/审核/模块功能等）。
+- `admin-react/src/shared/api_new.js`：管理端 fetch 封装。
+- `admin-react/dist/app.js`：esbuild 打包产物，由 `/admin/app` 加载。
+- `admin-react/public/app.css`：一体化后台样式。
+
+
 ### modules/ 顶层文件
 - `modules/loader.js`：模块加载器，自动扫描 `modules/*/index.js`，并注入 `hooks`、`nav`、`sidebar`、`script`、`style` 注册能力。
 
@@ -754,6 +764,37 @@
 
 ## 7. 变更记录
 
+### 2026-07-18 一体化后台 `/admin/app` 功能对齐旧版 `/admin`
+
+目标：让 React 一体化后台完整覆盖旧版 EJS 后台与模块后台能力，并补齐后端 API 缺口。
+
+#### 后端
+- 注册原币管理路由 `routes/admin/original-coins.js` 到 `routes/admin/content.js`
+- `app.js` 注入 `addOriginalCoins` / `getOriginalCoinBalance` / `getOriginalCoinLogs` / `cleanupUserAssociations`
+- 新增 `GET /api/admin/dashboard`（`routes/admin/dashboard-api.js`）
+- 新增 `GET /api/admin/users`、`DELETE /api/admin/users/:id`
+- 新增 `GET /api/admin/posts`（含分类列表）
+- 公告更新同时支持 `PUT/POST /api/admin/announcements/:id`
+- 邀请码 API 改用 `createAdminAuth`，修正 `session.user.id`
+
+#### 前端（admin-react）
+- 重写/修复页面：Dashboard、Users、Posts、Categories、Bans、Moderation、Announcements、Help、Permissions、Rewards、InviteCodes、OriginalCoins、Settings
+- 修复 React state 错误写法（`var x = useState(), setX = x[1]` / `x[0]`）
+- 侧栏覆盖全部旧版+模块菜单，支持 hash 路由 `#/users` 等
+- 分类授权、图标上传、帖子购买记录、审核/举报/违禁词等能力对齐旧版
+- 重新打包 `admin-react/dist/app.js`（esbuild `--charset=utf8`）
+- 旧版侧栏增加“一体化后台”入口
+
+#### 验收
+- `npm run verify:admin` / `node scripts/verify-admin-parity.js` 静态功能覆盖验收通过
+- 本环境因外网限制无法下载 MySQL/Chromium 二进制，未能完成本地浏览器联调；代码与静态验收已就绪
+
+| 日期 | 文件 | 类型 | 状态 | 说明 | 验证 |
+|---|---|---|---|---|---|
+| 2026-07-18 | `admin-react/src/**` `routes/admin/**` `app.js` `views/admin/_sidebar.ejs` `scripts/verify-admin-parity.js` | 代码 | 已完成 | 一体化后台对齐旧版全部管理功能，补齐 API 与 React 页面缺陷 | `node --check` + `node scripts/verify-admin-parity.js` |
+
+
+
 ### 7.1 变更台账
 | 日期 | 文件 | 类型 | 状态 | 说明 | 验证 |
 |---|---|---|---|---|---|
@@ -800,10 +841,13 @@
 | pp.js | 代码 | 已完成 | 移除 createAlipaySdkFromSettings 残留解构引用（该函数已不在 exports 中） | 
 ode -c |
 | iews/nav.ejs | 代码 | 已完成 | 修复 <script src> 标签内嵌脚本不执行的问题，拆为独立 <script> 块 | 静态检查 |
-| package.json | 配置 | 已完成 | esbuild/playwright/eact/eact-dom 移至 devDependencies | 静态检查 |
+| package.json | 配置 | 已完成 | esbuild/playwright/
+eact/
+eact-dom 移至 devDependencies | 静态检查 |
 | public/css/style.css | 样式 | 已完成 | 新增 Shared Components 区块：提取 .alert/.loading-spinner 等通用样式 | 静态检查 |
 | iews/login.ejs | 样式 | 已完成 | 移除已提取到 style.css 的 alert/spinner 重复样式，减少首屏 HTML 体积 | 静态检查 |
-| outes/admin/admin-react.js | 代码 | 已完成 | 添加 [tech-debt] 标注全量数据注入问题，标记 users 查询分页 TODO | 
+| 
+outes/admin/admin-react.js | 代码 | 已完成 | 添加 [tech-debt] 标注全量数据注入问题，标记 users 查询分页 TODO | 
 ode -c |
 | modules/*/.gitkeep | 文档 | 已完成 | 为空目录（reply/search/views/tip/views）添加状态标记 | 静态检查 |
 ### 2026-07-12 电商系统重构：移除支付 + 兑换码重构 + 原币系统
@@ -893,6 +937,6 @@ ode -c |
 | 社交 / 消息 / 通知 / 关注 / 收藏 / 好友 | `routes/social.js`，`routes/social/*`，`modules/friends/*`，`views/messages.ejs`，`views/notifications.ejs`，`views/favorites.ejs`，`views/followers.ejs` | 站内互动 |
 | 个人中心 / 设置 / 上传 | `routes/profile.js`，`routes/profile/*`，`views/profile.ejs`，`views/public-profile.ejs`，`views/settings.ejs`，`utils/media.js` | 资料与上传 |
 | 充值 / VIP / 兑换 / 购买 | `routes/commerce.js`，`routes/commerce/*`，`views/wallet.ejs`，`views/redeem.ejs`，`views/recharge-result.ejs`，`utils/commerce-core.js`，`utils/commerce-ops.js` | 支付与会员 |
-| 后台管理 / 审核 / 公告 / 分类 / 用户 | `routes/admin.js`，`routes/admin/*`，`modules/announcement/*`，`modules/ban/*`，`modules/help/*`，`modules/permissions/*`，`modules/reward/*`，`views/admin/*` | 管理端主入口，含 AI 模型列表拉取、模型切换与帖子审核入口 |
+| 后台管理 / 审核 / 公告 / 分类 / 用户 / 一体化 React 后台 | `routes/admin.js`，`routes/admin/*`，`routes/admin/admin-react.js`，`admin-react/src/*`，`admin-react/dist/app.js`，`modules/*`，`views/admin/*`，`views/admin-react.ejs` | 旧版 `/admin` + 一体化 `/admin/app`，覆盖审核、邀请码、原币、AI 模型等 |
 | 初始化 / 数据库 | `routes/setup.js`，`scripts/setup-database.js`，`db/init.js`，`config/database.js`，`config/database.json` | 初始化与迁移 |
 | 公共样式与前端脚本 | `public/css/style.css`，`public/js/*`，`public/images/*`，`public/uploads/*` | 静态资源与运行素材 |

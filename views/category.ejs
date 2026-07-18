@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<% var site = typeof site !== 'undefined' && site && site.name ? site : { name: '论坛社区' }; %>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= category.name %> - <%= site.name %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('nav') %>
+
+<%
+  const sortLabels = {
+    all: '全部',
+    latest: '最新',
+    hot: '热门',
+    featured: '精华'
+  };
+  const activeSort = sortLabels[sort] ? sort : (String(category.id) === 'all' ? 'all' : 'latest');
+  const feedBaseUrl = '/category/' + encodeURIComponent(category.id);
+  const cardExcerpt = function (text, limit) {
+    const raw = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!raw) return '暂无摘要';
+    return raw.length > limit ? raw.slice(0, limit) + '...' : raw;
+  };
+%>
+
+<div class="full-width-container feed-page">
+  <section class="feed-hero">
+    <div class="feed-hero-main">
+      <div class="feed-kicker"><%= String(category.id) === 'all' ? '全站浏览' : '分类浏览' %></div>
+      <h1><%= category.icon %> <%= category.name %></h1>
+      <% if (category.access_label && String(category.id) !== 'all') { %>
+        <div style="margin-top:12px;">
+          <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(102,126,234,0.12);color:#4f46e5;font-size:12px;font-weight:700;">
+            <%= category.access_label %>
+          </span>
+        </div>
+      <% } %>
+      <p style="margin-top:10px;color:#64748b;">
+        <%= category.description || '查看该分类下的公开帖子' %>
+      </p>
+    </div>
+  </section>
+
+  <div class="feed-toolbar">
+    <div class="feed-tabs">
+      <a href="<%= feedBaseUrl %>?sort=all" class="feed-tab <%= activeSort === 'all' ? 'is-active' : '' %>">全部</a>
+      <a href="<%= feedBaseUrl %>?sort=latest" class="feed-tab <%= activeSort === 'latest' ? 'is-active' : '' %>">最新</a>
+      <a href="<%= feedBaseUrl %>?sort=hot" class="feed-tab <%= activeSort === 'hot' ? 'is-active' : '' %>">热门</a>
+      <a href="<%= feedBaseUrl %>?sort=featured" class="feed-tab <%= activeSort === 'featured' ? 'is-active' : '' %>">精华</a>
+    </div>
+  </div>
+
+  <% if (posts && posts.length > 0) { %>
+    <div class="feed-grid">
+      <% posts.forEach(function(post) { const coverImage = post.cover_image ? media.sanitizeUrl(post.cover_image) : ''; %>
+        <a href="/post/<%= post.id %>" class="feed-card">
+          <div class="feed-card-cover <%= coverImage ? 'lazy-bg' : 'is-placeholder' %>" <% if (coverImage) { %>data-bg="<%= coverImage %>"<% } %>>
+            <span class="feed-card-badge <%= post.is_sticky ? 'feed-card-badge--sticky' : post.is_featured ? 'feed-card-badge--featured' : '' %>">
+              <%= post.is_sticky ? '置顶' : post.is_featured ? '精华' : (post.category_name || category.name) %>
+            </span>
+          </div>
+          <div class="feed-card-body">
+            <h3 class="feed-card-title"><%= post.title %></h3>
+            <p class="feed-card-excerpt"><%= cardExcerpt(post.excerpt || post.summary || post.content, 120) %></p>
+            <div class="feed-card-footer">
+              <span>👤 <%= post.nickname || post.username || '未知用户' %></span>
+              <span>👁️ <%= post.views %></span>
+              <span>👍 <%= post.likes %></span>
+              <span>💬 <%= post.comment_count || 0 %></span>
+            </div>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+
+    <% if (totalPages > 1) { %>
+      <div class="pagination">
+        <% for (let p = 1; p <= totalPages; p++) { %>
+          <a href="<%= feedBaseUrl %>?page=<%= p %>&sort=<%= activeSort %>" class="<%= p === currentPage ? 'active' : '' %>"><%= p %></a>
+        <% } %>
+      </div>
+    <% } %>
+  <% } else { %>
+    <div class="feed-empty">
+      <div class="icon">📭</div>
+      <p>这个分类里还没有帖子，先发第一篇吧。</p>
+      <p style="margin-top:12px;">
+        <a href="/post/create" style="color:#4f46e5; font-weight:700; text-decoration:none;">去发布帖子</a>
+      </p>
+    </div>
+  <% } %>
+</div>
+
+<%- include('footer') %>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!-- views/notifications.ejs -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .notification-card {
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .notification-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      border-color: rgba(99, 102, 241, 0.28);
+    }
+
+    .notification-card.unread {
+      border-left: 4px solid #6366f1;
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.06), rgba(255, 255, 255, 0));
+    }
+
+    .notification-card__body {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .notification-card__text {
+      flex: 1;
+      min-width: 0;
+      color: #334155;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .notification-card__meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .notification-target-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(99, 102, 241, 0.1);
+      color: #4f46e5;
+      white-space: nowrap;
+    }
+
+    .notification-empty-hint {
+      margin-top: 8px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    @media (max-width: 768px) {
+      .full-width-container {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .page-header {
+        gap: 12px;
+      }
+
+      .notification-card__body {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .notification-card__meta {
+        justify-content: flex-start;
+      }
+
+      .notification-card__meta .btn {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .page-header h1 {
+        font-size: 20px;
+      }
+
+      .notification-item-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .notification-item-time {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('nav') %>
+
+  <div class="full-width-container">
+    <div class="page-header">
+      <h1><%= title %></h1>
+      <div class="header-actions" id="actionsBar" style="display:<%= notifications.length > 0 ? 'flex' : 'none' %>;">
+        <button class="btn btn-small btn-primary" onclick="markAllRead()">全部已读</button>
+        <button class="btn btn-small btn-danger" onclick="clearAll()">清空全部</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="notifList" style="display:flex; flex-direction:column; gap:10px;">
+        <% if (notifications.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-state-icon">🔔</div>
+            <p class="empty-state-text">暂无通知</p>
+            <div class="notification-empty-hint">当有人评论、回复、消息或管理员处理内容时，你会在这里看到可点击的通知。</div>
+          </div>
+        <% } else { %>
+          <% notifications.forEach(n => { %>
+            <div
+              class="notification-item notification-card <%= n.is_read ? '' : 'unread' %>"
+              id="notif-<%= n.id %>"
+              data-notif-id="<%= n.id %>"
+              data-target-url="<%= n.target_url || '' %>"
+              onclick="openNotificationCard(this, event)"
+              role="button"
+              tabindex="0"
+            >
+              <div class="notification-item-header" style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+                <span class="notification-item-title">
+                  <% if (n.type === 'like') { %>👍 点赞
+                  <% } else if (n.type === 'comment') { %>💬 评论
+                  <% } else if (n.type === 'reply') { %>↩️ 回复
+                  <% } else if (n.type === 'mention') { %>@ 提及
+                  <% } else if (n.type === 'follow') { %>👥 关注
+                  <% } else if (n.type === 'message') { %>✉️ 私信
+                  <% } else if (n.type === 'post_approved' || n.type === 'post_auto_approved') { %>✅ 审核通过
+                  <% } else if (n.type === 'post_rejected') { %>⛔ 审核拒绝
+                  <% } else if (n.type === 'post_review') { %>🕒 待审核
+                  <% } else if (n.type === 'post_violation') { %>⚠️ 违规提醒
+                  <% } else if (n.type === 'post_report') { %>🚨 举报通知
+                  <% } else if (n.type === 'post_report_reviewed') { %>📣 举报处理
+                  <% } else if (n.type === 'global_reward') { %>🎁 积分奖励
+                  <% } else if (n.type === 'promo_approved' || n.type === 'promo_rejected') { %>📢 推广申请
+                  <% } else { %>📌 通知<% } %>
+                </span>
+                <span class="notification-item-time"><%= new Date(n.created_at).toLocaleString('zh-CN') %></span>
+              </div>
+
+              <div class="notification-card__body">
+                <div class="notification-card__text"><%= n.content %></div>
+                <div class="notification-card__meta">
+                  <% if (n.target_url) { %>
+                    <span class="notification-target-pill">点击进入</span>
+                  <% } %>
+                  <button
+                    class="btn btn-small"
+                    style="padding:4px 8px; font-size:12px; background:#ff6b6b; color:white;"
+                    onclick="deleteNotif(<%= n.id %>, event)"
+                  >删除</button>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function markAllRead() {
+      try {
+        const res = await fetch('/api/notifications/read-all', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) location.reload();
+      } catch (err) {
+        alert('操作失败');
+      }
+    }
+
+    async function clearAll() {
+      if (!confirm('确定清空全部通知吗？')) return;
+      try {
+        const res = await fetch('/api/notifications', { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) location.reload();
+      } catch (err) {
+        alert('操作失败');
+      }
+    }
+
+    async function openNotificationCard(card, e) {
+      if (e.target.closest('button, a, input, textarea, select, option')) return;
+      const id = card.dataset.notifId;
+      const targetUrl = (card.dataset.targetUrl || '').trim();
+      if (!id) return;
+
+      try {
+        await fetch(`/api/notifications/${id}/read`, { method: 'POST' });
+      } catch (err) {}
+
+      if (targetUrl) {
+        window.location.href = targetUrl;
+      } else {
+        card.classList.remove('unread');
+      }
+    }
+
+    async function deleteNotif(id, e) {
+      e.stopPropagation();
+      if (!confirm('确定删除吗？')) return;
+      try {
+        const res = await fetch(`/api/notifications/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          const node = document.getElementById('notif-' + id);
+          if (node) node.remove();
+          const list = document.getElementById('notifList');
+          const actionsBar = document.getElementById('actionsBar');
+          if (list && !list.querySelector('.notification-item')) {
+            location.reload();
+          }
+          if (actionsBar && !list.querySelector('.notification-item')) {
+            actionsBar.style.display = 'none';
+          }
+        }
+      } catch (err) {
+        alert('删除失败');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains('notification-card') && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        openNotificationCard(e.target, { target: document.body });
+      }
+    });
+  </script>
+  <%- include('footer') %>
+</body>
+</html>

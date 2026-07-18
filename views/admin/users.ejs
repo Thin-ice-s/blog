@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .admin-shell {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 24px;
+      min-height: calc(100vh - 72px);
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .admin-grid {
+      display: contents;
+      width: 100%;
+    }
+
+    .sidebar,
+    .panel {
+      background: #fff;
+      border-radius: 18px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 92px;
+      width: auto;
+      max-height: calc(100vh - 116px);
+      overflow: auto;
+      padding: 18px;
+      z-index: 20;
+    }
+
+    .sidebar h3,
+    .panel-header h1,
+    .panel-header h2 {
+      margin: 0;
+      color: #111827;
+    }
+
+    .sidebar h3 {
+      font-size: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 14px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: #334155;
+      text-decoration: none;
+      font-size: 14px;
+      transition: all .2s ease;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.9fr);
+      gap: 20px;
+      margin-left: 0;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .panel-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid #eef2f7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-body {
+      padding: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-user { background: #ecfeff; color: #0f766e; }
+    .badge-admin { background: #fff7ed; color: #c2410c; }
+    .badge-active { background: #ecfdf5; color: #047857; }
+    .badge-inactive { background: #fff7ed; color: #c2410c; }
+    .badge-banned { background: #fef2f2; color: #b91c1c; }
+    .badge-muted { background: #f8fafc; color: #475569; }
+    .btn-warning {
+      background: #f59e0b;
+      color: #fff;
+    }
+
+    .btn-warning:hover {
+      background: #d97706;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr 180px auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-row input,
+    .form input,
+    .form textarea,
+    .form select,
+    .form button {
+      font: inherit;
+    }
+
+    .search-row input,
+    .form input,
+    .form textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #dbe3f2;
+      border-radius: 12px;
+      background: #fff;
+      color: #111827;
+    }
+
+    .search-row input:focus,
+    .form input:focus,
+    .form textarea:focus,
+    .form select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      border: 1px solid #dbe3f2;
+      background: #fff;
+      color: #334155;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .2s ease;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .chip.is-active {
+      background: linear-gradient(135deg, #667eea 0%, #4f46e5 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+      max-height: 72vh;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .user-card {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      border: 1px solid #edf2f7;
+      border-radius: 16px;
+      background: #fff;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+
+    .user-card:hover,
+    .user-card.is-active {
+      border-color: #667eea;
+      box-shadow: 0 12px 26px rgba(102, 126, 234, 0.10);
+      transform: translateY(-1px);
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar img,
+    .detail-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .meta {
+      min-width: 0;
+    }
+
+    .name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #64748b;
+      word-break: break-all;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .detail-card {
+      position: sticky;
+      top: 88px;
+    }
+
+    .detail-hero {
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+    }
+
+    .detail-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .detail-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 24px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .detail-name {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .detail-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      opacity: 0.92;
+      word-break: break-all;
+    }
+
+    .detail-body {
+      padding: 20px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #4f46e5;
+    }
+
+    .section {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid #edf2f7;
+    }
+
+    .section h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: #111827;
+    }
+
+    .detail-kv {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: #334155;
+    }
+
+    .detail-kv div {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+
+    .detail-kv strong {
+      color: #111827;
+    }
+
+    .log-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .log-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      color: #334155;
+    }
+
+    .form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .form textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: #64748b;
+    }
+
+    @media (max-width: 1280px) {
+      .admin-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .content {
+        grid-template-columns: 1fr;
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .detail-card,
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        max-height: none;
+      }
+
+      .content {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .admin-shell {
+        padding: 12px;
+        display: block;
+      }
+
+      .search-row,
+      .row,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-header,
+      .detail-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .panel-header .badge {
+        align-self: flex-start;
+      }
+
+      .panel-body {
+        padding: 16px;
+      }
+
+      .detail-hero {
+        padding: 16px;
+      }
+
+      .detail-name {
+        font-size: 18px;
+      }
+
+      .detail-body {
+        padding: 16px;
+      }
+
+      .section {
+        margin-top: 16px;
+        padding-top: 16px;
+      }
+
+      .detail-kv div {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .detail-kv strong {
+        color: #64748b;
+        font-size: 12px;
+      }
+
+      .user-card {
+        grid-template-columns: 44px 1fr;
+      }
+
+      .tags {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+      }
+
+      .action-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .search-row button,
+      .action-grid button {
+        width: 100%;
+        min-height: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('../nav') %>
+
+  <div class="admin-shell">
+    <div class="admin-grid">
+      <aside class="sidebar">
+        <h3>管理菜单</h3>
+        <ul>
+          <li><a href="/admin">📊 仪表盘</a></li>
+          <li><a href="/admin/users" class="active">👥 用户管理</a></li>
+          <li><a href="/admin/posts">📝 帖子管理</a></li>
+          <li><a href="/admin/categories">📚 板块管理</a></li>
+          <li><a href="/admin/promo">🎁 宣传奖励</a></li>
+          <li><a href="/admin/bans">🔨 封禁管理</a></li>
+          <li><a href="/admin/redeem-codes">🎟️ 兑换码</a></li>
+        <li><a href="/admin/ads">📣 广告位管理</a></li>
+        <li><a href="/admin/settings">⚙️ 系统设置</a></li>
+          <li><a href="/">🏠 返回首页</a></li>
+        </ul>
+      </aside>
+
+      <main class="content">
+        <section class="panel">
+          <div class="panel-header">
+            <h1><%= title %></h1>
+            <span class="badge badge-user">共 <%= users.length %> 人</span>
+          </div>
+          <div class="panel-body">
+            <div class="search-row">
+              <input id="userSearch" type="text" placeholder="搜索用户名、昵称、邮箱或 ID">
+              <input id="userIdLookup" type="text" placeholder="直接输入用户 ID">
+              <button class="btn btn-primary" type="button" onclick="focusById()">快速定位</button>
+            </div>
+
+            <div class="filters">
+              <button class="chip is-active" data-filter="all" onclick="filterUsers('all')">全部</button>
+              <button class="chip" data-filter="admin" onclick="filterUsers('admin')">管理员</button>
+              <button class="chip" data-filter="user" onclick="filterUsers('user')">普通用户</button>
+              <button class="chip" data-filter="active" onclick="filterUsers('active')">正常</button>
+              <button class="chip" data-filter="banned" onclick="filterUsers('banned')">封禁</button>
+            </div>
+
+            <div class="list" id="userList">
+              <% users.forEach(user => { %>
+                <div class="user-card"
+                     data-user-id="<%= user.id %>"
+                      data-key="<%= [user.id, user.username, user.nickname || '', user.email || '', user.role || '', user.status || '', user.is_vip ? 'vip' : ''].join(' ').toLowerCase() %>"
+                     data-role="<%= user.role %>"
+                     data-status="<%= user.status %>"
+                     onclick="loadUserDetail(<%= user.id %>)">
+                  <div class="avatar">
+                    <% if (user.avatar) { %>
+                      <img src="<%= user.avatar %>" alt="头像">
+                    <% } else { %>
+                      <%= (user.nickname || user.username || 'U').charAt(0).toUpperCase() %>
+                    <% } %>
+                  </div>
+                  <div class="meta">
+                    <div class="name">
+                    <span><%= user.nickname || user.username %></span>
+                      <span class="badge <%= user.role === 'admin' ? 'badge-admin' : 'badge-user' %>"><%= user.role === 'admin' ? '管理员' : '用户' %></span>
+                    </div>
+                    <div class="sub">ID: <%= user.id %> · @<%= user.username %> · <%= user.email || '未填写邮箱' %></div>
+                  </div>
+                  <div class="tags">
+                    <span class="badge <%= user.status === 'active' ? 'badge-active' : (user.status === 'banned' ? 'badge-banned' : 'badge-inactive') %>">
+                      <%= user.status === 'active' ? '正常' : (user.status === 'banned' ? '小黑屋' : '禁用登录') %>
+                    </span>
+                    <% if (user.is_vip) { %>
+                      <span class="badge badge-user">VIP</span>
+                    <% } %>
+                    <span class="badge badge-user">Lv.<%= user.level || 0 %></span>
+                    <span class="badge badge-user"><%= user.exp || 0 %> 经验值</span>
+                    <span class="badge badge-user"><%= user.balance_points || 0 %> 充值积分</span>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel detail-card">
+          <div class="detail-hero">
+            <div class="detail-top">
+              <div class="detail-avatar" id="detailAvatar">?</div>
+              <div>
+                <div class="detail-name" id="detailName">请选择一个用户</div>
+                <div class="detail-sub" id="detailSub">这里会显示资料、密保、经验值与充值积分操作</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-body">
+            <div id="detailEmpty" class="empty">点击左侧用户卡片，或输入 ID 快速定位。</div>
+
+            <div id="detailContent" style="display:none;">
+              <div class="stats">
+                <div class="stat"><div class="stat-label">帖子</div><div class="stat-value" id="statPosts">0</div></div>
+                <div class="stat"><div class="stat-label">评论</div><div class="stat-value" id="statComments">0</div></div>
+                <div class="stat"><div class="stat-label">粉丝</div><div class="stat-value" id="statFollowers">0</div></div>
+                <div class="stat"><div class="stat-label">关注</div><div class="stat-value" id="statFollowing">0</div></div>
+              </div>
+
+              <div class="section">
+                <h3>资料信息</h3>
+                <div class="detail-kv">
+                  <div><strong>用户 ID</strong><span id="detailId">-</span></div>
+                  <div><strong>用户名</strong><span id="detailUsername">-</span></div>
+                  <div><strong>邮箱</strong><span id="detailEmail">-</span></div>
+                  <div><strong>昵称</strong><span id="detailNickname">-</span></div>
+                  <div><strong>角色</strong><span id="detailRole">-</span></div>
+                  <div><strong>状态</strong><span id="detailStatus">-</span></div>
+                  <div><strong>VIP 状态</strong><span id="detailVip">-</span></div>
+                  <div><strong>等级</strong><span id="detailLevel">-</span></div>
+                  <div><strong>经验值</strong><span id="detailExp">-</span></div>
+                  <div><strong>充值积分</strong><span id="detailBalancePoints">-</span></div>
+                  <div><strong>所在地</strong><span id="detailLocation">-</span></div>
+                  <div><strong>密保问题</strong><span id="detailSecurity">-</span></div>
+                  <div><strong>注册时间</strong><span id="detailCreated">-</span></div>
+                </div>
+              </div>
+
+              <div class="section">
+                <h3>限制状态</h3>
+                <div class="detail-kv">
+                  <div><strong>小黑屋</strong><span id="detailBanStatus">-</span></div>
+                  <div><strong>解禁时间</strong><span id="detailBanExpires">-</span></div>
+                  <div><strong>禁用登录</strong><span id="detailLoginDisabled">-</span></div>
+                  <div><strong>禁用原因</strong><span id="detailLoginDisabledReason">-</span></div>
+                  <div><strong>禁用时间</strong><span id="detailLoginDisabledAt">-</span></div>
+                  <div><strong>操作人</strong><span id="detailLoginDisabledBy">-</span></div>
+                </div>
+              </div>
+
+              <div class="section">
+                <h3>快捷操作</h3>
+                <div class="form">
+                  <div class="row">
+                    <input type="password" id="newPassword" placeholder="重置密码">
+                    <input type="text" id="newSecurityQuestion" placeholder="重置密保问题">
+                  </div>
+                  <div class="row">
+                    <input type="text" id="newSecurityAnswer" placeholder="重置密保答案">
+                    <input type="number" id="newExp" min="0" placeholder="设置经验值">
+                  </div>
+                  <input type="text" id="expReason" placeholder="经验值调整说明">
+                  <div class="row">
+                    <input type="number" id="newBalancePoints" min="0" placeholder="设置充值积分">
+                    <input type="text" id="balanceReason" placeholder="充值积分调整说明">
+                  </div>
+                  <textarea id="noticeContent" placeholder="单方面发送给该用户的通知内容"></textarea>
+                  <input type="text" id="noticeRelatedId" placeholder="关联 ID，可留空">
+                  <div class="row">
+                    <input type="number" id="blackroomDuration" min="0" step="1" placeholder="小黑屋时长（小时，0 = 永久）">
+                    <input type="text" id="blackroomReason" placeholder="小黑屋原因">
+                  </div>
+                  <input type="text" id="loginDisableReason" placeholder="禁用登录原因">
+                  <div class="action-grid">
+                    <button class="btn btn-primary" type="button" onclick="submitCredentialReset()">更新资料</button>
+                    <button class="btn btn-primary" type="button" onclick="submitPasswordReset()">重置密码</button>
+                    <button class="btn btn-primary" type="button" onclick="submitSecurityReset()">重置密保</button>
+                    <button class="btn btn-primary" type="button" onclick="submitExpUpdate()">设置经验值</button>
+                    <button class="btn btn-primary" type="button" onclick="submitBalanceUpdate()">设置充值积分</button>
+                    <button class="btn btn-primary" type="button" id="vipToggleBtn" onclick="toggleVipStatus()">设为VIP</button>
+                    <button class="btn btn-primary" type="button" onclick="submitNotice()">发送通知</button>
+                    <button class="btn btn-warning" type="button" onclick="applyBlackroom()">送入小黑屋</button>
+                    <button class="btn btn-secondary" type="button" onclick="clearBlackroom()">解除小黑屋</button>
+                    <button class="btn btn-warning" type="button" onclick="disableLogin()">禁用登录</button>
+                    <button class="btn btn-secondary" type="button" onclick="enableLogin()">恢复登录</button>
+                    <button class="btn btn-danger" type="button" onclick="deleteUser()">删除用户</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <h3>最近经验记录</h3>
+                <div class="log-list" id="expLogList"></div>
+              </div>
+
+              <div class="section">
+                <h3>最近充值积分记录</h3>
+                <div class="log-list" id="balanceLogList"></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <%- include('../footer') %>
+
+  <script>
+    const usersData = <%- JSON.stringify(users || []) %>;
+    let activeUserId = null;
+    let activeFilter = 'all';
+    let activeVip = false;
+    let activeUserName = '';
+
+    const searchEl = document.getElementById('userSearch');
+    const idLookupEl = document.getElementById('userIdLookup');
+
+    searchEl.addEventListener('input', applyFilters);
+
+    function normalize(v) {
+      return String(v || '').toLowerCase();
+    }
+
+    function applyFilters() {
+      const query = normalize(searchEl.value.trim());
+      document.querySelectorAll('.user-card').forEach(card => {
+        const matchText = !query || card.dataset.key.includes(query);
+        const matchFilter = activeFilter === 'all' || card.dataset.role === activeFilter || card.dataset.status === activeFilter;
+        card.style.display = matchText && matchFilter ? '' : 'none';
+      });
+    }
+
+    function filterUsers(filter) {
+      activeFilter = filter;
+      document.querySelectorAll('.chip').forEach(chip => chip.classList.toggle('is-active', chip.dataset.filter === filter));
+      applyFilters();
+    }
+
+    function focusById() {
+      const id = normalize(idLookupEl.value.trim());
+      if (!id) return;
+      const target = document.querySelector(`.user-card[data-user-id="${CSS.escape(id)}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        loadUserDetail(Number(id));
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[s]));
+    }
+
+    async function requestJson(url, options) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text || '{}');
+      } catch (err) {
+        throw new Error(text ? text.slice(0, 120) : `HTTP ${res.status}`);
+      }
+    }
+
+    function formatTime(value) {
+      if (!value) return '-';
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString('zh-CN');
+    }
+
+    function syncUserCard(user) {
+      const card = document.querySelector(`.user-card[data-user-id="${CSS.escape(String(user.id))}"]`);
+      if (!card) return;
+      card.dataset.role = user.role || '';
+      card.dataset.status = user.status || '';
+      card.dataset.key = [user.id, user.username, user.nickname || '', user.email || '', user.role || '', user.status || '', user.is_vip ? 'vip' : ''].join(' ').toLowerCase();
+
+      const meta = card.querySelector('.meta');
+      if (meta) {
+        const nameEl = meta.querySelector('.name span:first-child');
+        const subEl = meta.querySelector('.sub');
+        if (nameEl) nameEl.textContent = user.nickname || user.username || '用户';
+        if (subEl) subEl.textContent = `ID: ${user.id} · @${user.username || '-'} · ${user.email || '未填写邮箱'}`;
+      }
+
+      const tags = card.querySelector('.tags');
+      if (tags) {
+        tags.innerHTML = `
+          <span class="badge ${user.status === 'active' ? 'badge-active' : (user.status === 'banned' ? 'badge-banned' : 'badge-inactive')}">
+            ${user.status === 'active' ? '正常' : (user.status === 'banned' ? '小黑屋' : '禁用登录')}
+          </span>
+          ${user.is_vip ? '<span class="badge badge-user">VIP</span>' : ''}
+          <span class="badge badge-user">Lv.${Number(user.level || 0)}</span>
+          <span class="badge badge-user">${Number(user.exp || 0)} 经验值</span>
+          <span class="badge badge-user">${Number(user.balance_points || 0)} 充值积分</span>
+        `;
+      }
+    }
+
+    async function loadUserDetail(userId) {
+      activeUserId = userId;
+      document.querySelectorAll('.user-card').forEach(card => {
+        card.classList.toggle('is-active', Number(card.dataset.userId) === Number(userId));
+      });
+
+      document.getElementById('detailEmpty').style.display = 'none';
+      document.getElementById('detailContent').style.display = 'block';
+
+      try {
+        const data = await requestJson(`/api/admin/users/${userId}/detail`);
+        if (!data.success) {
+          alert(data.message || '加载失败');
+          return;
+        }
+
+        const user = data.user || {};
+        activeUserName = user.nickname || user.username || `用户${user.id || ''}`;
+        activeVip = Boolean(user.is_vip);
+        const stats = data.stats || {};
+        const restriction = data.restriction || {};
+        const activeBan = restriction.activeBan || null;
+        const loginDisabled = user.status === 'inactive';
+        document.getElementById('detailAvatar').innerHTML = user.avatar
+          ? `<img src="${escapeHtml(user.avatar)}" alt="头像">`
+          : escapeHtml((user.nickname || user.username || 'U').charAt(0).toUpperCase());
+        document.getElementById('detailName').textContent = user.nickname || user.username || '用户';
+        document.getElementById('detailSub').textContent = `ID: ${user.id} · @${user.username || '-'} · ${user.email || '-'}`;
+        document.getElementById('detailId').textContent = user.id || '-';
+        document.getElementById('detailUsername').textContent = user.username || '-';
+        document.getElementById('detailEmail').textContent = user.email || '-';
+        document.getElementById('detailNickname').textContent = user.nickname || '-';
+        document.getElementById('detailRole').textContent = user.role === 'admin' ? '管理员' : (user.role === 'moderator' ? '版主' : '用户');
+        document.getElementById('detailStatus').textContent = user.status === 'active' ? '正常' : (user.status === 'banned' ? '小黑屋' : '禁用登录');
+        document.getElementById('detailVip').textContent = user.is_vip ? 'VIP 会员' : '普通用户';
+        document.getElementById('vipToggleBtn').textContent = user.is_vip ? '取消VIP' : '设为VIP';
+        document.getElementById('detailLevel').textContent = `Lv.${user.level || 0}`;
+        document.getElementById('detailExp').textContent = `${user.exp || 0}`;
+        document.getElementById('detailBalancePoints').textContent = `${user.balance_points || 0}`;
+        document.getElementById('detailLocation').textContent = user.location || '-';
+        document.getElementById('detailSecurity').textContent = user.security_question || '未设置';
+        document.getElementById('detailCreated').textContent = user.created_at ? new Date(user.created_at).toLocaleString('zh-CN') : '-';
+        document.getElementById('detailBanStatus').textContent = activeBan
+          ? (activeBan.is_permanent ? `永久小黑屋 · ${activeBan.reason || '未说明'}` : `小黑屋中 · ${activeBan.reason || '未说明'}`)
+          : '未处于小黑屋';
+        document.getElementById('detailBanExpires').textContent = activeBan
+          ? (activeBan.is_permanent ? '永久有效' : formatTime(activeBan.expires_at))
+          : '-';
+        document.getElementById('detailLoginDisabled').textContent = loginDisabled ? '已禁用登录' : '正常';
+        document.getElementById('detailLoginDisabledReason').textContent = user.login_disabled_reason || '-';
+        document.getElementById('detailLoginDisabledAt').textContent = formatTime(user.login_disabled_at);
+        document.getElementById('detailLoginDisabledBy').textContent = user.login_disabled_by_name
+          ? `${user.login_disabled_by_name}（ID ${user.login_disabled_by}）`
+          : (user.login_disabled_by ? `管理员 ID ${user.login_disabled_by}` : '-');
+
+        document.getElementById('statPosts').textContent = stats.posts || 0;
+        document.getElementById('statComments').textContent = stats.comments || 0;
+        document.getElementById('statFollowers').textContent = stats.followers || 0;
+        document.getElementById('statFollowing').textContent = stats.following || 0;
+
+        document.getElementById('newExp').value = user.exp || 0;
+        document.getElementById('newBalancePoints').value = user.balance_points || 0;
+        document.getElementById('newSecurityQuestion').value = user.security_question || '';
+        document.getElementById('newSecurityAnswer').value = '';
+        document.getElementById('noticeContent').value = '';
+        document.getElementById('noticeRelatedId').value = '';
+        document.getElementById('expReason').value = '';
+        document.getElementById('balanceReason').value = '';
+        document.getElementById('blackroomDuration').value = activeBan && !activeBan.is_permanent ? Math.max(1, Math.round((new Date(activeBan.expires_at).getTime() - Date.now()) / 3600000)) : '';
+        document.getElementById('blackroomReason').value = activeBan ? (activeBan.reason || '') : '';
+        document.getElementById('loginDisableReason').value = user.login_disabled_reason || '';
+
+        syncUserCard(user);
+        renderExpLogs(data.expLogs || []);
+        renderBalanceLogs(data.balanceLogs || []);
+      } catch (err) {
+        alert('加载用户详情失败：' + err.message);
+      }
+    }
+
+    function renderExpLogs(logs) {
+      const el = document.getElementById('expLogList');
+      if (!logs.length) {
+        el.innerHTML = '<div class="log-item">暂无经验记录</div>';
+        return;
+      }
+
+      el.innerHTML = logs.map(log => `
+        <div class="log-item">
+          <strong>${escapeHtml(log.action || '-')}</strong>
+          <div style="margin-top:4px;">${Number(log.exp_change || 0) >= 0 ? '+' : ''}${Number(log.exp_change || 0)} 经验值 · ${escapeHtml(log.description || '')}</div>
+          <div style="margin-top:4px;color:#64748b;font-size:12px;">${log.created_at ? new Date(log.created_at).toLocaleString('zh-CN') : ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderBalanceLogs(logs) {
+      const el = document.getElementById('balanceLogList');
+      if (!logs.length) {
+        el.innerHTML = '<div class="log-item">暂无充值积分记录</div>';
+        return;
+      }
+
+      el.innerHTML = logs.map(log => `
+        <div class="log-item">
+          <strong>${escapeHtml(log.action || '-')}</strong>
+          <div style="margin-top:4px;">${Number(log.point_change || 0) >= 0 ? '+' : ''}${Number(log.point_change || 0)} 充值积分 · ${escapeHtml(log.description || '')}</div>
+          <div style="margin-top:4px;color:#64748b;font-size:12px;">${log.created_at ? new Date(log.created_at).toLocaleString('zh-CN') : ''}</div>
+        </div>
+      `).join('');
+    }
+
+    async function postJson(url, body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      });
+      return res.json();
+    }
+
+    async function deleteJson(url) {
+      const res = await fetch(url, { method: 'DELETE' });
+      return res.json();
+    }
+
+    async function submitPasswordReset() {
+      if (!activeUserId) return alert('请先选择一个用户');
+      const password = document.getElementById('newPassword').value.trim();
+      const data = await postJson(`/api/admin/users/${activeUserId}/reset-password`, { password });
+      alert(data.message || (data.success ? '操作成功' : '操作失败'));
+    }
+
+    async function submitSecurityReset() {
+      if (!activeUserId) return alert('请先选择一个用户');
+      const securityQuestion = document.getElementById('newSecurityQuestion').value.trim();
+      const securityAnswer = document.getElementById('newSecurityAnswer').value.trim();
+      const data = await postJson(`/api/admin/users/${activeUserId}/reset-security`, { securityQuestion, securityAnswer });
+      alert(data.message || (data.success ? '操作成功' : '操作失败'));
+      if (data.success) loadUserDetail(activeUserId);
+    }
+
+    async function submitExpUpdate() {
+      if (!activeUserId) return alert('请先选择一个用户');
+      const exp = document.getElementById('newExp').value;
+      const reason = document.getElementById('expReason').value.trim();
+      const data = await postJson(`/api/admin/users/${activeUserId}/set-exp`, { exp, reason });
+      alert(data.message || (data.success ? '操作成功' : '操作失败'));
+      if (data.success) loadUserDetail(activeUserId);
+    }
+
+    async function submitBalanceUpdate() {
+      if (!activeUserId) return alert('请先选择一个用户');
+      const balance_points = document.getElementById('newBalancePoints').value;
+      const reason = document.getElementById('balanceReason').value.trim();
+      const data = await postJson(`/api/admin/users/${activeUserId}/set-balance-points`, { balance_points, reason });
+      alert(data.message || (data.success ? '操作成功' : '操作失败'));
+      if (data.success) loadUserDetail(activeUserId);
+    }
+
+    async function toggleVipStatus() {
+      if (!activeUserId) return alert('请先选择一个用户');
+      const nextVip = !activeVip;
+      const data = await postJson(`/api/admin/users/${activeUserId}/set-vip`, { is_vip: nextVip });
+      alert(data.message || (data.success ? '操作成功' : '操作失败'));
+      if (data.success) loadUserDetail(activeUserId);
+    }
+
+    async function submitNotice() {
+      if (!activeUserId) return alert('请先选择一个用户');
+      const content = document.getElementById('noticeContent').value.trim();
+      const relatedId = document.getElementById('noticeRelatedId').value.trim();
+      const data = await postJson(`/api/admin/users/${activeUserId}/notify`, { content, relatedId: relatedId || null });
+      alert(data.message || (data.success ? '操作成功' : '操作失败'));
+      if (data.success) document.getElementById('noticeContent').value = '';
+    }
+
+    async function applyBlackroom() {
+      if (!activeUserId) return alert('请先选择一个用户');
+      const duration = document.getElementById('blackroomDuration').value;
+      const reason = document.getElementById('blackroomReason').value.trim();
+      const data = await postJson(`/api/admin/ban-user/${activeUserId}`, { duration, reason });
+      alert(data.message || (data.success ? '操作成功' : '操作失败'));
+      if (data.success) loadUserDetail(activeUserId);
+    }
+
+    async function clearBlackroom() {
+      if (!activeUserId) return alert('请先选择一个用户');
+      if (!confirm(`确定解除 ${activeUserName || '该用户'} 的小黑屋限制？`)) return;
+      const data = await postJson(`/api/admin/unban-user/${activeUserId}`, {});
+      alert(data.message || (data.success ? '操作成功' : '操作失败'));
+      if (data.success) loadUserDetail(activeUserId);
+    }
+
+    async function disableLogin() {
+      if (!activeUserId) return alert('请先选择一个用户');
+      const reason = document.getElementById('loginDisableReason').value.trim();
+      const data = await postJson(`/api/admin/users/${activeUserId}/disable-login`, { reason });
+      alert(data.message || (data.success ? '操作成功' : '操作失败'));
+      if (data.success) loadUserDetail(activeUserId);
+    }
+
+    async function enableLogin() {
+      if (!activeUserId) return alert('请先选择一个用户');
+      if (!confirm(`确定恢复 ${activeUserName || '该用户'} 的登录权限？`)) return;
+      const data = await postJson(`/api/admin/users/${activeUserId}/enable-login`, {});
+      alert(data.message || (data.success ? '操作成功' : '操作失败'));
+      if (data.success) loadUserDetail(activeUserId);
+    }
+
+    async function deleteUser() {
+      if (!activeUserId) return alert('请先选择一个用户');
+      if (!confirm(`确定彻底删除 ${activeUserName || '该用户'}？此操作会清理相关帖子、评论、消息和通知，无法恢复。`)) return;
+      const data = await deleteJson(`/api/admin/users/${activeUserId}`);
+      alert(data.message || (data.success ? '操作成功' : '操作失败'));
+      if (data.success) {
+        window.location.reload();
+      }
+    }
+
+    async function submitCredentialReset() {
+      if (!activeUserId) return alert('请先选择一个用户');
+      const password = document.getElementById('newPassword').value.trim();
+      const securityQuestion = document.getElementById('newSecurityQuestion').value.trim();
+      const securityAnswer = document.getElementById('newSecurityAnswer').value.trim();
+      const data = await postJson(`/api/admin/users/${activeUserId}/reset-credentials`, { password, securityQuestion, securityAnswer });
+      alert(data.message || (data.success ? '操作成功' : '操作失败'));
+      if (data.success) loadUserDetail(activeUserId);
+    }
+
+    if (usersData.length > 0) {
+      loadUserDetail(usersData[0].id);
+    }
+  </script>
+</body>
+</html>

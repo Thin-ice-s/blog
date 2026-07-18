@@ -1,0 +1,56 @@
+<!-- views/about.ejs -->
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <% const aboutSite = typeof site !== 'undefined' && site && site.name ? site : { name: '论坛社区' }; %>
+  <%- include('nav') %>
+
+  <div class="full-width-container">
+      <div class="page-header">
+        <h1><%= title %></h1>
+      </div>
+
+      <div class="card">
+        <h3>关于论坛</h3>
+        <p style="color:#666; line-height:1.8; margin:15px 0;">
+          欢迎来到 <%= aboutSite.name %>！这里是一个开放、友好、充满活力的技术交流平台。我们致力于为开发者、学生和技术爱好者提供一个分享知识、交流想法、解决问题的地方。
+        </p>
+
+        <h3 style="margin-top:30px;">我们的使命</h3>
+        <p style="color:#666; line-height:1.8; margin:15px 0;">
+          促进技术交流，建立互助社区，让每个人都能在这里学到新知识、找到志同道合的朋友。
+        </p>
+
+        <h3 style="margin-top:30px;">社区规则</h3>
+        <ul style="color:#666; line-height:1.8; margin:15px 0; margin-left:20px;">
+          <li>尊重他人：在交流中保持礼貌和尊重</li>
+          <li>发布优质内容：避免发布无意义、广告或垃圾信息</li>
+          <li>保护隐私：不分享个人隐私信息</li>
+          <li>遵守法律：不发布违法违规内容</li>
+          <li>友好互助：互相帮助，共同进步</li>
+        </ul>
+
+        <h3 style="margin-top:30px;">联系我们</h3>
+        <div style="background-color:#f5f5f5; padding:20px; border-radius:8px; margin-top:15px;">
+          <p style="margin:10px 0;"><strong>邮箱：</strong> support@forum.com</p>
+          <p style="margin:10px 0;"><strong>电话：</strong> 400-123-4567</p>
+          <p style="margin:10px 0;"><strong>地址：</strong> 中国</p>
+        </div>
+
+        <h3 style="margin-top:30px;">加入我们</h3>
+        <p style="color:#666; line-height:1.8; margin:15px 0;">
+          现在就 <a href="/register" style="color:#667eea; font-weight:600;">注册</a> 加入我们的社区吧！
+        </p>
+      </div>
+    </div>
+
+  <%- include('footer') %>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title %></title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .log-table { width:100%;border-collapse:collapse; }
+  .log-table th,.log-table td { border:1px solid #eee;padding:12px;text-align:left;font-size:14px; }
+  .log-table th { background:#f5f5f5;font-weight:600; }
+  .log-positive { color:#4caf50;font-weight:600; }
+  .log-negative { color:#ff6b6b;font-weight:600; }
+  .empty { text-align:center;padding:60px 20px;color:#999; }
+</style>
+</head>
+<body>
+<%- include('../../../views/nav') %>
+<div class="full-width-container">
+  <h1 style="font-size:28px;color:#333;margin-bottom:20px;">⭐ 经验值流水</h1>
+  <% if (logs && logs.length > 0) { %>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table class="log-table">
+        <thead><tr><th>时间</th><th>行为</th><th>变动</th><th>描述</th></tr></thead>
+        <tbody>
+          <% logs.forEach(function(l) { %>
+            <tr>
+              <td style="color:#999;font-size:13px;"><%= new Date(l.created_at).toLocaleString('zh-CN') %></td>
+              <td><%= l.action %></td>
+              <td class="<%= l.exp_change >= 0 ? 'log-positive' : 'log-negative' %>"><%= l.exp_change >= 0 ? '+' : '' %><%= l.exp_change %></td>
+              <td style="color:#666;"><%= l.description || '' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty">
+      <div style="font-size:64px;margin-bottom:16px;">📊</div>
+      <p>暂无积分记录</p>
+    </div>
+  <% } %>
+</div>
+<%- include('../../../views/footer') %>
+</body>
+</html>

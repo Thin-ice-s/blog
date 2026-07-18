@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户协议与隐私政策</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .tos-container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 32px 20px 44px;
+  }
+  .tos-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 34px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  .tos-hero {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 26px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .tos-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(102, 126, 234, 0.1);
+    color: #4f46e5;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .tos-hero h1 {
+    font-size: 30px;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0;
+  }
+  .tos-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    color: #64748b;
+    font-size: 13px;
+  }
+  .tos-summary {
+    color: #475569;
+    line-height: 1.8;
+    max-width: 860px;
+    font-size: 15px;
+  }
+  .tos-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0 30px;
+  }
+  .tos-nav a {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid #dbe3f2;
+    color: #334155;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    background: #fff;
+    transition: border-color 0.2s, color 0.2s, background 0.2s, transform 0.2s;
+  }
+  .tos-nav a:hover {
+    border-color: #667eea;
+    color: #4f46e5;
+    background: #f8fbff;
+    transform: translateY(-1px);
+  }
+  .tos-section {
+    margin-top: 28px;
+    scroll-margin-top: 90px;
+  }
+  .tos-section h2 {
+    font-size: 22px;
+    color: #111827;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eef2f7;
+  }
+  .tos-section h3 {
+    font-size: 16px;
+    color: #1f2937;
+    margin: 18px 0 8px;
+  }
+  .tos-section p,
+  .tos-section li {
+    font-size: 14px;
+    line-height: 1.9;
+    color: #475569;
+  }
+  .tos-section ul,
+  .tos-section ol {
+    padding-left: 20px;
+    margin: 10px 0 14px;
+  }
+  .tos-section li {
+    margin-bottom: 8px;
+  }
+  .tos-note {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .tos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .tos-panel {
+    padding: 16px 18px;
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  }
+  .tos-panel h3 {
+    margin-top: 0;
+  }
+  .tos-panel p {
+    margin-bottom: 0;
+  }
+  @media (max-width: 768px) {
+    .tos-container {
+      padding: 20px 14px 32px;
+    }
+    .tos-card {
+      padding: 22px 18px;
+    }
+    .tos-hero h1 {
+      font-size: 24px;
+    }
+    .tos-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<%- include('nav') %>
+
+<div class="tos-container">
+  <div class="tos-card">
+    <div class="tos-hero">
+      <div class="tos-kicker">服务条款说明</div>
+      <h1>用户协议与隐私政策</h1>
+      <div class="tos-meta">
+        <span>适用范围：论坛社区全部用户</span>
+        <span>最后更新：2026-06-28</span>
+        <span>版本：V1.0</span>
+      </div>
+      <p class="tos-summary">
+        本页面将《用户协议》和《隐私政策》分开说明。前半部分说明你在本站注册、发布、互动和使用服务时应遵守的规则；
+        后半部分说明我们会收集哪些信息、如何使用、如何保护以及你拥有哪些控制权。
+      </p>
+    </div>
+
+    <div class="tos-nav" aria-label="页面目录">
+      <a href="#agreement">用户协议</a>
+      <a href="#agreement-1">1. 协议适用</a>
+      <a href="#agreement-2">2. 账号与注册</a>
+      <a href="#agreement-3">3. 内容与行为规范</a>
+      <a href="#agreement-4">4. 版权与授权</a>
+      <a href="#agreement-5">5. 服务变更</a>
+      <a href="#privacy">隐私政策</a>
+    </div>
+
+    <section class="tos-section" id="agreement">
+      <h2>一、用户协议</h2>
+      <p>欢迎使用本论坛社区。注册、登录或以任何方式访问本站，即表示你已阅读、理解并同意本协议全部内容。
+        如果你不同意其中任何条款，请立即停止使用本站服务。</p>
+
+      <div class="tos-grid">
+        <div class="tos-panel">
+          <h3>协议的性质</h3>
+          <p>本协议用于约束你与本站之间的使用关系，适用于浏览、发帖、评论、收藏、关注、私信、举报以及所有由本站提供的功能。</p>
+        </div>
+        <div class="tos-panel">
+          <h3>适用规则</h3>
+          <p>除本协议外，页面中展示的通知、活动规则、管理公告、功能说明和补充条款，也构成本站服务的一部分。</p>
+        </div>
+      </div>
+
+      <h3 id="agreement-1">1. 协议适用</h3>
+      <ul>
+        <li>本协议适用于所有访问本站的用户，包括未注册访客、注册用户、普通用户和管理员。</li>
+        <li>本站可根据业务调整页面内容、功能结构、权限规则和服务方式，相关调整在发布后生效。</li>
+        <li>你使用本站服务，即表示接受当时有效的协议版本与站内规则。</li>
+      </ul>
+
+      <h3 id="agreement-2">2. 账号与注册</h3>
+      <ul>
+        <li>你应提供真实、准确、完整且可联系到你的注册信息，尤其是邮箱地址。</li>
+        <li>用户名和邮箱必须唯一。若信息已被占用，系统会返回具体冲突原因，便于你修改或找回原账号。</li>
+        <li>你应妥善保管账号、密码、验证码、密保问题与密保答案，因你自身保管不当造成的风险由你自行承担。</li>
+        <li>你不得以批量注册、虚假身份、冒用他人信息等方式绕过系统规则。</li>
+        <li>如账号存在异常登录、恶意操作、违规内容或安全风险，本站可在必要时采取限制、冻结、封禁等措施。</li>
+      </ul>
+
+      <h3 id="agreement-3">3. 内容与行为规范</h3>
+      <p>你在本站发布、上传、编辑或分享的内容，应符合中国法律法规及本站规则，不得包含以下情形：</p>
+      <ul>
+        <li>违法违规、欺诈、侵权、虚假宣传或误导性信息。</li>
+        <li>侮辱、诽谤、骚扰、威胁、歧视、仇恨或人身攻击。</li>
+        <li>垃圾广告、恶意引流、刷屏、重复灌水、诱导点击或批量营销。</li>
+        <li>木马、病毒、钓鱼链接、恶意脚本、外挂程序或任何破坏平台安全的内容。</li>
+        <li>盗用他人账号、内容、头像、商标或其他受保护权益的行为。</li>
+        <li>买卖账号、转让权限、倒卖资源、违规交易或试图绕过审核/限制机制。</li>
+      </ul>
+      <p>本站有权基于内容安全、社区秩序和法律合规要求，对违规内容进行删除、屏蔽、限流、驳回审核或追加其他处理。</p>
+
+      <h3 id="agreement-4">4. 内容权利与授权</h3>
+      <ul>
+        <li>你对自己原创发布的内容保留相应权利，但应保证你拥有发布该内容所需的合法授权。</li>
+        <li>你同意授予本站一项非独占、全球范围、免费、可再许可的使用许可，用于展示、传播、缓存、存储、排版、分发和维护服务。</li>
+        <li>如果你的内容被第三方投诉侵权，本站可依据投诉、证据和法律要求先行处理。</li>
+      </ul>
+
+      <h3 id="agreement-5">5. 服务变更、暂停与终止</h3>
+      <ul>
+        <li>本站可能因维护、升级、故障、合规审查或其他必要原因临时中断部分或全部服务。</li>
+        <li>本站可根据运营需要调整、增加、下线或重命名功能模块，不承担因该等调整产生的间接损失。</li>
+        <li>若你严重违反协议、法律法规或站内规则，本站可采取警告、限制功能、删除内容、冻结账号、封禁账号等措施。</li>
+      </ul>
+
+      <div class="tos-note">
+        如果你需要找回原账号、修改注册邮箱、重置密保问题或确认账号占用情况，可以前往
+        <a href="/account-recovery">账号恢复中心</a>。
+      </div>
+    </section>
+
+    <section class="tos-section" id="privacy">
+      <h2>二、隐私政策</h2>
+      <p>本站重视你的隐私与个人信息保护。我们会在提供注册、登录、发帖、评论、私信、通知、账号找回、审核和管理等功能时，
+        按照“最小必要、合理使用、明确目的”的原则收集和处理信息。</p>
+
+      <div class="tos-grid">
+        <div class="tos-panel">
+          <h3>我们收集什么</h3>
+          <p>包括注册信息、账号资料、互动记录、设备和日志信息，以及为实现功能所必须的验证记录。</p>
+        </div>
+        <div class="tos-panel">
+          <h3>我们怎么用</h3>
+          <p>主要用于账号创建、身份验证、消息通知、内容展示、风控审查、账号恢复和站点运营分析。</p>
+        </div>
+      </div>
+
+      <h3>1. 信息收集范围</h3>
+      <ul>
+        <li><strong>注册信息：</strong>用户名、邮箱、密码、密保问题、密保答案、验证码验证记录。</li>
+        <li><strong>资料信息：</strong>昵称、头像、简介、所在地、隐私设置等你主动填写的资料。</li>
+        <li><strong>互动信息：</strong>发帖、评论、点赞、收藏、关注、私信、通知、举报、审核申请等记录。</li>
+        <li><strong>设备与日志信息：</strong>IP 地址、浏览器类型、访问时间、访问路径、错误日志、会话信息等。</li>
+      </ul>
+
+      <h3>2. 信息使用目的</h3>
+      <ul>
+        <li>用于创建和管理账号、发送邮箱验证码、校验身份和支持账号恢复。</li>
+        <li>用于展示内容、维护消息通知、执行关注/收藏/私信等社交功能。</li>
+        <li>用于内容审核、反作弊、风控排查、异常登录识别和平台安全维护。</li>
+        <li>用于统计站点运行情况、优化功能体验和排查故障。</li>
+      </ul>
+
+      <h3>3. 信息共享与披露</h3>
+      <ul>
+        <li>本站不会向无关第三方出售你的个人信息。</li>
+        <li>为实现服务功能，部分必要信息可能会在站内向其他用户展示，例如头像、昵称、帖子内容和评论内容。</li>
+        <li>在你主动发起私信、关注、收藏或公开发布内容时，对应信息会按功能规则展示给相关用户。</li>
+        <li>如法律法规、司法机关、监管要求或平台安全需要，本站可依法提供必要信息。</li>
+      </ul>
+
+      <h3>4. 信息存储与安全</h3>
+      <ul>
+        <li>本站会在实现功能所需的期限内保存信息，并在法律允许范围内进行最短必要保留。</li>
+        <li>我们会采用访问控制、权限校验、日志审计和其他合理技术措施保护数据安全。</li>
+        <li>尽管我们会尽力保护你的信息，但互联网环境不存在绝对安全，请你自行保护账号密码与验证码。</li>
+      </ul>
+
+      <h3>5. Cookie 与会话</h3>
+      <ul>
+        <li>本站使用 session Cookie 维持登录状态和基础会话能力。</li>
+        <li>Cookie 仅用于完成登录、记忆会话和必要的站点功能，不会被用于与你无关的目的。</li>
+      </ul>
+
+      <h3>6. 你的权利</h3>
+      <ul>
+        <li>你可以在个人设置中修改昵称、邮箱、简介、所在地和部分隐私选项。</li>
+        <li>你可以通过账号恢复流程找回账号或更正账号绑定信息。</li>
+        <li>如你希望查询、复制、更正、删除或限制处理你的个人信息，可以联系管理员处理。</li>
+      </ul>
+
+      <h3>7. 未成年人保护</h3>
+      <ul>
+        <li>若你为未成年人，应在监护人指导下使用本站服务。</li>
+        <li>如我们发现未成年人信息处理存在不当情形，会在合理范围内优先采取保护措施。</li>
+      </ul>
+
+      <h3>8. 政策更新与联系</h3>
+      <ul>
+        <li>本站可能根据业务变化、法律要求或产品调整更新本隐私政策。</li>
+        <li>更新后的内容将在页面发布后生效，并以页面展示版本为准。</li>
+        <li>如你对协议或隐私政策有疑问，可以联系管理员或通过站内帮助中心反馈。</li>
+      </ul>
+    </section>
+
+    <div class="tos-note">
+      本页面为论坛社区的通用规则说明。若后续站点引入新的功能、会员体系、付费服务或第三方集成，相关条款会同步补充到本页面或以独立规则页形式说明。
+    </div>
+  </div>
+</div>
+
+<%- include('footer') %>
+</body>
+</html>

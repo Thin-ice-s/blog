@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title %></title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .request-list { margin-top: 20px; }
+  .request-item { display: flex; align-items: center; gap: 16px; padding: 20px; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 12px; }
+  .req-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: 700; flex-shrink: 0; }
+  .req-info { flex: 1; }
+  .req-name { font-weight: 600; font-size: 15px; color: #333; }
+  .req-meta { font-size: 12px; color: #999; }
+  .empty-state { text-align: center; padding: 80px 20px; color: #999; }
+</style>
+</head>
+<body>
+<%- include('../../../views/nav') %>
+<div class="full-width-container">
+  <div style="margin-bottom:24px;">
+    <a href="/friends" style="color:#667eea;text-decoration:none;font-size:14px;">← 返回好友列表</a>
+  </div>
+  <h1 style="font-size:28px;color:#333;margin-bottom:24px;">👥 好友请求</h1>
+
+  <% if (pending && pending.length > 0) { %>
+    <div class="request-list">
+      <% pending.forEach(function(r) { %>
+        <div class="request-item">
+          <div class="req-avatar"><%= (r.nickname || r.username).charAt(0).toUpperCase() %></div>
+          <div class="req-info">
+            <div class="req-name"><%= r.nickname || r.username %></div>
+            <div class="req-meta">@<%= r.username %> · Lv.<%= r.level %> · <%= new Date(r.created_at).toLocaleString('zh-CN') %></div>
+          </div>
+          <button class="btn btn-primary btn-small" onclick="handleRequest(<%= r.id %>, 'accept')">接受</button>
+          <button class="btn btn-secondary btn-small" onclick="handleRequest(<%= r.id %>, 'reject')">拒绝</button>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <div style="font-size:64px;margin-bottom:16px;">😊</div>
+      <p>暂无好友请求</p>
+    </div>
+  <% } %>
+</div>
+
+<script>
+async function handleRequest(id, action) {
+  const res = await fetch('/api/friends/' + action + '/' + id, { method: 'POST' });
+  const data = await res.json();
+  if (data.success) window.location.reload();
+  else alert(data.message || '操作失败');
+}
+</script>
+
+<%- include('../../../views/footer') %>
+</body>
+</html>

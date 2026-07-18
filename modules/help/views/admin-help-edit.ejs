@@ -1,0 +1,190 @@
+<!-- modules/help/views/admin-help-edit.ejs -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - <%= site.name %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .admin-wrapper {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .admin-sidebar {
+      background: white; padding: 20px; border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      height: fit-content; position: sticky; top: 90px;
+    }
+    .admin-sidebar h3 {
+      margin: 0 0 20px 0; font-size: 18px; color: #333;
+      border-bottom: 2px solid #667eea; padding-bottom: 10px;
+    }
+    .admin-sidebar-menu { list-style: none; padding: 0; margin: 0; }
+    .admin-sidebar-menu li { margin: 0; }
+    .admin-sidebar-menu a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 15px; color: #333; text-decoration: none;
+      border-radius: 6px; transition: all 0.3s; font-size: 14px;
+    }
+    .admin-sidebar-menu a:hover { background: #f5f5f5; color: #667eea; }
+    .admin-sidebar-menu a.active { background: #667eea; color: white; }
+    .admin-content { display: flex; flex-direction: column; gap: 20px; }
+    .admin-header {
+      background: white; padding: 20px; border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .admin-header h1 { margin: 0; font-size: 28px; color: #333; }
+    .form-card {
+      background: white; border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 30px;
+    }
+    .form-group { margin-bottom: 24px; }
+    .form-group label {
+      display: block; margin-bottom: 8px;
+      font-weight: 600; color: #333; font-size: 15px;
+    }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 12px 15px;
+      border: 1px solid #ddd; border-radius: 6px;
+      font-size: 15px; font-family: inherit;
+      transition: all 0.3s; box-sizing: border-box;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none; border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+    }
+    .form-group textarea { min-height: 400px; resize: vertical; }
+    .form-group .help-text { font-size: 12px; color: #999; margin-top: 5px; }
+    .form-actions {
+      display: flex; gap: 12px; align-items: center; padding-top: 10px;
+    }
+    .btn-save {
+      background: #667eea; color: white; padding: 12px 32px;
+      border: none; border-radius: 6px; font-weight: 600;
+      cursor: pointer; font-size: 16px; transition: all 0.3s;
+    }
+    .btn-save:hover { background: #5568d3; transform: translateY(-2px); }
+    .btn-save:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+    .btn-cancel {
+      background: transparent; color: #666; padding: 12px 24px;
+      border: 1px solid #ddd; border-radius: 6px; font-weight: 500;
+      cursor: pointer; text-decoration: none; font-size: 14px;
+      transition: all 0.3s; display: inline-block; text-align: center;
+    }
+    .btn-cancel:hover { background: #f5f5f5; }
+    .alert {
+      padding: 15px 20px; border-radius: 6px; margin-bottom: 20px;
+      display: none;
+    }
+    .alert-success { background: #e0ffe0; color: #388e3c; border: 1px solid #99ff99; display: block; }
+    .alert-error { background: #ffe0e0; color: #d32f2f; border: 1px solid #ff9999; display: block; }
+    .sort-input { width: 100px !important; }
+    @media (max-width: 1024px) {
+      .admin-wrapper { grid-template-columns: 1fr; }
+      .admin-sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <%- include('../../../views/nav') %>
+
+  <div class="admin-wrapper">
+    <aside class="admin-sidebar">
+      <h3>帮助中心后台</h3>
+      <ul class="admin-sidebar-menu">
+        <li><a href="/admin">🏠 仪表盘</a></li>
+        <li><a href="/admin/users">👥 用户管理</a></li>
+        <li><a href="/admin/posts">📝 帖子管理</a></li>
+        <li><a href="/admin/categories">📂 分类管理</a></li>
+        <li><a href="/admin/help" class="active">❓ 帮助中心</a></li>
+        <li><a href="/admin/settings">⚙️ 系统设置</a></li>
+        <li><a href="/">🌐 返回前台</a></li>
+      </ul>
+    </aside>
+
+    <main class="admin-content">
+      <div class="admin-header">
+        <h1><%= title %></h1>
+      </div>
+
+      <div class="form-card">
+        <div id="alert" class="alert"></div>
+
+        <input type="hidden" id="articleId" value="<%= article.id %>">
+
+        <div class="form-group">
+          <label for="title">标题</label>
+          <input type="text" id="title" placeholder="请输入帮助文章标题" value="<%= article.title %>">
+        </div>
+
+        <div class="form-group">
+          <label for="sortOrder">排序权重</label>
+          <input type="number" id="sortOrder" class="sort-input" value="<%= article.sort_order %>" min="0">
+          <div class="help-text">数值越小越靠前</div>
+        </div>
+
+        <div class="form-group">
+          <label for="content">内容，支持 HTML</label>
+          <textarea id="content" placeholder="请输入帮助文章内容，支持 HTML 标签..."><%= article.content %></textarea>
+          <div class="help-text">建议使用 HTML 标签和标题层级，例如 &lt;h3&gt;、&lt;p&gt;、&lt;ul&gt;、&lt;code&gt;</div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-save" id="saveBtn" onclick="saveArticle()">💾 保存</button>
+          <a href="/admin/help" class="btn-cancel">取消</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    async function saveArticle() {
+      const id = document.getElementById('articleId').value;
+      const title = document.getElementById('title').value.trim();
+      const content = document.getElementById('content').value;
+      const sort_order = document.getElementById('sortOrder').value;
+
+      if (!title) {
+        showAlert('标题不能为空', 'error');
+        return;
+      }
+
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = '保存中...';
+
+      try {
+        const res = await fetch('/api/admin/help', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id ? parseInt(id) : 0, title, content, sort_order })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showAlert('保存成功', 'success');
+          setTimeout(() => { window.location.href = '/admin/help'; }, 1000);
+        } else {
+          showAlert(data.message || '保存失败', 'error');
+        }
+      } catch (err) {
+        showAlert('保存失败: ' + err.message, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '保存';
+      }
+    }
+
+    function showAlert(msg, type) {
+      const el = document.getElementById('alert');
+      el.className = 'alert alert-' + type;
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

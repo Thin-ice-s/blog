@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .admin-wrapper {
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+      padding: 24px;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      box-sizing: border-box;
+      min-height: calc(100vh - 72px);
+    }
+
+    .admin-sidebar {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      position: sticky;
+      top: 92px;
+      width: auto;
+      max-height: calc(100vh - 116px);
+      overflow: auto;
+      z-index: 20;
+    }
+
+    .admin-sidebar h3 {
+      margin: 0 0 20px 0;
+      font-size: 18px;
+      color: #333;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 10px;
+    }
+
+    .admin-sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .admin-sidebar-menu li {
+      margin: 0;
+    }
+
+    .admin-sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 15px;
+      color: #333;
+      text-decoration: none;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+
+    .admin-sidebar-menu a:hover {
+      background-color: #f5f5f5;
+      color: #667eea;
+    }
+
+    .admin-sidebar-menu a.active {
+      background-color: #667eea;
+      color: white;
+    }
+
+    .admin-content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+      margin-left: 0;
+      width: 100%;
+    }
+
+    .admin-header {
+      background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+      padding: 22px 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(102, 126, 234, 0.08);
+    }
+
+    .admin-header h1 {
+      margin: 0 0 8px 0;
+      font-size: 30px;
+      color: #111827;
+    }
+
+    .admin-header p {
+      margin: 0;
+      color: #64748b;
+      line-height: 1.7;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(102, 126, 234, 0.08);
+      padding: 22px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .panel-head h2 {
+      margin: 0 0 8px 0;
+      font-size: 20px;
+      color: #111827;
+    }
+
+    .panel-head p {
+      margin: 0;
+      color: #64748b;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #334155;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .switch input {
+      width: 18px;
+      height: 18px;
+    }
+
+    .group-title {
+      margin: 0 0 14px 0;
+      font-size: 18px;
+      color: #111827;
+    }
+
+    .group-grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .placement-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .placement-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .placement-head h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      color: #111827;
+    }
+
+    .placement-head p {
+      margin: 0;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .placement-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      flex-shrink: 0;
+    }
+
+    .placement-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 12px;
+      border: 1px solid #dbe3f2;
+      border-radius: 12px;
+      font-size: 14px;
+      color: #111827;
+      background: #fff;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+    }
+
+    .preview {
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .preview-media {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      background: linear-gradient(135deg, rgba(102,126,234,0.18), rgba(118,75,162,0.16));
+    }
+
+    .preview-placeholder {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-weight: 700;
+      background: linear-gradient(135deg, rgba(102,126,234,0.08), rgba(15,23,42,0.02));
+    }
+
+    .preview-body {
+      padding: 12px 14px 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .preview-title {
+      margin: 0 0 4px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .preview-desc {
+      margin: 0;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.7;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: white;
+      border-radius: 16px;
+      padding: 18px 22px;
+      border: 1px solid rgba(102, 126, 234, 0.08);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, #667eea 0%, #4f46e5 100%);
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 15px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 10px 24px rgba(102, 126, 234, 0.24);
+    }
+
+    .btn-save:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(102, 126, 234, 0.28);
+    }
+
+    .btn-save:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .status {
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .status.success { color: #15803d; }
+    .status.error { color: #b91c1c; }
+
+    @media (max-width: 1024px) {
+      .admin-wrapper {
+        grid-template-columns: 1fr;
+      }
+
+      .admin-sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        max-height: none;
+      }
+
+      .admin-content {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .group-grid,
+      .placement-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .admin-wrapper {
+        padding: 12px;
+      }
+
+      .panel,
+      .actions {
+        padding: 16px;
+      }
+
+      .admin-header {
+        padding: 16px;
+      }
+
+      .admin-header h1 {
+        font-size: 24px;
+      }
+
+      .panel-head,
+      .placement-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .switch,
+      .placement-status {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .group-grid {
+        gap: 12px;
+      }
+
+      .placement-card {
+        padding: 16px;
+        gap: 14px;
+      }
+
+      .placement-grid {
+        gap: 10px;
+      }
+
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+
+      .btn-save {
+        width: 100%;
+        min-height: 44px;
+      }
+
+      .status {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('../nav') %>
+
+  <div class="admin-wrapper">
+    <aside class="admin-sidebar">
+      <h3>⚙️ 管理菜单</h3>
+      <ul class="admin-sidebar-menu">
+        <li><a href="/admin">📊 仪表盘</a></li>
+        <li><a href="/admin/users">👥 用户管理</a></li>
+        <li><a href="/admin/posts">📝 帖子管理</a></li>
+        <li><a href="/admin/categories">🏷️ 板块管理</a></li>
+        <li><a href="/admin/promo">🎁 宣传奖励</a></li>
+        <li><a href="/admin/redeem-codes">🎫 兑换码</a></li>
+        <li><a href="/admin/ads" class="active">📣 广告位管理</a></li>
+        <li><a href="/admin/settings">⚙️ 系统设置</a></li>
+        <li><a href="/">🏠 返回首页</a></li>
+      </ul>
+    </aside>
+
+    <main class="admin-content">
+      <div class="admin-header">
+        <h1><%= title %></h1>
+        <p>每个页面位置都可以单独配置。这里保存的是站点级广告位，不再和系统设置混在一起。</p>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>广告总开关</h2>
+            <p>关闭后前台所有广告位都不会渲染，但配置会保留。</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="adFeatureEnabled">
+            <span>启用广告位</span>
+          </label>
+        </div>
+      </section>
+
+      <% const placementByKey = {};
+         (adPlacementDefinitions || []).forEach(function(item) {
+           placementByKey[item.key] = item;
+         });
+         const placementGroups = [
+           { title: '首页', keys: ['home_left', 'home_right'] },
+           { title: '热榜页', keys: ['hot_sidebar_top', 'hot_sidebar_bottom'] },
+           { title: '分类页', keys: ['categories_top', 'categories_sidebar'] },
+           { title: '帖子详情页', keys: ['post_sidebar_top', 'post_sidebar_bottom'] }
+         ];
+      %>
+
+      <% placementGroups.forEach(function(group) { %>
+        <section class="panel">
+          <h2 class="group-title"><%= group.title %></h2>
+          <div class="group-grid">
+            <% group.keys.forEach(function(key) {
+              const def = placementByKey[key] || { label: key, description: '' };
+            %>
+              <article class="placement-card" data-placement-card="<%= key %>">
+                <div class="placement-head">
+                  <div>
+                    <h3><%= def.label %></h3>
+                    <p><%= def.description %></p>
+                  </div>
+                  <label class="placement-status">
+                    <input type="checkbox" id="<%= key %>Enabled">
+                    启用
+                  </label>
+                </div>
+
+                <div class="placement-grid">
+                  <div class="field">
+                    <label for="<%= key %>MediaType">媒体类型</label>
+                    <select id="<%= key %>MediaType">
+                      <option value="image">图片</option>
+                      <option value="video">视频</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="<%= key %>Title">标题</label>
+                    <input type="text" id="<%= key %>Title" placeholder="广告标题">
+                  </div>
+                  <div class="field" style="grid-column:1 / -1;">
+                    <label for="<%= key %>MediaUrl">媒体地址</label>
+                    <input type="text" id="<%= key %>MediaUrl" placeholder="图片或视频 URL">
+                  </div>
+                  <div class="field" style="grid-column:1 / -1;">
+                    <label for="<%= key %>Url">跳转链接</label>
+                    <input type="text" id="<%= key %>Url" placeholder="点击广告后的落地页">
+                  </div>
+                </div>
+
+                <div class="preview" id="<%= key %>Preview">
+                  <div class="preview-placeholder">广告预览</div>
+                  <div class="preview-body">
+                    <p class="preview-title">未启用</p>
+                    <p class="preview-desc">填写媒体地址并保存后，这里会显示对应页面的广告样式。</p>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        </section>
+      <% }) %>
+
+      <div class="actions">
+        <div class="status" id="statusText">保存后会立即应用到前台首页、热榜页、分类页和帖子详情页。</div>
+        <button class="btn-save" id="saveBtn" onclick="saveAds()">保存配置</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const placementDefinitions = <%- JSON.stringify(adPlacementDefinitions || []) %>;
+    const placementKeys = placementDefinitions.map((item) => item.key);
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function setStatus(message, type) {
+      const el = document.getElementById('statusText');
+      el.className = 'status' + (type ? ' ' + type : '');
+      el.textContent = message;
+    }
+
+    function renderPreview(key, slot) {
+      const preview = document.getElementById(key + 'Preview');
+      if (!preview) return;
+      const title = slot.title || '未命名广告';
+      const description = slot.enabled
+        ? (slot.mediaType === 'video' ? '当前使用视频素材' : '当前使用图片素材')
+        : '当前位置已关闭';
+      const mediaUrl = slot.mediaType === 'video' ? slot.video : slot.image;
+      const linkUrl = slot.url || '#';
+
+      preview.innerHTML = `
+        ${mediaUrl
+          ? (slot.mediaType === 'video'
+              ? `<video class="preview-media" src="${escapeHtml(mediaUrl)}" muted autoplay loop playsinline></video>`
+              : `<img class="preview-media" src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async">`)
+          : '<div class="preview-placeholder">广告预览</div>'}
+        <div class="preview-body">
+          <p class="preview-title">${escapeHtml(title)}</p>
+          <p class="preview-desc">${escapeHtml(description)} · ${escapeHtml(linkUrl)}</p>
+        </div>
+      `;
+    }
+
+    function getPlacementValue(key) {
+      const enabled = document.getElementById(key + 'Enabled')?.checked || false;
+      const mediaType = document.getElementById(key + 'MediaType')?.value || 'image';
+      const mediaUrl = document.getElementById(key + 'MediaUrl')?.value.trim() || '';
+      const url = document.getElementById(key + 'Url')?.value.trim() || '';
+      const title = document.getElementById(key + 'Title')?.value.trim() || '';
+
+      return {
+        enabled,
+        mediaType,
+        image: mediaType === 'video' ? '' : mediaUrl,
+        video: mediaType === 'video' ? mediaUrl : '',
+        url,
+        title
+      };
+    }
+
+    function updatePlacementPreview(key) {
+      renderPreview(key, getPlacementValue(key));
+    }
+
+    async function saveAds() {
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = '保存中...';
+      setStatus('正在保存广告位配置...', '');
+
+      try {
+        const adPlacements = {};
+        placementKeys.forEach((key) => {
+          adPlacements[key] = getPlacementValue(key);
+        });
+
+        const response = await fetch('/api/admin/ads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            adFeatureEnabled: document.getElementById('adFeatureEnabled').checked,
+            adPlacements
+          })
+        });
+        const result = await response.json();
+
+        if (result.success) {
+          setStatus(result.message || '广告位配置已保存。', 'success');
+          placementKeys.forEach(updatePlacementPreview);
+        } else {
+          setStatus(result.message || '保存失败，请重试。', 'error');
+        }
+      } catch (err) {
+        setStatus('保存失败：' + err.message, 'error');
+      } finally {
+        saveBtn.disabled = false;
+      saveBtn.textContent = '保存配置';
+      }
+    }
+
+    async function loadAds() {
+      try {
+        const response = await fetch('/api/admin/ads');
+        const result = await response.json();
+
+        if (!result.success) {
+          setStatus(result.message || '加载广告位失败。', 'error');
+          return;
+        }
+
+        document.getElementById('adFeatureEnabled').checked = Boolean(result.adFeatureEnabled);
+        const adPlacements = result.adPlacements || {};
+
+        placementKeys.forEach((key) => {
+          const slot = adPlacements[key] || {};
+          const enabledEl = document.getElementById(key + 'Enabled');
+          const mediaTypeEl = document.getElementById(key + 'MediaType');
+          const mediaUrlEl = document.getElementById(key + 'MediaUrl');
+          const urlEl = document.getElementById(key + 'Url');
+          const titleEl = document.getElementById(key + 'Title');
+
+          if (enabledEl) enabledEl.checked = Boolean(slot.enabled);
+          if (mediaTypeEl) mediaTypeEl.value = slot.mediaType === 'video' ? 'video' : 'image';
+          if (mediaUrlEl) mediaUrlEl.value = slot.mediaType === 'video' ? (slot.video || '') : (slot.image || '');
+          if (urlEl) urlEl.value = slot.url || '';
+          if (titleEl) titleEl.value = slot.title || '';
+
+          updatePlacementPreview(key);
+
+          [enabledEl, mediaTypeEl, mediaUrlEl, urlEl, titleEl].forEach((el) => {
+            if (!el) return;
+            el.addEventListener('input', () => updatePlacementPreview(key));
+            el.addEventListener('change', () => updatePlacementPreview(key));
+          });
+        });
+      } catch (err) {
+        setStatus('加载广告位失败：' + err.message, 'error');
+      }
+    }
+
+    loadAds();
+  </script>
+  <%- include('../footer') %>
+</body>
+</html>

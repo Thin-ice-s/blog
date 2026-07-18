@@ -1,0 +1,386 @@
+<!-- views/messages.ejs -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    @media (max-width: 768px) {
+      .full-width-container {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .chat-layout {
+        border-radius: 18px;
+      }
+
+      .chat-friend-list {
+        border-right: none;
+        border-bottom: 1px solid #edf1f7;
+      }
+
+      .chat-friend-header {
+        padding: 14px 16px;
+      }
+
+      .chat-friend-item {
+        padding: 10px 16px;
+      }
+
+      .chat-conv-header {
+        padding: 14px 16px;
+      }
+
+      .chat-msgs {
+        padding: 16px 16px 12px;
+      }
+
+      .chat-composer {
+        padding: 12px 14px 14px;
+      }
+
+      .chat-conv-placeholder {
+        padding: 24px 16px;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .chat-friend-name,
+      .chat-conv-title {
+        font-size: 15px;
+      }
+
+      .chat-friend-status,
+      .chat-conv-subtitle,
+      .chat-composer-hint {
+        font-size: 11px;
+      }
+
+      .chat-input-box {
+        min-height: 120px;
+      }
+
+      .chat-emoji-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+<%- include('nav') %>
+
+<div class="full-width-container">
+  <div class="chat-layout">
+    <aside class="chat-friend-list">
+      <div class="chat-friend-header">好友 (<%= friends.length %>)</div>
+      <div class="chat-friend-items" id="friendList">
+        <% friends.forEach(function(f) { %>
+          <div class="chat-friend-item" data-userid="<%= f.id %>" data-username="<%= encodeURIComponent(f.nickname || f.username) %>">
+            <div class="chat-friend-avatar"><%= (f.nickname || f.username).charAt(0).toUpperCase() %></div>
+            <div class="chat-friend-info">
+              <div class="chat-friend-name"><%= f.nickname || f.username %></div>
+              <div class="chat-friend-status">Lv.<%= f.level %><%= f.bio ? ' · ' + f.bio.substring(0, 18) : '' %></div>
+            </div>
+          </div>
+        <% }) %>
+        <% if (friends.length === 0) { %>
+          <div style="text-align:center;padding:40px 18px;color:#94a3b8;font-size:13px;">暂无好友</div>
+        <% } %>
+      </div>
+    </aside>
+
+    <main class="chat-conversation" id="chatPanel">
+      <div class="chat-conv-placeholder" id="chatPlaceholder">
+        <div>💬</div>
+        <span>选择一位好友开始聊天</span>
+      </div>
+
+      <div class="chat-conv-shell" id="chatShell" style="display:none;">
+        <div class="chat-conv-header" id="chatHeader">
+          <div class="chat-conv-user">
+            <div class="chat-conv-avatar" id="chatAvatar"><%= (user.nickname || user.username).charAt(0).toUpperCase() %></div>
+            <div class="chat-conv-text">
+              <div class="chat-conv-title-row">
+                <div class="chat-conv-title" id="chatTitle">和好友的对话</div>
+                <span class="chat-conv-badge" id="chatRelationBadge" hidden>好友中</span>
+              </div>
+              <div class="chat-conv-subtitle">支持表情、换行和回车发送</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-msgs" id="chatMsgs"></div>
+
+        <div class="chat-emoji-panel" id="emojiPanel" hidden>
+          <div class="chat-emoji-panel-header">选择表情</div>
+          <div class="chat-emoji-grid">
+            <% ['😀','😄','😊','😉','😍','🤔','😎','😭','😡','👍','👋','🙏','🎉','💬','❤️','🌟'].forEach(function(emoji) { %>
+              <button type="button" class="chat-emoji-btn" data-emoji="<%= emoji %>"><%= emoji %></button>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="chat-composer" id="chatInputRow">
+          <textarea class="chat-input-box" id="chatInput" data-emoji-skip="true" placeholder="输入消息，支持表情和换行..." rows="4"></textarea>
+          <div class="chat-composer-actions">
+            <div class="chat-composer-tools">
+              <button class="chat-emoji-trigger chat-emoji-trigger--composer" id="emojiToggle" type="button" aria-expanded="false">😊 表情</button>
+              <span class="chat-composer-hint">Enter 发送，Shift+Enter 换行</span>
+            </div>
+            <button class="btn btn-primary chat-send-btn" type="button" onclick="sendMsg()">发送</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  const friendListEl = document.getElementById('friendList');
+  const chatPlaceholderEl = document.getElementById('chatPlaceholder');
+  const chatShellEl = document.getElementById('chatShell');
+  const chatMsgsEl = document.getElementById('chatMsgs');
+  const chatTitleEl = document.getElementById('chatTitle');
+  const chatAvatarEl = document.getElementById('chatAvatar');
+  const chatInputEl = document.getElementById('chatInput');
+  const emojiToggleEl = document.getElementById('emojiToggle');
+  const emojiPanelEl = document.getElementById('emojiPanel');
+  const chatRelationBadgeEl = document.getElementById('chatRelationBadge');
+  const initialSelectedUserId = Number(<%- JSON.stringify(typeof selectedUserId !== 'undefined' && selectedUserId ? selectedUserId : null) %>) || null;
+
+  let currentUserId = null;
+
+  function getFriendNameFromItem(item) {
+    try {
+      return decodeURIComponent(item.dataset.username || '');
+    } catch (err) {
+      return item.dataset.username || '';
+    }
+  }
+
+  function setComposerVisible(visible) {
+    chatPlaceholderEl.style.display = visible ? 'none' : 'flex';
+    chatShellEl.style.display = visible ? 'flex' : 'none';
+  }
+
+  function closeEmojiPanel() {
+    emojiPanelEl.hidden = true;
+    emojiToggleEl.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleEmojiPanel(forceOpen) {
+    const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : emojiPanelEl.hidden;
+    emojiPanelEl.hidden = !shouldOpen;
+    emojiToggleEl.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+  }
+
+  function adjustChatInputHeight() {
+    const minHeight = 140;
+    const maxHeight = 260;
+
+    chatInputEl.style.height = 'auto';
+    const nextHeight = Math.min(chatInputEl.scrollHeight, maxHeight);
+    chatInputEl.style.height = Math.max(nextHeight, minHeight) + 'px';
+    chatInputEl.style.overflowY = chatInputEl.scrollHeight > maxHeight ? 'auto' : 'hidden';
+    chatInputEl.scrollTop = chatInputEl.scrollHeight;
+  }
+
+  function setFriendRelationBadge(isFriend) {
+    if (!chatRelationBadgeEl) return;
+    if (typeof isFriend === 'boolean') {
+      chatRelationBadgeEl.hidden = false;
+      chatRelationBadgeEl.textContent = isFriend ? '好友中' : '未互关';
+      chatRelationBadgeEl.style.background = isFriend ? 'rgba(79, 70, 229, 0.1)' : 'rgba(245, 158, 11, 0.12)';
+      chatRelationBadgeEl.style.color = isFriend ? '#4f46e5' : '#b45309';
+    } else {
+      chatRelationBadgeEl.hidden = true;
+    }
+  }
+
+  async function loadFriendRelation(uid) {
+    try {
+      const res = await fetch('/api/friends/status/' + uid);
+      if (!res.ok) {
+        setFriendRelationBadge(null);
+        return;
+      }
+      const data = await res.json();
+      if (data.success) {
+        setFriendRelationBadge(!!data.isFriend);
+      } else {
+        setFriendRelationBadge(null);
+      }
+    } catch (err) {
+      setFriendRelationBadge(null);
+    }
+  }
+
+  function selectFriendById(uid) {
+    const item = document.querySelector(`.chat-friend-item[data-userid="${uid}"]`);
+    if (!item) return false;
+    const name = getFriendNameFromItem(item);
+    selectFriend(uid, name);
+    return true;
+  }
+
+  function selectFriend(uid, name) {
+    currentUserId = uid;
+    document.querySelectorAll('.chat-friend-item').forEach(el => el.classList.remove('active'));
+    const item = document.querySelector(`.chat-friend-item[data-userid="${uid}"]`);
+    if (item) item.classList.add('active');
+
+    setComposerVisible(true);
+    chatTitleEl.textContent = '和 ' + name + ' 的对话';
+    chatAvatarEl.textContent = (name || '?').charAt(0).toUpperCase();
+    setFriendRelationBadge(null);
+    closeEmojiPanel();
+    adjustChatInputHeight();
+    loadFriendRelation(uid);
+    loadMsgs(uid);
+    setTimeout(() => chatInputEl.focus(), 100);
+  }
+
+  function buildMsgRow(message, meId) {
+    const mine = Number(message.from_user_id) === Number(meId);
+    const row = document.createElement('div');
+    row.className = 'chat-message-row ' + (mine ? 'chat-message-row--self' : 'chat-message-row--other');
+
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-message-bubble ' + (mine ? 'chat-message-bubble--self' : 'chat-message-bubble--other');
+
+    const text = document.createElement('div');
+    text.textContent = message.content || '';
+
+    const meta = document.createElement('div');
+    meta.className = 'chat-message-meta';
+    meta.textContent = message.created_at ? new Date(message.created_at).toLocaleString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '';
+
+    bubble.appendChild(text);
+    bubble.appendChild(meta);
+    row.appendChild(bubble);
+    return row;
+  }
+
+  async function loadMsgs(uid) {
+    try {
+      const res = await fetch('/api/messages/' + uid);
+      if (!res.ok) {
+        chatMsgsEl.innerHTML = '<div class="chat-message-empty">消息加载失败，请稍后再试。</div>';
+        return;
+      }
+      const data = await res.json();
+      const container = chatMsgsEl;
+
+      if (!data.success || !Array.isArray(data.messages) || data.messages.length === 0) {
+        container.innerHTML = '<div class="chat-message-empty">还没有消息，先打个招呼吧。</div>';
+        return;
+      }
+
+      const me = <%= user.id %>;
+      const fragment = document.createDocumentFragment();
+      data.messages.forEach(message => {
+        fragment.appendChild(buildMsgRow(message, me));
+      });
+      container.replaceChildren(fragment);
+      container.scrollTop = container.scrollHeight;
+    } catch (err) {
+      console.error(err);
+      chatMsgsEl.innerHTML = '<div class="chat-message-empty">会话加载失败，请稍后再试。</div>';
+    }
+  }
+
+  async function sendMsg() {
+    const content = chatInputEl.value.trim();
+    if (!content || !currentUserId) return;
+
+    const res = await fetch('/api/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ toUserId: currentUserId, content })
+    });
+    const data = await res.json();
+    if (data.success) {
+      chatInputEl.value = '';
+      adjustChatInputHeight();
+      closeEmojiPanel();
+      loadMsgs(currentUserId);
+    } else {
+      alert(data.message);
+    }
+  }
+
+  friendListEl.addEventListener('click', (e) => {
+    const item = e.target.closest('.chat-friend-item');
+    if (!item) return;
+    const uid = parseInt(item.dataset.userid, 10);
+    const name = getFriendNameFromItem(item);
+    if (uid) selectFriend(uid, name);
+  });
+
+  if (initialSelectedUserId) {
+    selectFriendById(initialSelectedUserId);
+  }
+
+  emojiToggleEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleEmojiPanel();
+  });
+
+  emojiPanelEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-emoji]');
+    if (!btn) return;
+    const emoji = btn.dataset.emoji || btn.textContent || '';
+    if (!emoji) return;
+    const start = chatInputEl.selectionStart ?? chatInputEl.value.length;
+    const end = chatInputEl.selectionEnd ?? chatInputEl.value.length;
+    const before = chatInputEl.value.slice(0, start);
+    const after = chatInputEl.value.slice(end);
+    chatInputEl.value = before + emoji + after;
+    const cursor = start + emoji.length;
+    adjustChatInputHeight();
+    chatInputEl.focus();
+    chatInputEl.setSelectionRange(cursor, cursor);
+  });
+
+  chatInputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMsg();
+    }
+  });
+
+  chatInputEl.addEventListener('input', adjustChatInputHeight);
+
+  document.addEventListener('click', (e) => {
+    if (!emojiPanelEl.hidden && !emojiPanelEl.contains(e.target) && e.target !== emojiToggleEl) {
+      closeEmojiPanel();
+    }
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    adjustChatInputHeight();
+
+    const params = new URLSearchParams(window.location.search);
+    const uid = params.get('user');
+    if (uid) {
+      fetch('/api/user/' + uid).then(r => r.json()).then(d => {
+        if (d.success) selectFriend(parseInt(uid, 10), d.user.nickname || d.user.username);
+        else selectFriend(parseInt(uid, 10), '用户');
+      }).catch(() => selectFriend(parseInt(uid, 10), '用户'));
+      return;
+    }
+
+    const firstFriend = friendListEl.querySelector('.chat-friend-item');
+    if (firstFriend) {
+      selectFriend(parseInt(firstFriend.dataset.userid, 10), getFriendNameFromItem(firstFriend));
+    }
+  });
+</script>
+
+<%- include('footer') %>
+</body>
+</html>

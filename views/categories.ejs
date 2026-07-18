@@ -1,0 +1,742 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .feed-page--categories {
+      gap: 16px;
+      --cat-page-bg: linear-gradient(180deg, rgba(248, 250, 255, 0.92) 0%, rgba(241, 245, 249, 0.96) 100%);
+      --cat-surface: #ffffff;
+      --cat-surface-2: #f8fafc;
+      --cat-surface-3: #eef2ff;
+      --cat-surface-soft: #f1f5f9;
+      --cat-border: #dbe3f2;
+      --cat-border-weak: #eef2f7;
+      --cat-text: #0f172a;
+      --cat-text-2: #334155;
+      --cat-muted: #64748b;
+      --cat-muted-2: #94a3b8;
+      --cat-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      --cat-shadow-strong: 0 18px 36px rgba(15, 23, 42, 0.12);
+      --cat-accent: #4f46e5;
+      --cat-accent-2: #667eea;
+      --cat-chip-bg: #fff;
+      --cat-chip-text: #334155;
+      --cat-chip-shadow: 0 8px 18px rgba(102,126,234,0.08);
+      --cat-chip-border: #dbe3f2;
+      --cat-chip-active-text: #fff;
+      --cat-chip-active-shadow: 0 10px 22px rgba(79,70,229,0.18);
+      --cat-card-bg: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      --cat-card-cover: linear-gradient(135deg, #667eea 0%, #4f46e5 100%);
+      --cat-card-placeholder: linear-gradient(135deg, #c7d2fe 0%, #dbeafe 45%, #f8fafc 100%);
+      --cat-card-text: #111827;
+      --cat-card-muted: #475569;
+      --cat-card-badge-bg: rgba(15,23,42,0.58);
+      --cat-card-badge-text: #fff;
+      --cat-empty-bg: #fff;
+      --cat-empty-border: #e2e8f0;
+      --cat-empty-text: #64748b;
+      --cat-tag-bg: rgba(102,126,234,0.10);
+      --cat-tag-text: #4f46e5;
+      --cat-page-chip-bg: rgba(255,255,255,0.92);
+      --cat-page-chip-text: #334155;
+      --cat-page-chip-border: #dbe3f2;
+    }
+    html.theme-dark .feed-page--categories {
+      --cat-page-bg: linear-gradient(180deg, rgba(8, 13, 24, 0.94) 0%, rgba(11, 18, 32, 0.98) 100%);
+      --cat-surface: #0f172a;
+      --cat-surface-2: #111827;
+      --cat-surface-3: #172036;
+      --cat-surface-soft: #1b2436;
+      --cat-border: #243042;
+      --cat-border-weak: #223042;
+      --cat-text: #e5e7eb;
+      --cat-text-2: #d1d5db;
+      --cat-muted: #94a3b8;
+      --cat-muted-2: #64748b;
+      --cat-shadow: 0 18px 36px rgba(0, 0, 0, 0.34);
+      --cat-shadow-strong: 0 24px 44px rgba(0, 0, 0, 0.42);
+      --cat-accent: #8ab4ff;
+      --cat-accent-2: #667eea;
+      --cat-chip-bg: rgba(17, 24, 39, 0.92);
+      --cat-chip-text: #dbeafe;
+      --cat-chip-shadow: 0 10px 20px rgba(0, 0, 0, 0.18);
+      --cat-chip-border: #243042;
+      --cat-chip-active-text: #fff;
+      --cat-chip-active-shadow: 0 12px 26px rgba(79,70,229,0.30);
+      --cat-card-bg: linear-gradient(180deg, #111827 0%, #0f172a 100%);
+      --cat-card-cover: linear-gradient(135deg, #1f2a44 0%, #24314f 52%, #111827 100%);
+      --cat-card-placeholder: linear-gradient(135deg, #172036 0%, #0f172a 54%, #0b1220 100%);
+      --cat-card-text: #f8fafc;
+      --cat-card-muted: #cbd5e1;
+      --cat-card-badge-bg: rgba(15,23,42,0.72);
+      --cat-card-badge-text: #e5e7eb;
+      --cat-empty-bg: #0f172a;
+      --cat-empty-border: #243042;
+      --cat-empty-text: #94a3b8;
+      --cat-tag-bg: rgba(138,180,255,0.14);
+      --cat-tag-text: #cfe0ff;
+      --cat-page-chip-bg: rgba(15,23,42,0.92);
+      --cat-page-chip-text: #dbeafe;
+      --cat-page-chip-border: #243042;
+    }
+    .feed-page--categories {
+      background: var(--cat-page-bg);
+      border-radius: 24px;
+      color: var(--cat-text);
+    }
+    .feed-page--categories .feed-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 18px;
+      align-items: start;
+    }
+    .feed-page--categories .feed-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .feed-page--categories .feed-sidebar {
+      position: sticky;
+      top: 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .feed-page--categories .feed-ad-banner,
+    .feed-page--categories .sidebar-ad-preview,
+    .feed-page--categories .feed-card,
+    .feed-page--categories .sidebar-card,
+    .feed-page--categories .feed-empty,
+    .feed-page--categories .feed-jump-form,
+    .feed-page--categories .pagination a {
+      background: var(--cat-surface);
+      color: var(--cat-text);
+      border: 1px solid var(--cat-border);
+      box-shadow: var(--cat-shadow);
+    }
+    .feed-page--categories .feed-ad-banner,
+    .feed-page--categories .sidebar-ad-preview {
+      display: block;
+      overflow: hidden;
+      border-radius: 18px;
+      text-decoration: none;
+    }
+    .feed-page--categories .feed-ad-banner-media,
+    .feed-page--categories .sidebar-ad-preview-media {
+      display: block;
+      width: 100%;
+      object-fit: cover;
+      background: #111827;
+    }
+    .feed-page--categories .feed-ad-banner-media,
+    .feed-page--categories .feed-ad-banner-placeholder {
+      aspect-ratio: 21 / 4;
+    }
+    .feed-page--categories .sidebar-ad-preview-media,
+    .feed-page--categories .sidebar-ad-preview-placeholder {
+      aspect-ratio: 16 / 9;
+    }
+    .feed-page--categories .feed-ad-banner-placeholder,
+    .feed-page--categories .sidebar-ad-preview-placeholder {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .feed-page--categories .feed-ad-banner-placeholder {
+      background: var(--cat-card-cover);
+    }
+    .feed-page--categories .feed-ad-banner-body {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, rgba(15,23,42,0.10) 0%, rgba(15,23,42,0.86) 100%);
+      color: #f8fafc;
+      margin-top: -62px;
+      position: relative;
+      backdrop-filter: blur(8px);
+    }
+    html.theme-dark .feed-page--categories .feed-ad-banner-body {
+      background: linear-gradient(180deg, rgba(15,23,42,0.06) 0%, rgba(2,6,23,0.90) 100%);
+    }
+    .feed-page--categories .feed-ad-banner-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--cat-tag-bg);
+      color: var(--cat-tag-text);
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .feed-page--categories .feed-ad-banner-title {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .feed-page--categories .feed-ad-banner-desc,
+    .feed-page--categories .sidebar-ad-preview-meta {
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(248,250,252,0.82);
+    }
+    .feed-page--categories .sidebar-ad-preview-body {
+      padding: 12px 14px 14px;
+      background: linear-gradient(180deg, var(--cat-surface) 0%, var(--cat-surface-2) 100%);
+    }
+    .feed-page--categories .sidebar-ad-preview-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cat-text);
+      margin-bottom: 4px;
+    }
+    .feed-page--categories .feed-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 0;
+    }
+    .feed-page--categories .feed-toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .feed-page--categories .feed-tabs--category,
+    .feed-page--categories .feed-tabs--sort {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      width: 100%;
+    }
+    .feed-page--categories .feed-tabs--category .feed-tab,
+    .feed-page--categories .feed-tabs--sort .feed-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--cat-chip-bg);
+      border: 1px solid var(--cat-chip-border);
+      color: var(--cat-chip-text);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, color .18s ease, background .18s ease;
+      box-shadow: var(--cat-chip-shadow);
+    }
+    .feed-page--categories .feed-tabs--category .feed-tab:hover,
+    .feed-page--categories .feed-tabs--sort .feed-tab:hover,
+    .feed-page--categories .feed-jump-form button:hover,
+    .feed-page--categories .pagination a:hover {
+      transform: translateY(-1px);
+    }
+    .feed-page--categories .feed-tabs--category .feed-tab.is-active,
+    .feed-page--categories .feed-tabs--sort .feed-tab.is-active {
+      background: linear-gradient(135deg, var(--cat-accent-2) 0%, var(--cat-accent) 100%);
+      color: var(--cat-chip-active-text);
+      border-color: transparent;
+      box-shadow: var(--cat-chip-active-shadow);
+    }
+    .feed-page--categories .feed-tabs--category .feed-tab {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-height: 58px;
+    }
+    .feed-page--categories .feed-tab-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.2;
+    }
+    .feed-page--categories .feed-tab-meta {
+      font-size: 11px;
+      color: var(--cat-muted);
+    }
+    .feed-page--categories .feed-tabs--category .feed-tab.is-active .feed-tab-meta,
+    .feed-page--categories .feed-tabs--sort .feed-tab.is-active .feed-tab-meta {
+      color: rgba(255,255,255,0.82);
+    }
+    .feed-page--categories .feed-jump-form {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+      margin-top: 12px;
+    }
+    .feed-page--categories .feed-jump-form label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cat-text-2);
+      white-space: nowrap;
+    }
+    .feed-page--categories .feed-jump-form input {
+      width: 76px;
+      border: 1px solid var(--cat-border);
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: 13px;
+      text-align: center;
+      outline: none;
+      background: var(--cat-surface);
+      color: var(--cat-text);
+    }
+    .feed-page--categories .feed-jump-form button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: linear-gradient(135deg, var(--cat-accent-2) 0%, var(--cat-accent) 100%);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--cat-chip-active-shadow);
+    }
+    .feed-page--categories .jump-meta {
+      font-size: 12px;
+      color: var(--cat-muted);
+      white-space: nowrap;
+    }
+    .feed-page--categories .feed-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .feed-page--categories .feed-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 16px;
+      background: var(--cat-card-bg);
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--cat-shadow);
+      border: 1px solid var(--cat-border);
+      min-height: 0;
+    }
+    .feed-page--categories .feed-card-cover {
+      height: 104px;
+      min-height: 104px;
+      background: var(--cat-card-cover);
+      position: relative;
+    }
+    .feed-page--categories .feed-card-cover.is-placeholder {
+      background: var(--cat-card-placeholder);
+    }
+    .feed-page--categories .feed-card-cover.lazy-bg {
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .feed-page--categories .feed-card-badge {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--cat-card-badge-bg);
+      color: var(--cat-card-badge-text);
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .feed-page--categories .feed-card-body {
+      padding: 12px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: linear-gradient(180deg, var(--cat-surface) 0%, var(--cat-surface-2) 100%);
+      min-height: 116px;
+    }
+    .feed-page--categories .feed-card-title {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.32;
+      color: var(--cat-card-text);
+      text-shadow: none;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .feed-page--categories .feed-card-excerpt {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--cat-card-muted);
+      text-shadow: none;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .feed-page--categories .feed-card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: var(--cat-muted);
+      text-shadow: none;
+      padding-top: 5px;
+      border-top: 1px solid var(--cat-border-weak);
+    }
+    .feed-page--categories .feed-empty {
+      padding: 48px 20px;
+      border-radius: 18px;
+      text-align: center;
+      color: var(--cat-empty-text);
+      background: var(--cat-empty-bg);
+      border: 1px solid var(--cat-empty-border);
+      box-shadow: var(--cat-shadow);
+    }
+    .feed-page--categories .feed-empty .icon {
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+    .feed-page--categories .sidebar-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--cat-surface);
+      border: 1px solid var(--cat-border);
+      box-shadow: var(--cat-shadow);
+    }
+    .feed-page--categories .sidebar-card h4 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      color: var(--cat-text);
+    }
+    .feed-page--categories .sidebar-item,
+    .feed-page--categories .sidebar-user-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--cat-border-weak);
+    }
+    .feed-page--categories .sidebar-item:last-child,
+    .feed-page--categories .sidebar-user-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .feed-page--categories .sidebar-item:first-child,
+    .feed-page--categories .sidebar-user-item:first-child {
+      padding-top: 0;
+    }
+    .feed-page--categories .sidebar-item-title,
+    .feed-page--categories .sidebar-user-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cat-text);
+      line-height: 1.45;
+    }
+    .feed-page--categories .sidebar-item-meta,
+    .feed-page--categories .sidebar-user-level {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--cat-muted);
+      line-height: 1.5;
+    }
+    .feed-page--categories .sidebar-user-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--cat-accent-2) 0%, var(--cat-accent) 100%);
+      color: #fff;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    .feed-page--categories .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .feed-page--categories .pagination a {
+      min-width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--cat-page-chip-border);
+      background: var(--cat-page-chip-bg);
+      color: var(--cat-page-chip-text);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .feed-page--categories .pagination a.active {
+      background: linear-gradient(135deg, var(--cat-accent-2) 0%, var(--cat-accent) 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: var(--cat-chip-active-shadow);
+    }
+    @media (max-width: 1180px) {
+      .feed-page--categories .feed-layout { grid-template-columns: 1fr; }
+      .feed-page--categories .feed-sidebar { position: static; }
+      .feed-page--categories .feed-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1024px) {
+      .feed-page--categories .feed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .feed-page--categories .feed-grid { grid-template-columns: 1fr; }
+      .feed-page--categories .feed-ad-banner-body { flex-direction: column; margin-top: -48px; }
+      .feed-page--categories .feed-jump-form { width: 100%; justify-content: space-between; border-radius: 16px; }
+      .feed-page--categories .feed-jump-form input { width: 88px; }
+      .feed-page--categories .feed-card-cover { height: 96px; min-height: 96px; }
+    }
+  </style>
+</head>
+<body>
+  <%- include('nav') %>
+
+  <%
+    const safeUrl = (typeof media !== 'undefined' && media && typeof media.sanitizeUrl === 'function')
+      ? media.sanitizeUrl
+      : (value) => String(value || '').trim();
+    const currentCategoryId = String(typeof selectedCategoryId !== 'undefined' && selectedCategoryId !== null ? selectedCategoryId : 'all');
+    const currentSort = String(typeof sort !== 'undefined' && sort ? sort : 'all');
+    const siteName = typeof site !== 'undefined' && site && site.name ? site.name : '论坛社区';
+    const categoryTabs = [
+      { id: 'all', name: '全部帖子', icon: '📚', post_count: totalPosts || 0 },
+      ...(Array.isArray(categories) ? categories : [])
+    ];
+    const sortOptions = [
+      { key: 'all', label: '全部' },
+      { key: 'latest', label: '最新' },
+      { key: 'hot', label: '热门' },
+      { key: 'featured', label: '精华' }
+    ];
+    const activeCategory = typeof selectedCategory !== 'undefined' && selectedCategory
+      ? selectedCategory
+      : { id: 'all', name: '全部帖子', icon: '📚' };
+    const buildFeedUrl = function(categoryId, sortKey, page) {
+      const params = new URLSearchParams();
+      params.set('category', categoryId);
+      params.set('sort', sortKey);
+      if (page && page > 1) params.set('page', page);
+      return '/categories?' + params.toString();
+    };
+    const cardExcerpt = function(text, limit) {
+      const raw = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!raw) return '暂无摘要';
+      return raw.length > limit ? raw.slice(0, limit) + '...' : raw;
+    };
+    const categoryAdPlacements = (typeof adPlacements !== 'undefined' && adPlacements)
+      || (typeof site !== 'undefined' && site && site.adPlacements)
+      || {};
+    const topAdSlot = categoryAdPlacements.categories_top && categoryAdPlacements.categories_top.enabled ? categoryAdPlacements.categories_top : null;
+    const sidebarAdSlot = categoryAdPlacements.categories_sidebar && categoryAdPlacements.categories_sidebar.enabled
+      ? categoryAdPlacements.categories_sidebar
+      : null;
+    const sidebarRandomPosts = Array.isArray(randomPosts) ? randomPosts : [];
+    const sidebarRecommendedUsers = Array.isArray(recommendedUsers) ? recommendedUsers : [];
+  %>
+
+  <div class="full-width-container feed-page feed-page--categories">
+    <div class="feed-layout">
+      <main class="feed-main">
+        <% if (topAdSlot) {
+          const adLink = safeUrl(topAdSlot.url || '');
+          const adImage = safeUrl(topAdSlot.image || '');
+          const adVideo = safeUrl(topAdSlot.video || '');
+          const adTitle = topAdSlot.title || '站点广告';
+        %>
+          <a class="feed-ad-banner" href="<%= adLink || '#' %>" <%= adLink ? 'target="_blank" rel="noopener noreferrer"' : 'onclick="return false" aria-disabled="true"' %>>
+            <% if (String(topAdSlot.mediaType || '').toLowerCase() === 'video' && adVideo) { %>
+              <video class="feed-ad-banner-media" src="<%= adVideo %>" muted autoplay loop playsinline></video>
+            <% } else if (adImage) { %>
+              <img class="feed-ad-banner-media" src="<%= adImage %>" alt="<%= adTitle %>" loading="lazy" decoding="async">
+            <% } else { %>
+              <div class="feed-ad-banner-placeholder">广告位</div>
+            <% } %>
+            <div class="feed-ad-banner-body">
+              <div>
+                <div class="feed-ad-banner-tag">广告位</div>
+                <div class="feed-ad-banner-title"><%= adTitle %></div>
+                <div class="feed-ad-banner-desc">这里可以展示站点推广、活动信息或品牌内容。</div>
+              </div>
+            </div>
+          </a>
+        <% } %>
+
+        <div class="feed-toolbar feed-toolbar--stack">
+          <div class="feed-toolbar-row feed-toolbar-row--categories">
+            <div class="feed-tabs feed-tabs--category">
+              <% categoryTabs.forEach(function(cat) { const catId = String(cat.id); %>
+                <a href="<%= buildFeedUrl(catId, currentSort, 1) %>" class="feed-tab <%= currentCategoryId === catId ? 'is-active' : '' %>">
+                  <span class="feed-tab-main">
+                    <span><%= cat.icon || '📚' %></span>
+                    <span><%= cat.name || '未命名分类' %></span>
+                  </span>
+                  <span class="feed-tab-meta"><%= cat.access_label || '公开板块' %> · <%= cat.post_count || 0 %> 篇</span>
+                </a>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="feed-toolbar-row feed-toolbar-row--controls">
+            <div class="feed-tabs feed-tabs--sort">
+              <% sortOptions.forEach(function(option) { %>
+                <a href="<%= buildFeedUrl(currentCategoryId, option.key, 1) %>" class="feed-tab <%= currentSort === option.key ? 'is-active' : '' %>"><%= option.label %></a>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+
+        <% if (Array.isArray(posts) && posts.length > 0) { %>
+          <div class="feed-grid">
+            <% posts.forEach(function(post) { const coverImage = post.cover_image ? safeUrl(post.cover_image) : ''; %>
+              <a href="/post/<%= post.id %>" class="feed-card">
+                <div class="feed-card-cover <%= coverImage ? 'lazy-bg' : 'is-placeholder' %>" <% if (coverImage) { %>data-bg="<%= coverImage %>"<% } %>>
+                  <span class="feed-card-badge <%= post.is_sticky ? 'feed-card-badge--sticky' : post.is_featured ? 'feed-card-badge--featured' : '' %>">
+                    <%= post.is_sticky ? '置顶' : post.is_featured ? '精华' : (post.category_name || activeCategory.name || '全部帖子') %>
+                  </span>
+                </div>
+                <div class="feed-card-body">
+                  <h3 class="feed-card-title"><%= post.title %></h3>
+                  <p class="feed-card-excerpt"><%= cardExcerpt(post.excerpt || post.summary || post.content, 120) %></p>
+                  <div class="feed-card-footer">
+                    <span>👤 <%= post.nickname || post.username || '未知用户' %></span>
+                    <span>👁 <%= post.views || 0 %></span>
+                    <span>👍 <%= post.likes || 0 %></span>
+                    <span>💬 <%= post.comment_count || 0 %></span>
+                  </div>
+                </div>
+              </a>
+            <% }) %>
+          </div>
+
+          <form class="feed-jump-form" onsubmit="return jumpToFeedPage(event)">
+            <label for="pageJumpInput">页码跳转</label>
+            <input type="number" id="pageJumpInput" min="1" max="<%= totalPages || 1 %>" value="<%= currentPage || 1 %>" aria-label="跳转页码">
+            <span class="jump-meta">/ <%= totalPages || 1 %></span>
+            <button type="submit">跳转</button>
+          </form>
+
+          <% if (totalPages > 1) { %>
+            <div class="pagination">
+              <% for (let p = 1; p <= totalPages; p++) { %>
+                <a href="<%= buildFeedUrl(currentCategoryId, currentSort, p) %>" class="<%= p === currentPage ? 'active' : '' %>"><%= p %></a>
+              <% } %>
+            </div>
+          <% } %>
+        <% } else { %>
+          <div class="feed-empty">
+            <div class="icon">📚</div>
+            <p>这个筛选条件下还没有帖子，换个分类或排序看看。</p>
+            <p style="margin-top:12px;"><a href="<%= buildFeedUrl('all', 'all', 1) %>" style="color:#4f46e5; font-weight:700; text-decoration:none;">返回全部帖子</a></p>
+          </div>
+        <% } %>
+      </main>
+
+      <aside class="feed-sidebar">
+        <div class="sidebar-card">
+          <h4>🎲 随机推荐</h4>
+          <% if (sidebarRandomPosts.length > 0) { %>
+            <% sidebarRandomPosts.forEach(function(p) { %>
+              <a href="/post/<%= p.id %>" class="sidebar-item">
+                <div style="flex:1;min-width:0;">
+                  <div class="sidebar-item-title"><%= p.title %></div>
+                  <div class="sidebar-item-meta"><%= p.nickname || p.username || '未知用户' %> · 👁 <%= p.views || 0 %> · 👍 <%= p.likes || 0 %></div>
+                </div>
+              </a>
+            <% }) %>
+          <% } else { %>
+            <div style="color:#999;font-size:13px;text-align:center;padding:10px 0;">暂无推荐内容</div>
+          <% } %>
+        </div>
+
+        <div class="sidebar-card">
+          <h4>👥 推荐用户</h4>
+          <% if (sidebarRecommendedUsers.length > 0) { %>
+            <% sidebarRecommendedUsers.forEach(function(u) { %>
+              <div class="sidebar-user-item">
+                <div class="sidebar-user-avatar"><%= (u.nickname || u.username || '?').charAt(0).toUpperCase() %></div>
+                <div>
+                  <div class="sidebar-user-name"><%= u.nickname || u.username || '未知用户' %></div>
+                  <div class="sidebar-user-level">Lv.<%= u.level || 1 %> · <%= u.bio ? u.bio.substring(0, 18) + (u.bio.length > 18 ? '...' : '') : '暂无简介' %></div>
+                </div>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <div style="color:#999;font-size:13px;text-align:center;padding:10px 0;">暂无推荐用户</div>
+          <% } %>
+        </div>
+
+        <% if (sidebarAdSlot) {
+          const sidebarAdLink = safeUrl(sidebarAdSlot.url || '');
+          const sidebarAdImage = safeUrl(sidebarAdSlot.image || '');
+          const sidebarAdVideo = safeUrl(sidebarAdSlot.video || '');
+          const sidebarAdTitle = sidebarAdSlot.title || '站点广告';
+        %>
+        <div class="sidebar-card">
+          <h4>📢 广告位</h4>
+            <a class="sidebar-ad-preview" href="<%= sidebarAdLink || '#' %>" <%= sidebarAdLink ? 'target="_blank" rel="noopener noreferrer"' : 'onclick="return false" aria-disabled="true"' %>>
+              <% if (String(sidebarAdSlot.mediaType || '').toLowerCase() === 'video' && sidebarAdVideo) { %>
+                <video class="sidebar-ad-preview-media" src="<%= sidebarAdVideo %>" muted autoplay loop playsinline></video>
+              <% } else if (sidebarAdImage) { %>
+                <img class="sidebar-ad-preview-media" src="<%= sidebarAdImage %>" alt="<%= sidebarAdTitle %>" loading="lazy" decoding="async">
+              <% } else { %>
+                <div class="sidebar-ad-preview-placeholder">广告位</div>
+              <% } %>
+              <div class="sidebar-ad-preview-body">
+                <div class="sidebar-ad-preview-title"><%= sidebarAdTitle %></div>
+                <div class="sidebar-ad-preview-meta">站点推广内容在这里展示。</div>
+              </div>
+            </a>
+        </div>
+        <% } %>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const feedJumpBaseParams = new URLSearchParams({
+      category: '<%= currentCategoryId %>',
+      sort: '<%= currentSort %>'
+    });
+
+    function jumpToFeedPage(event) {
+      event.preventDefault();
+      const input = document.getElementById('pageJumpInput');
+      const page = parseInt(input && input.value, 10);
+      const maxPage = <%= totalPages || 1 %>;
+      if (!page || page < 1 || page > maxPage) {
+        if (input) input.focus();
+        return false;
+      }
+      const params = new URLSearchParams(feedJumpBaseParams.toString());
+      if (page > 1) params.set('page', String(page));
+      else params.delete('page');
+      window.location.href = '/categories?' + params.toString();
+      return false;
+    }
+  </script>
+
+  <%- include('footer') %>
+</body>
+</html>

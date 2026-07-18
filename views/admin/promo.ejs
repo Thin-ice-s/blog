@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .admin-shell {
+      width: 100%;
+      margin: 0;
+      padding: 24px;
+      min-height: calc(100vh - 72px);
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .admin-sidebar {
+      position: sticky;
+      top: 92px;
+      width: auto;
+      max-height: calc(100vh - 116px);
+      overflow: auto;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(229, 231, 235, 0.9);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(14px);
+    }
+
+    .admin-sidebar h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: #111827;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .admin-sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .admin-sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: #334155;
+      text-decoration: none;
+      font-size: 14px;
+      transition: all .2s ease;
+    }
+
+    .admin-sidebar-menu a:hover,
+    .admin-sidebar-menu a.active {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .admin-main {
+      margin-left: 0;
+      width: 100%;
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 18px 20px;
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 24px;
+      color: #111827;
+    }
+
+    .panel-subtitle {
+      margin-top: 6px;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #4f46e5 100%); color: #fff; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(79, 70, 229, 0.22); }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-ghost { background: #f8fafc; color: #334155; border: 1px solid #dbe3f2; }
+    .btn-ghost:hover { border-color: #667eea; color: #4f46e5; }
+    .btn-soft { background: #eef2ff; color: #4338ca; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 0 20px 18px;
+    }
+
+    .stat-card {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid #e5e7eb;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.1;
+    }
+
+    .stat-hint {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .filter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 18px 20px 0;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 9px 14px;
+      border: 1px solid #dbe3f2;
+      background: #fff;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover { border-color: #667eea; color: #4f46e5; }
+    .filter-btn.active { background: linear-gradient(135deg, #667eea 0%, #4f46e5 100%); color: #fff; border-color: transparent; }
+
+    .promo-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(360px, 0.8fr);
+      gap: 18px;
+      padding: 18px 20px 20px;
+    }
+
+    .list-card,
+    .detail-card {
+      border: 1px solid #eef2f7;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .card-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid #eef2f7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-header h3 {
+      margin: 0;
+      font-size: 16px;
+      color: #111827;
+    }
+
+    .card-body {
+      padding: 16px 18px 18px;
+    }
+
+    .request-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .request-table th,
+    .request-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #eef2f7;
+      text-align: left;
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    .request-table th {
+      color: #64748b;
+      font-weight: 700;
+      background: #f8fafc;
+    }
+
+    .request-row {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .request-row:hover { background: #f8fbff; }
+    .request-row.is-active { background: #eef2ff; }
+
+    .user-cell {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .user-meta {
+      min-width: 0;
+    }
+
+    .user-name {
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .user-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .platform-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .platform-tag {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-pending { background: #fff7d6; color: #a16207; }
+    .badge-approved { background: #dcfce7; color: #166534; }
+    .badge-rejected { background: #fee2e2; color: #991b1b; }
+
+    .empty-state {
+      padding: 40px 18px;
+      text-align: center;
+      color: #94a3b8;
+    }
+
+    .detail-empty-icon { font-size: 42px; margin-bottom: 10px; }
+    .detail-empty-title { font-size: 15px; font-weight: 800; color: #64748b; }
+    .detail-empty-text { font-size: 13px; margin-top: 8px; line-height: 1.6; }
+
+    .detail-hero {
+      padding: 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f8fbff 0%, #eef2ff 100%);
+      border: 1px solid #e5e7eb;
+      margin-bottom: 16px;
+    }
+
+    .detail-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .detail-title h4 {
+      margin: 0;
+      font-size: 18px;
+      color: #111827;
+    }
+
+    .detail-meta {
+      display: grid;
+      gap: 8px;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .detail-block {
+      margin-bottom: 16px;
+    }
+
+    .detail-block h5 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #111827;
+    }
+
+    .detail-content {
+      padding: 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      color: #334155;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .detail-form {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+    }
+
+    .form-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #dbe3f2;
+      border-radius: 12px;
+      background: #fff;
+      color: #111827;
+      font: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid #dbe3f2;
+      background: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      transition: all .2s ease;
+    }
+
+    .small-btn:hover { border-color: #667eea; color: #4f46e5; }
+    .small-btn.is-active { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+
+    .no-data { padding: 42px 18px; text-align: center; color: #94a3b8; }
+
+    .toast {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .toast.success { display: block; background: #ecfdf5; color: #047857; border: 1px solid #bbf7d0; }
+    .toast.error { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    @media (max-width: 1200px) {
+      .promo-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 1024px) {
+      .admin-shell {
+        padding: 16px;
+        grid-template-columns: 1fr;
+      }
+      .admin-sidebar {
+        position: static;
+        width: 100%;
+        max-height: none;
+        overflow: visible;
+        left: auto;
+        top: auto;
+      }
+      .admin-main,
+      .promo-grid {
+        margin-left: 0 !important;
+        width: 100% !important;
+      }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .panel {
+        padding: 16px;
+      }
+
+      .panel-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
+
+      .header-actions .btn {
+        width: 100%;
+      }
+
+      .stats-grid { grid-template-columns: 1fr; }
+      .filter-row {
+        align-items: stretch;
+        padding: 16px 16px 0;
+      }
+      .filter-bar { width: 100%; }
+      .filter-btn { flex: 1 1 auto; }
+      .promo-grid {
+        padding: 16px;
+        gap: 12px;
+      }
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .card-body {
+        padding: 14px;
+      }
+      .request-table thead { display: none; }
+      .request-table,
+      .request-table tbody,
+      .request-table tr,
+      .request-table td { display: block; width: 100%; }
+      .request-table tr {
+        margin-bottom: 12px;
+        padding: 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.04);
+      }
+      .request-table td {
+        border: none;
+        padding: 6px 0;
+      }
+      .request-table td::before {
+        content: attr(data-label) '：';
+        font-weight: 700;
+        color: #64748b;
+      }
+      .request-table td[data-label="操作"]::before { display: block; margin-bottom: 8px; }
+      .table-actions {
+        flex-direction: column;
+        width: 100%;
+      }
+      .table-actions .small-btn { width: 100%; }
+      .detail-content,
+      .detail-form {
+        padding: 12px;
+      }
+      .detail-form .action-row {
+        flex-direction: column;
+      }
+      .detail-form .action-row .btn,
+      .preset-row .small-btn {
+        width: 100%;
+      }
+      .detail-hero {
+        padding: 14px;
+      }
+      .detail-title h4 {
+        font-size: 16px;
+      }
+      .empty-state {
+        padding: 28px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('../nav') %>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <h3>管理菜单</h3>
+      <ul class="admin-sidebar-menu">
+        <li><a href="/admin">📊 仪表盘</a></li>
+        <li><a href="/admin/users">👥 用户管理</a></li>
+        <li><a href="/admin/posts">📝 帖子管理</a></li>
+        <li><a href="/admin/categories">📁 板块管理</a></li>
+        <li><a href="/admin/promo" class="active">🎁 宣传奖励</a></li>
+        <li><a href="/admin/redeem-codes">🎫 兑换码</a></li>
+        <li><a href="/admin/ads">📣 广告位管理</a></li>
+        <li><a href="/admin/settings">⚙️ 系统设置</a></li>
+        <li><a href="/">🏠 返回首页</a></li>
+      </ul>
+    </aside>
+
+    <main class="admin-main">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title"><%= title %></h1>
+            <div class="panel-subtitle">按状态筛选申请，左侧浏览列表，右侧处理当前选中项。审批与拒绝都要求填写明确说明。</div>
+          </div>
+          <div class="header-actions">
+            <a href="/logout" class="btn btn-ghost">退出登录</a>
+            <button class="btn btn-primary" onclick="reloadRequests()">刷新列表</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">全部申请</div>
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-hint">当前加载的数据量</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">待审核</div>
+            <div class="stat-value" id="statPending">0</div>
+            <div class="stat-hint">优先处理的申请</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">已通过</div>
+            <div class="stat-value" id="statApproved">0</div>
+            <div class="stat-hint">已经发放积分</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">已拒绝</div>
+            <div class="stat-value" id="statRejected">0</div>
+            <div class="stat-hint">已关闭的申请</div>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all" onclick="filterRequests('all', this)">全部</button>
+            <button class="filter-btn" data-filter="pending" onclick="filterRequests('pending', this)">待审核</button>
+            <button class="filter-btn" data-filter="approved" onclick="filterRequests('approved', this)">已通过</button>
+            <button class="filter-btn" data-filter="rejected" onclick="filterRequests('rejected', this)">已拒绝</button>
+          </div>
+          <div class="panel-subtitle" style="margin:0;">默认按待审核优先排序。</div>
+        </div>
+
+        <div class="promo-grid">
+          <div class="list-card">
+            <div class="card-header">
+              <h3>宣传奖励申请列表</h3>
+              <span id="listCount" class="badge badge-pending">0 条</span>
+            </div>
+            <div class="card-body" id="requestsTable">
+              <div class="no-data">加载中...</div>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <div class="card-header">
+              <h3>审批面板</h3>
+              <span id="currentStatusBadge" class="badge badge-pending">未选择</span>
+            </div>
+            <div class="card-body" id="detailPanel">
+              <div class="empty-state">
+                <div class="detail-empty-icon">📝</div>
+                <div class="detail-empty-title">请选择一条申请</div>
+                <div class="detail-empty-text">左侧点击某条记录后，这里会显示详细内容、审核意见和发放积分表单。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="toast" class="toast"></div>
+      </section>
+    </main>
+  </div>
+
+<script>
+let allRequests = [];
+let currentFilter = 'all';
+let currentRequestId = null;
+let currentRequest = null;
+
+function esc(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatTime(value) {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleString('zh-CN');
+}
+
+function splitPlatforms(platforms) {
+  return String(platforms || '')
+    .split(/[,，/|]+/)
+    .map(v => v.trim())
+    .filter(Boolean);
+}
+
+function statusLabel(status) {
+  if (status === 'pending') return '待审核';
+  if (status === 'approved') return '已通过';
+  if (status === 'rejected') return '已拒绝';
+  return '未知';
+}
+
+function statusClass(status) {
+  if (status === 'pending') return 'badge-pending';
+  if (status === 'approved') return 'badge-approved';
+  if (status === 'rejected') return 'badge-rejected';
+  return 'badge-pending';
+}
+
+function setToast(message, type) {
+  const toast = document.getElementById('toast');
+  toast.className = `toast ${type || ''}`.trim();
+  toast.textContent = message || '';
+  toast.style.display = message ? 'block' : 'none';
+}
+
+async function reloadRequests() {
+  await loadRequests();
+  setToast('列表已刷新', 'success');
+  setTimeout(() => setToast(''), 1200);
+}
+
+async function loadRequests() {
+  try {
+    const res = await fetch('/api/admin/promo-requests');
+    const data = await res.json();
+    if (!data.success) {
+      throw new Error(data.message || '加载失败');
+    }
+    allRequests = Array.isArray(data.requests) ? data.requests : [];
+    const stats = data.stats || { total: 0, pending: 0, approved: 0, rejected: 0 };
+    document.getElementById('statTotal').textContent = stats.total || 0;
+    document.getElementById('statPending').textContent = stats.pending || 0;
+    document.getElementById('statApproved').textContent = stats.approved || 0;
+    document.getElementById('statRejected').textContent = stats.rejected || 0;
+
+    if (!currentRequestId && allRequests.length) {
+      currentRequestId = allRequests[0].id;
+    }
+
+    renderRequests();
+    syncCurrentRequest();
+  } catch (err) {
+    document.getElementById('requestsTable').innerHTML = '<div class="no-data">加载失败</div>';
+    document.getElementById('detailPanel').innerHTML = '<div class="empty-state"><div class="detail-empty-icon">⚠️</div><div class="detail-empty-title">无法加载申请</div><div class="detail-empty-text">请刷新页面重试。</div></div>';
+  }
+}
+
+function getFilteredRequests() {
+  return currentFilter === 'all'
+    ? allRequests
+    : allRequests.filter(r => r.status === currentFilter);
+}
+
+function pickRequest(id) {
+  const item = allRequests.find(r => String(r.id) === String(id));
+  if (!item) return;
+  currentRequestId = item.id;
+  currentRequest = item;
+  renderRequests();
+  renderDetail();
+}
+
+function syncCurrentRequest() {
+  if (!allRequests.length) {
+    currentRequest = null;
+    currentRequestId = null;
+    renderDetail();
+    return;
+  }
+  currentRequest = allRequests.find(r => String(r.id) === String(currentRequestId));
+  if (!currentRequest) {
+    const visible = getFilteredRequests();
+    currentRequest = visible[0] || allRequests[0];
+    currentRequestId = currentRequest ? currentRequest.id : null;
+  }
+  renderDetail();
+}
+
+function renderRequests() {
+  const container = document.getElementById('requestsTable');
+  const filtered = getFilteredRequests();
+  document.getElementById('listCount').textContent = `${filtered.length} 条`;
+
+  if (!filtered.length) {
+    container.innerHTML = '<div class="no-data">暂无数据</div>';
+    return;
+  }
+
+  container.innerHTML = `
+    <table class="request-table">
+      <thead>
+        <tr>
+          <th>申请人</th>
+          <th>平台</th>
+          <th>状态</th>
+          <th>积分</th>
+          <th>时间</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${filtered.map(r => `
+          <tr class="request-row ${String(r.id) === String(currentRequestId) ? 'is-active' : ''}" onclick="pickRequest(${r.id})">
+            <td data-label="申请人">
+              <div class="user-cell">
+                <div class="avatar">${esc((r.nickname || r.username || 'U').charAt(0).toUpperCase())}</div>
+                <div class="user-meta">
+                  <div class="user-name">${esc(r.nickname || r.username)}</div>
+                  <div class="user-sub">ID: ${esc(r.user_id)} · Lv.${esc(r.level || 1)} · ${esc(r.email || '-')}</div>
+                </div>
+              </div>
+            </td>
+            <td data-label="平台">
+              <div class="platform-tags">
+                ${splitPlatforms(r.platforms).map(p => `<span class="platform-tag">${esc(p)}</span>`).join('') || '<span style="color:#94a3b8;">未填写</span>'}
+              </div>
+            </td>
+            <td data-label="状态"><span class="badge ${statusClass(r.status)}">${statusLabel(r.status)}</span></td>
+            <td data-label="积分">${esc(r.exp_reward || 0)}</td>
+            <td data-label="时间">${esc(formatTime(r.created_at))}</td>
+            <td data-label="操作">
+              <div class="table-actions">
+                <button class="small-btn ${String(r.id) === String(currentRequestId) ? 'is-active' : ''}" type="button">查看</button>
+              </div>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderDetail() {
+  const panel = document.getElementById('detailPanel');
+  const badge = document.getElementById('currentStatusBadge');
+  if (!currentRequest) {
+    badge.className = 'badge badge-pending';
+    badge.textContent = '未选择';
+    panel.innerHTML = `
+      <div class="empty-state">
+        <div class="detail-empty-icon">📝</div>
+        <div class="detail-empty-title">请选择一条申请</div>
+        <div class="detail-empty-text">左侧点击某条记录后，这里会显示详细内容、审核意见和发放积分表单。</div>
+      </div>
+    `;
+    return;
+  }
+
+  badge.className = `badge ${statusClass(currentRequest.status)}`;
+  badge.textContent = statusLabel(currentRequest.status);
+
+  const platforms = splitPlatforms(currentRequest.platforms);
+  const canReview = currentRequest.status === 'pending';
+  const noteValue = currentRequest.admin_note ? esc(currentRequest.admin_note) : '';
+
+  panel.innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-title">
+        <div>
+          <h4>${esc(currentRequest.nickname || currentRequest.username || '用户')}</h4>
+          <div class="panel-subtitle">申请 ID #${esc(currentRequest.id)} · 用户 ID ${esc(currentRequest.user_id)}</div>
+        </div>
+        <span class="badge ${statusClass(currentRequest.status)}">${statusLabel(currentRequest.status)}</span>
+      </div>
+      <div class="detail-meta">
+        <div>账号：@${esc(currentRequest.username || '-')} · ${esc(currentRequest.email || '-')}</div>
+        <div>等级：Lv.${esc(currentRequest.level || 1)} · 经验：${esc(currentRequest.exp || 0)}</div>
+        <div>提交时间：${esc(formatTime(currentRequest.created_at))}</div>
+        <div>更新时间：${esc(formatTime(currentRequest.updated_at))}</div>
+      </div>
+    </div>
+
+    <div class="detail-block">
+      <h5>宣传平台</h5>
+      <div class="platform-tags">
+        ${platforms.length
+          ? platforms.map(p => `<span class="platform-tag">${esc(p)}</span>`).join('')
+          : '<span style="color:#94a3b8;">未填写</span>'}
+      </div>
+    </div>
+
+    <div class="detail-block">
+      <h5>申请说明</h5>
+      <div class="detail-content">${esc(currentRequest.description || '未填写')}</div>
+    </div>
+
+    <div class="detail-block">
+      <h5>审核记录</h5>
+      <div class="detail-content">
+        状态：${esc(statusLabel(currentRequest.status))}<br>
+        处理备注：${noteValue || '暂无'}<br>
+        发放积分：${esc(currentRequest.exp_reward || 0)}
+      </div>
+    </div>
+
+    <div class="detail-block">
+      <h5>${canReview ? '执行审批' : '审批结果已锁定'}</h5>
+      <div class="detail-form">
+        <div class="form-group">
+          <label for="approveExp">发放积分</label>
+          <input type="number" id="approveExp" min="1" value="${canReview ? (currentRequest.exp_reward || 50) : (currentRequest.exp_reward || 0)}" ${canReview ? '' : 'disabled'}>
+          <div class="preset-row">
+            <button class="small-btn" type="button" ${canReview ? 'onclick="setApproveExp(20)"' : 'disabled'}>20</button>
+            <button class="small-btn" type="button" ${canReview ? 'onclick="setApproveExp(50)"' : 'disabled'}>50</button>
+            <button class="small-btn" type="button" ${canReview ? 'onclick="setApproveExp(100)"' : 'disabled'}>100</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="approveNote">审核备注</label>
+          <textarea id="approveNote" rows="4" placeholder="填写通过说明或拒绝原因" ${canReview ? '' : 'disabled'}>${canReview ? '' : noteValue}</textarea>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-success" type="button" onclick="approveCurrent()" ${canReview ? '' : 'disabled'}>通过并发放</button>
+          <button class="btn btn-danger" type="button" onclick="rejectCurrent()" ${canReview ? '' : 'disabled'}>拒绝申请</button>
+        </div>
+        <div class="panel-subtitle">通过时必须发放大于 0 的积分；拒绝时必须填写原因。</div>
+      </div>
+    </div>
+  `;
+}
+
+function setApproveExp(value) {
+  const input = document.getElementById('approveExp');
+  if (input) input.value = value;
+}
+
+function filterRequests(status, btn) {
+  currentFilter = status;
+  document.querySelectorAll('.filter-btn').forEach(item => item.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const visible = getFilteredRequests();
+  if (currentRequest && !visible.some(r => String(r.id) === String(currentRequestId))) {
+    currentRequest = visible[0] || allRequests[0] || null;
+    currentRequestId = currentRequest ? currentRequest.id : null;
+  }
+  renderRequests();
+  renderDetail();
+}
+
+async function approveCurrent() {
+  if (!currentRequestId) return;
+  const exp = parseInt(document.getElementById('approveExp').value, 10);
+  const note = document.getElementById('approveNote').value.trim();
+  if (!exp || exp < 1) {
+    setToast('通过审核时发放积分必须大于 0', 'error');
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/admin/promo-requests/${currentRequestId}/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expReward: exp, adminNote: note })
+    });
+    const data = await res.json();
+    if (data.success) {
+      setToast(data.message || '已通过并发放积分', 'success');
+      await loadRequests();
+      const selected = allRequests.find(r => String(r.id) === String(currentRequestId));
+      currentRequest = selected || allRequests[0] || null;
+      renderDetail();
+    } else {
+      setToast(data.message || '操作失败', 'error');
+    }
+  } catch (err) {
+    setToast('操作失败', 'error');
+  }
+}
+
+async function rejectCurrent() {
+  if (!currentRequestId) return;
+  const note = document.getElementById('approveNote').value.trim();
+  if (!note) {
+    setToast('拒绝申请时必须填写原因', 'error');
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/admin/promo-requests/${currentRequestId}/reject`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ adminNote: note })
+    });
+    const data = await res.json();
+    if (data.success) {
+      setToast(data.message || '已拒绝申请', 'success');
+      await loadRequests();
+      const selected = allRequests.find(r => String(r.id) === String(currentRequestId));
+      currentRequest = selected || allRequests[0] || null;
+      renderDetail();
+    } else {
+      setToast(data.message || '操作失败', 'error');
+    }
+  } catch (err) {
+    setToast('操作失败', 'error');
+  }
+}
+
+loadRequests();
+</script>
+  <%- include('../footer') %>
+</body>
+</html>
