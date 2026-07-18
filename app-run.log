@@ -1,0 +1,48 @@
+开始启动应用...
+Environment variables loaded
+Modules loaded
+Database init module loaded
+正在连接数据库...
+  - 主机: localhost
+  - 用户: root
+  - 数据库: forum
+数据库连接已建立
+正在初始化 Session...
+Session configured
+正在初始化中间件...
+Middleware configured
+正在初始化上传中间件...
+头像上传中间件已配置
+封面图上传中间件已配置
+Logo 上传中间件已配置
+正在初始化验证中间件...
+验证中间件已配置
+权限中间件已配置
+邮件模块已初始化
+📢 公告模块已加载
+📦 模块已加载: announcement
+🔨 封禁模块已加载
+📦 模块已加载: ban
+😊 表情包模块已加载
+📦 模块已加载: emoji
+⭐ 积分系统模块已加载
+📦 模块已加载: exp
+👥 好友系统模块已加载（互关即好友）
+📦 模块已加载: friends
+📦 模块已加载: help
+@提及模块已加载（含通知处理 + 自动补全）
+📦 模块已加载: mention
+🔒 权限管理模块已加载
+📦 模块已加载: permissions
+📊 投票模块已加载
+📦 模块已加载: poll
+💬 楼中楼模块已加载
+📦 模块已加载: reply
+🎁 全服奖励模块已加载
+📦 模块已加载: reward
+📦 模块已加载: search
+💰 打赏模块已加载
+📦 模块已加载: tip
+正在装配模块路由...
+应用启动完成
+Server started successfully

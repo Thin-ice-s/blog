@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      color: #0f172a;
+      background:
+        radial-gradient(circle at top left, rgba(255, 237, 213, 0.9) 0%, transparent 30%),
+        radial-gradient(circle at right center, rgba(224, 231, 255, 0.9) 0%, transparent 28%),
+        linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    }
+
+    .wallet-page {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: clamp(16px, 3vw, 28px);
+      box-sizing: border-box;
+    }
+
+    .wallet-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .hero-card,
+    .wallet-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: 24px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-card {
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), rgba(37, 99, 235, 0.12));
+      color: #4338ca;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.08;
+      color: #0f172a;
+    }
+
+    .hero-desc {
+      margin: 10px 0 0;
+      color: #475569;
+      line-height: 1.8;
+      max-width: 56ch;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .hero-side {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      align-content: center;
+      background:
+        linear-gradient(180deg, rgba(79, 70, 229, 0.09), rgba(255, 255, 255, 0.95)),
+        rgba(255, 255, 255, 0.92);
+    }
+
+    .profile-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .profile-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 14px 28px rgba(79, 70, 229, 0.24);
+    }
+
+    .profile-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .profile-meta {
+      margin-top: 4px;
+      color: #64748b;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .status-chip.on {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .status-chip.off {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .side-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .side-stat {
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+    }
+
+    .side-stat-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .side-stat-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    #alert {
+      display: none;
+      margin: 0 0 16px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .alert-success {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .alert-error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .wallet-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .wallet-card {
+      overflow: hidden;
+    }
+
+    .wallet-card-header {
+      padding: 22px 22px 0;
+    }
+
+    .wallet-card-body {
+      padding: 22px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #0f172a;
+    }
+
+    .card-subtitle {
+      margin: 8px 0 0;
+      color: #64748b;
+      line-height: 1.75;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .summary-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+      border: 1px solid #e2e8f0;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .summary-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: #4f46e5;
+      line-height: 1.15;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .form-field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .form-field label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #dbe3f2;
+      border-radius: 14px;
+      font: inherit;
+      color: #0f172a;
+      background: #fff;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    .form-field textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .setting-help {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-secondary {
+      background: #eef2ff;
+      color: #4338ca;
+    }
+
+    .notice,
+    .tip-card {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      line-height: 1.75;
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .notice + .notice,
+    .notice + .tip-card,
+    .tip-card + .notice,
+    .tip-card + .tip-card {
+      margin-top: 12px;
+    }
+
+    .tip-title {
+      margin: 0 0 10px;
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .tip-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .tip-list li {
+      line-height: 1.7;
+    }
+
+    .channels {
+      display: grid;
+      gap: 16px;
+    }
+
+    .vip-price-line {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(79, 70, 229, 0.08), rgba(255, 255, 255, 0.96));
+      border: 1px solid #e0e7ff;
+      color: #3730a3;
+      line-height: 1.75;
+    }
+
+    .wallet-card .wallet-card-body .notice:first-child {
+      margin-top: 18px;
+    }
+
+    @media (max-width: 1024px) {
+      .wallet-hero,
+      .wallet-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .wallet-page {
+        padding: 14px;
+      }
+
+      .hero-card,
+      .hero-side,
+      .wallet-card-header,
+      .wallet-card-body {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .summary-grid,
+      .side-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-title {
+        font-size: 22px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-card,
+      .hero-side,
+      .wallet-card {
+        border-radius: 20px;
+      }
+
+      .hero-title {
+        font-size: clamp(24px, 7vw, 32px);
+      }
+
+      .btn-row {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('nav') %>
+
+  <%
+    const currentPoints = Number(user && user.balance_points ? user.balance_points : 0);
+    const vipExpireText = vipExpireAt ? new Date(vipExpireAt).toLocaleString('zh-CN') : '未开通';
+    const vipMonths = Array.isArray(commerce && commerce.vipPackageMonths) && commerce.vipPackageMonths.length > 0
+      ? commerce.vipPackageMonths
+      : [1, 3, 6, 12];
+    const pointsRate = Math.max(1, Number(pointsPerYuan || commerce.pointsPerYuan || 10));
+    const rechargeEnabled = commerce && commerce.rechargeEnabled !== false;
+    const vipMonthlyPriceYuan = Number(commerce && commerce.vipMonthlyPriceYuan != null ? commerce.vipMonthlyPriceYuan : 5) || 0;
+    const vipMonthlyPoints = Math.max(0, Math.round(vipMonthlyPriceYuan * pointsRate));
+    const userName = (user && (user.nickname || user.username)) || '当前用户';
+    const userRoleText = user && user.role === 'admin'
+      ? '管理员'
+      : user && user.role === 'moderator'
+        ? '版主'
+        : '普通用户';
+    const vipStatusText = vipActive ? '已开通' : '未开通';
+    const heroBadgeText = focusRecharge ? '充值中心' : '账户中心';
+    const heroDescText = focusRecharge
+      ? '优先展示充值入口，方便快速完成积分充值和 VIP 开通。'
+      : '统一展示账户余额、充值和 VIP 相关入口，方便用户管理资金和会员状态。';
+  %>
+
+  <main class="wallet-page">
+    <section class="wallet-hero">
+      <div class="hero-card">
+        <span class="hero-badge"><%= heroBadgeText %></span>
+        <div>
+          <h1 class="hero-title"><%= title %></h1>
+          <p class="hero-desc">
+            <%= heroDescText %>
+          </p>
+        </div>
+        <div class="hero-pills">
+          <span class="pill">1 元 = <%= pointsRate %> 积分</span>
+          <span class="pill">VIP 月费 <%= vipMonthlyPriceYuan.toFixed(2) %> 元</span>
+          <span class="pill">支持在线支付</span>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="profile-row">
+          <div class="profile-avatar">
+            <%= String(userName || 'U').slice(0, 1).toUpperCase() %>
+          </div>
+          <div>
+            <p class="profile-name"><%= userName %></p>
+            <div class="profile-meta">当前角色：<%= userRoleText %></div>
+            <div class="profile-meta"><%= focusRecharge ? '当前视图：充值中心' : '当前视图：VIP 开通' %></div>
+          </div>
+        </div>
+        <span class="status-chip <%= vipActive ? 'on' : 'off' %>">
+          VIP 状态：<%= vipStatusText %>
+        </span>
+        <div class="side-grid">
+          <div class="side-stat">
+            <div class="side-stat-label">当前积分</div>
+            <div class="side-stat-value"><%= currentPoints.toLocaleString('zh-CN') %></div>
+          </div>
+          <div class="side-stat">
+            <div class="side-stat-label">VIP 到期</div>
+            <div class="side-stat-value" style="font-size:16px;"><%= vipExpireText %></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="alert" aria-live="polite"></div>
+
+    <div class="wallet-shell">
+      <section class="wallet-card" id="recharge-section">
+        <div class="wallet-card-header">
+          <h2 class="card-title">积分充值</h2>
+          <p class="card-subtitle">
+            按系统当前充值比例自动换算积分，1 元 = <%= pointsRate %> 积分。
+          </p>
+        </div>
+        <div class="wallet-card-body">
+          <div class="summary-grid">
+            <div class="summary-item">
+              <div class="summary-label">当前积分</div>
+              <div class="summary-value"><%= currentPoints.toLocaleString('zh-CN') %></div>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">VIP ״̬</div>
+              <div class="summary-value" style="font-size:20px;"><%= vipStatusText %></div>
+            </div>
+            <div class="summary-item">
+              <div class="summary-label">VIP 到期</div>
+              <div class="summary-value" style="font-size:20px;"><%= vipExpireText %></div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="rechargeAmount">充值金额（元）</label>
+              <input
+                id="rechargeAmount"
+                type="number"
+                min="<%= Number(rechargeMinAmountYuan || 1).toFixed(2) %>"
+                step="0.01"
+                inputmode="decimal"
+                value="<%= Number(rechargeMinAmountYuan || 1).toFixed(2) %>"
+              >
+              <div class="setting-help">系统设置的最低充值金额为 <%= Number(rechargeMinAmountYuan || 1).toFixed(2) %> 元</div>
+            </div>
+
+            <div class="form-field">
+              <label for="rechargePaymentMethod">支付方式</label>
+              <select id="rechargePaymentMethod">
+                <option value="manual">手动确认</option>
+                <option value="wechat">微信</option>
+                <option value="alipay">支付宝</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="rechargeNote">备注</label>
+              <textarea id="rechargeNote" placeholder="请输入充值备注"></textarea>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" onclick="submitRecharge()" <%= rechargeEnabled ? '' : 'disabled' %>>
+              <%= rechargeEnabled ? '发起充值' : '充值未开启' %>
+            </button>
+            <button class="btn btn-secondary" type="button" onclick="submitMinimumRecharge()" <%= rechargeEnabled ? '' : 'disabled' %>>
+              按最低金额充值
+            </button>
+          </div>
+
+          <% if (!rechargeEnabled) { %>
+            <div class="notice">当前后台已关闭充值功能，请联系管理员后再试。</div>
+          <% } %>
+
+          <% if (commerce && commerce.rechargeNotice) { %>
+            <div class="notice"><%= commerce.rechargeNotice %></div>
+          <% } %>
+
+          <% if (commerce && commerce.purchaseNotice) { %>
+            <div class="notice"><%= commerce.purchaseNotice %></div>
+          <% } %>
+        </div>
+      </section>
+
+      <aside class="channels">
+        <section class="wallet-card">
+          <div class="wallet-card-header">
+          <h2 class="card-title">开通 VIP</h2>
+          <p class="card-subtitle">
+              VIP 开通后可解锁更多站内权限和特权。
+          </p>
+          </div>
+          <div class="wallet-card-body">
+            <div class="form-grid" style="margin-top:0;">
+              <div class="form-field">
+                <label for="vipMonths">开通时长</label>
+                <select id="vipMonths">
+                  <% vipMonths.forEach(function(months) { %>
+                    <option value="<%= months %>"><%= months %> 个月</option>
+                  <% }); %>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="vipPaymentMethod">支付方式</label>
+                <select id="vipPaymentMethod">
+                  <option value="manual">手动确认</option>
+                  <option value="wechat">微信</option>
+                  <option value="alipay">支付宝</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" onclick="submitVip()">开通 VIP</button>
+            </div>
+
+            <div class="vip-price-line">
+              当前 VIP 月费 <strong><%= vipMonthlyPriceYuan.toFixed(2) %> 元</strong>
+              <br>
+              约需 <strong><%= vipMonthlyPoints.toLocaleString('zh-CN') %> 积分</strong> / 月
+              <br>
+              <%= commerce && commerce.vipPackageDiscountText ? commerce.vipPackageDiscountText : '当前 VIP 套餐折扣失效，按原价计算。' %>
+            </div>
+          </div>
+        </section>
+
+        <section class="wallet-card">
+          <div class="wallet-card-header">
+            <h2 class="card-title">使用说明</h2>
+            <p class="card-subtitle">
+              请在充值和 VIP 开通前确认支付方式与金额，避免提交后无法修改。
+            </p>
+          </div>
+          <div class="wallet-card-body">
+            <div class="tip-card">
+              <p class="tip-title">温馨提示</p>
+              <ul class="tip-list">
+                <li>充值金额需要满足系统配置的最低限制，提交前请先确认。</li>
+                <li>VIP 权限开通后会立即生效，失效后可再次续费。</li>
+                <li>如有异常，请保留订单信息并联系管理员处理。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <%- include('footer') %>
+
+  <script>
+    const focusRecharge = <%= focusRecharge ? 'true' : 'false' %>;
+    const rechargeMinAmountYuan = Number(<%= Number(rechargeMinAmountYuan || 1).toFixed(2) %>);
+
+    function showAlert(message, type) {
+      const el = document.getElementById('alert');
+      if (!el) return;
+      el.className = 'alert-' + type;
+      el.textContent = message;
+      el.style.display = 'block';
+      window.clearTimeout(showAlert._timer);
+      showAlert._timer = window.setTimeout(() => {
+        el.style.display = 'none';
+      }, 4000);
+    }
+
+    async function postJson(url, payload) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {})
+      });
+
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        return {
+          success: false,
+          message: text || res.statusText || '请求失败'
+        };
+      }
+    }
+
+    async function submitRecharge() {
+      const amountYuan = Number(document.getElementById('rechargeAmount').value || 0);
+      if (!Number.isFinite(amountYuan) || amountYuan < rechargeMinAmountYuan) {
+        showAlert(`充值金额不能低于 ${rechargeMinAmountYuan.toFixed(2)} 元`, 'error');
+        return;
+      }
+
+      try {
+        const data = await postJson('/api/recharge', {
+          amountYuan,
+          paymentMethod: document.getElementById('rechargePaymentMethod').value,
+          note: document.getElementById('rechargeNote').value.trim()
+        });
+
+        if (data.success) {
+          if (data.payUrl) {
+            showAlert(data.message || '订单已创建，正在跳转支付页面...', 'success');
+            setTimeout(() => { window.location.href = data.payUrl; }, 300);
+            return;
+          }
+            showAlert(data.message || '充值成功', 'success');
+            setTimeout(() => window.location.reload(), 1200);
+          } else {
+            showAlert(data.message || '充值失败', 'error');
+        }
+      } catch (err) {
+        showAlert('充值失败：' + err.message, 'error');
+      }
+    }
+
+    async function submitMinimumRecharge() {
+      const amountInput = document.getElementById('rechargeAmount');
+      const methodInput = document.getElementById('rechargePaymentMethod');
+      if (amountInput) {
+        amountInput.value = rechargeMinAmountYuan.toFixed(2);
+      }
+      if (methodInput) {
+        methodInput.value = 'alipay';
+      }
+      return submitRecharge();
+    }
+
+    async function submitVip() {
+      const months = parseInt(document.getElementById('vipMonths').value, 10) || 1;
+
+      try {
+        const data = await postJson('/api/vip/subscribe', {
+          months,
+          paymentMethod: document.getElementById('vipPaymentMethod').value
+        });
+
+        if (data.success) {
+          showAlert(data.message || 'VIP 开通成功', 'success');
+          setTimeout(() => window.location.reload(), 1200);
+        } else {
+          showAlert(data.message || 'VIP 开通失败', 'error');
+        }
+      } catch (err) {
+        showAlert('VIP 开通失败：' + err.message, 'error');
+      }
+    }
+
+    if (focusRecharge) {
+      const target = document.getElementById('recharge-section');
+      if (target) {
+        setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+      }
+    }
+  </script>
+</body>
+</html>

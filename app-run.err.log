@@ -1,0 +1,6 @@
+端口 3000 已被占用。
+请先释放该端口后再启动应用。
+可尝试以下方式：
+1. 在 PowerShell 中执行：Stop-Process -Id (Get-NetTCPConnection -LocalPort 3000).OwningProcess -Force
+2. 或执行：npx kill-port 3000
+3. 然后重新执行：npm start
