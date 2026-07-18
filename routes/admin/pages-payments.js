@@ -1,13 +1,10 @@
-const { createAdminAuth } = require('./shared');
+const { createAdminPageHelpers } = require('./pages-shared');
 
-function registerAdminPaymentsPageRoute(app, pool, helpers = {}) {
-  const isAdmin = createAdminAuth(helpers);
-
+function register(app, pool, helpers = {}) {
+  const { isAdmin } = createAdminPageHelpers(helpers);
   app.get('/admin/payments', isAdmin, (req, res) => {
-    res.render('admin/payments', {
-      title: '支付订单管理'
-    });
+    res.redirect('/admin/app#/payments');
   });
 }
 
-module.exports = registerAdminPaymentsPageRoute;
+module.exports = register;

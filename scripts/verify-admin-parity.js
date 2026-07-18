@@ -93,6 +93,8 @@ check('app.js 注入 addOriginalCoins', appJs.includes('addOriginalCoins'));
 check('app.js 注入 cleanupUserAssociations', appJs.includes('cleanupUserAssociations'));
 check('一体化后台路由 /admin/app', fs.readFileSync(path.join(root, 'routes/admin/admin-react.js'), 'utf8').includes('/admin/app'));
 check('旧侧栏链接一体化后台', fs.readFileSync(path.join(root, 'views/admin/_sidebar.ejs'), 'utf8').includes('/admin/app'));
+check('旧版 /admin 重定向一体化', fs.readFileSync(path.join(root, 'routes/admin/dashboard.js'), 'utf8').includes('/admin/app'));
+check('导航管理后台指向 /admin/app', fs.readFileSync(path.join(root, 'views/nav.ejs'), 'utf8').includes('/admin/app'));
 
 const badPatterns = [
   'var announcements = React.useState',
@@ -116,7 +118,7 @@ for (const p of badPatterns) {
 // feature parity map vs old admin
 const oldFeatures = {
   '仪表盘审核/举报/违禁词': ['/api/admin/posts/', '/review/approve', '/api/admin/post-reports/', 'forbidden-words'],
-  '用户详情操作': ['/api/admin/users/', 'disable-login', 'set-vip', 'set-exp', 'set-balance-points', 'reset-credentials'],
+  '用户详情操作': ['/api/admin/users/', 'disable-login', 'set-vip', 'set-exp', 'set-balance-points', 'reset-password', 'reset-security', 'notify'],
   '帖子置顶加精隐藏删除移动': ['/sticky', '/featured', '/hide', 'delete-post', 'move-category'],
   '分类授权': ['category-access/grant', 'category-access/grants'],
   '模块页：封禁/公告/帮助/权限/奖励': ['/api/admin/bans', '/api/admin/announcements', '/api/admin/help', '/api/admin/permissions', '/api/admin/rewards'],

@@ -12791,11 +12791,6 @@
         ),
         import_react.default.createElement(
           "li",
-          { key: "legacy" },
-          import_react.default.createElement("a", { href: "/admin", style: { opacity: 0.85, fontSize: 13 } }, "📄 旧版后台")
-        ),
-        import_react.default.createElement(
-          "li",
           { key: "home" },
           import_react.default.createElement("a", { href: "/" }, "🏠 返回首页")
         )
@@ -13167,31 +13162,36 @@
 
   // admin-react/src/pages/Users.jsx
   var import_react6 = __toESM(require_react());
+  var inputStyle = { width: "100%", padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box", font: "inherit" };
+  var labelStyle = { fontSize: 12, fontWeight: 700, color: "#475569", display: "block", marginBottom: 6 };
   function Users() {
     var [users, setUsers] = import_react6.default.useState([]);
     var [loading, setLoading] = import_react6.default.useState(true);
     var [msg, setMsg] = import_react6.default.useState(null);
     var [q, setQ] = import_react6.default.useState("");
+    var [roleFilter, setRoleFilter] = import_react6.default.useState("all");
+    var [statusFilter, setStatusFilter] = import_react6.default.useState("all");
     var [idLookup, setIdLookup] = import_react6.default.useState("");
     var [detail, setDetail] = import_react6.default.useState(null);
     var [detailLoading, setDetailLoading] = import_react6.default.useState(false);
+    var [acting, setActing] = import_react6.default.useState(false);
     var [noticeContent, setNoticeContent] = import_react6.default.useState("");
     var [newExp, setNewExp] = import_react6.default.useState("");
     var [newBalance, setNewBalance] = import_react6.default.useState("");
     var [newPassword, setNewPassword] = import_react6.default.useState("");
     var [newSecQ, setNewSecQ] = import_react6.default.useState("");
     var [newSecA, setNewSecA] = import_react6.default.useState("");
+    var [banMinutes, setBanMinutes] = import_react6.default.useState("");
+    var [banReason, setBanReason] = import_react6.default.useState("");
+    var [loginReason, setLoginReason] = import_react6.default.useState("");
     function fetchUsers() {
       setLoading(true);
-      apiGet("/api/admin/users").then(function(d) {
+      apiGet("/api/admin/users?limit=200").then(function(d) {
         setUsers(d.users || []);
       }).catch(function(e) {
-        var d = typeof window !== "undefined" ? window.__APP_DATA__ : null;
-        if (d && d.users) {
-          setUsers(d.users);
-        } else {
-          setMsg({ type: "error", text: e.message });
-        }
+        var inj = typeof window !== "undefined" ? window.__APP_DATA__ : null;
+        if (inj && inj.users) setUsers(inj.users);
+        else setMsg({ type: "error", text: e.message });
       }).then(function() {
         setLoading(false);
       });
@@ -13203,139 +13203,383 @@
       setDetailLoading(true);
       apiGet("/api/admin/users/" + id + "/detail").then(function(d) {
         setDetail(d);
+        var u2 = d.user || {};
         setNoticeContent("");
-        setNewExp("");
-        setNewBalance("");
+        setNewExp(u2.exp != null ? String(u2.exp) : "");
+        setNewBalance(u2.balance_points != null ? String(u2.balance_points) : "");
         setNewPassword("");
-        setNewSecQ("");
+        setNewSecQ(u2.security_question || "");
         setNewSecA("");
+        setBanMinutes("");
+        setBanReason("");
+        setLoginReason("");
       }).catch(function(e) {
         setMsg({ type: "error", text: e.message });
       }).then(function() {
         setDetailLoading(false);
       });
     }
-    function doPost(ep, body, cb) {
-      apiPost(ep, body || {}).then(function(d) {
-        setMsg({ type: "success", text: d.message || "操作成功" });
-        if (cb) cb();
+    function run(promiseFactory, okText) {
+      setActing(true);
+      Promise.resolve().then(promiseFactory).then(function(d) {
+        setMsg({ type: "success", text: d && d.message || okText || "操作成功" });
+        if (detail && detail.user) showDetail(detail.user.id);
+        fetchUsers();
       }).catch(function(e) {
-        setMsg({ type: "error", text: e.message });
+        setMsg({ type: "error", text: e.message || "操作失败" });
+      }).then(function() {
+        setActing(false);
       });
     }
-    function doAction(id, action, val) {
-      if (!window.confirm("确认执行此操作？")) return;
-      var ep = "/api/admin/users/" + id;
-      var body = val || {};
-      if (action === "ban") {
-        doPost(ep + "/disable-login", body, function() {
-          showDetail(id);
-        });
-      } else if (action === "unban") {
-        doPost(ep + "/enable-login", body, function() {
-          showDetail(id);
-        });
-      } else if (action === "vip") {
-        doPost(ep + "/set-vip", { is_vip: true }, function() {
-          showDetail(id);
-        });
-      } else if (action === "unvip") {
-        doPost(ep + "/set-vip", { is_vip: false }, function() {
-          showDetail(id);
-        });
-      } else if (action === "points") {
-        doPost(ep + "/set-balance-points", { balance_points: val }, function() {
-          showDetail(id);
-        });
-      } else if (action === "setexp") {
-        doPost(ep + "/set-exp", { exp: val, reason: "管理员调整经验值" }, function() {
-          showDetail(id);
-        });
-      } else if (action === "notify") {
-        doPost(ep + "/notify", { content: noticeContent }, function() {
-          showDetail(id);
-          setNoticeContent("");
-        });
-      } else if (action === "resetcred") {
-        doPost(ep + "/reset-credentials", { password: newPassword, securityQuestion: newSecQ, securityAnswer: newSecA }, function() {
-          showDetail(id);
-        });
-      } else if (action === "blackroom") {
-        var duration = prompt("封禁时长（分钟，留空=永久）:") || "";
-        var reason = prompt("封禁原因:") || "";
-        fetch("/api/admin/ban-user/" + id, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ duration, reason }) }).then(function(r) {
-          return r.json();
-        }).then(function(d) {
-          if (d.success) {
-            setMsg({ type: "success", text: d.message || "已封禁" });
-            showDetail(id);
-          } else throw new Error(d.message || "操作失败");
-        }).catch(function(e) {
-          setMsg({ type: "error", text: e.message });
-        });
-      } else if (action === "unblackroom") {
-        if (!window.confirm("确定解除该用户的小黑屋限制？")) return;
-        fetch("/api/admin/unban-user/" + id, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include" }).then(function(r) {
-          return r.json();
-        }).then(function(d) {
-          if (d.success) {
-            setMsg({ type: "success", text: d.message || "已解封" });
-            showDetail(id);
-          } else throw new Error(d.message || "操作失败");
-        }).catch(function(e) {
-          setMsg({ type: "error", text: e.message });
-        });
-      } else if (action === "delete-user") {
-        if (!window.confirm("确定彻底删除该用户？此操作会清理相关帖子、评论、消息和通知，无法恢复。")) return;
-        fetch("/api/admin/users/" + id, { method: "DELETE", headers: { "Content-Type": "application/json" }, credentials: "include" }).then(function(r) {
-          return r.json();
-        }).then(function(d) {
-          if (d.success) {
-            setMsg({ type: "success", text: d.message || "已删除" });
-            setDetail(null);
-            fetchUsers();
-          } else throw new Error(d.message || "操作失败");
-        }).catch(function(e) {
-          setMsg({ type: "error", text: e.message });
-        });
-      }
+    function post(ep, body) {
+      return apiPost(ep, body || {});
     }
-    var filtered = users.filter(function(u2) {
-      if (!q) return true;
-      var kw = q.toLowerCase();
-      return String(u2.id).includes(kw) || String(u2.username).toLowerCase().includes(kw) || String(u2.nickname || "").toLowerCase().includes(kw) || String(u2.email || "").toLowerCase().includes(kw);
-    });
     var u = detail && detail.user ? detail.user : null;
     var stats = detail && detail.stats ? detail.stats : {};
     var banInfo = detail && detail.restriction && detail.restriction.activeBan ? detail.restriction.activeBan : null;
     var expLogs = detail && detail.expLogs ? detail.expLogs : [];
     var balanceLogs = detail && detail.balanceLogs ? detail.balanceLogs : [];
-    function renderExpLogs(logs) {
-      if (!logs || !logs.length) return import_react6.default.createElement("div", { style: { color: "#94a3b8", fontSize: 13 } }, "暂无经验日志");
-      return logs.map(function(l, i) {
-        return import_react6.default.createElement(
-          "div",
-          { key: i, style: { display: "flex", justifyContent: "space-between", padding: "6px 10px", background: "#fafcff", borderRadius: 8, fontSize: 12, marginBottom: 4 } },
-          import_react6.default.createElement("span", null, l.description || l.action || "-"),
-          import_react6.default.createElement("span", { style: { color: Number(l.exp_change) > 0 ? "#047857" : "#b91c1c", fontWeight: 700 } }, l.exp_change)
-        );
-      });
-    }
-    function renderBalanceLogs(logs) {
-      if (!logs || !logs.length) return import_react6.default.createElement("div", { style: { color: "#94a3b8", fontSize: 13 } }, "暂无积分日志");
-      return logs.map(function(l, i) {
-        return import_react6.default.createElement(
-          "div",
-          { key: i, style: { display: "flex", justifyContent: "space-between", padding: "6px 10px", background: "#fafcff", borderRadius: 8, fontSize: 12, marginBottom: 4 } },
-          import_react6.default.createElement("span", null, l.description || l.action || "-"),
-          import_react6.default.createElement("span", { style: { color: Number(l.point_change) > 0 ? "#047857" : "#b91c1c", fontWeight: 700 } }, l.point_change)
-        );
-      });
-    }
+    var filtered = users.filter(function(row) {
+      if (roleFilter !== "all" && row.role !== roleFilter) return false;
+      if (statusFilter !== "all" && row.status !== statusFilter) return false;
+      if (!q) return true;
+      var kw = q.toLowerCase();
+      return String(row.id).includes(kw) || String(row.username || "").toLowerCase().includes(kw) || String(row.nickname || "").toLowerCase().includes(kw) || String(row.email || "").toLowerCase().includes(kw);
+    });
     function focusById() {
       var id = idLookup.trim();
       if (!id) return;
       showDetail(Number(id));
+    }
+    function renderLogs(logs, changeKey) {
+      if (!logs || !logs.length) return import_react6.default.createElement("div", { style: { color: "#94a3b8", fontSize: 13 } }, "暂无记录");
+      return logs.map(function(l, i) {
+        var ch = Number(l[changeKey] || 0);
+        return import_react6.default.createElement(
+          "div",
+          { key: i, style: { display: "flex", justifyContent: "space-between", gap: 8, padding: "8px 10px", background: "#fafcff", borderRadius: 8, fontSize: 12, marginBottom: 4 } },
+          import_react6.default.createElement(
+            "div",
+            null,
+            import_react6.default.createElement("div", null, l.description || l.action || "-"),
+            import_react6.default.createElement("div", { style: { color: "#94a3b8" } }, l.created_at ? new Date(l.created_at).toLocaleString("zh-CN") : "")
+          ),
+          import_react6.default.createElement("span", { style: { color: ch >= 0 ? "#047857" : "#b91c1c", fontWeight: 700, whiteSpace: "nowrap" } }, (ch >= 0 ? "+" : "") + ch)
+        );
+      });
+    }
+    if (detail) {
+      return import_react6.default.createElement(
+        "div",
+        { style: { display: "grid", gap: 18 } },
+        msg ? import_react6.default.createElement("div", { className: "alert alert-" + (msg.type === "success" ? "success" : "error") }, msg.text) : null,
+        import_react6.default.createElement(
+          Panel,
+          {
+            title: "用户详情",
+            subtitle: u ? (u.nickname || u.username) + " · #" + u.id : "加载中",
+            actions: import_react6.default.createElement(Btn, { variant: "ghost", onClick: function() {
+              setDetail(null);
+            } }, "返回列表")
+          },
+          detailLoading || !u ? import_react6.default.createElement(Loader, null) : import_react6.default.createElement(
+            "div",
+            { style: { display: "grid", gap: 16 } },
+            import_react6.default.createElement(
+              "div",
+              { style: { display: "flex", gap: 16, alignItems: "center", padding: 16, background: "#fafcff", border: "1px solid #e5edf7", borderRadius: 16 } },
+              import_react6.default.createElement(
+                "div",
+                { style: { width: 56, height: 56, borderRadius: 999, background: "linear-gradient(135deg,#667eea,#4f46e5)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 20, overflow: "hidden", flexShrink: 0 } },
+                u.avatar ? import_react6.default.createElement("img", { src: u.avatar, alt: "", style: { width: "100%", height: "100%", objectFit: "cover" } }) : (u.nickname || u.username || "U").charAt(0).toUpperCase()
+              ),
+              import_react6.default.createElement(
+                "div",
+                { style: { flex: 1 } },
+                import_react6.default.createElement("h3", { style: { margin: 0 } }, (u.nickname || u.username) + " (#" + u.id + ")"),
+                import_react6.default.createElement("div", { style: { fontSize: 13, color: "#64748b", marginTop: 4 } }, "@" + (u.username || "-") + " · " + (u.email || "-") + " · Lv." + (u.level || 0))
+              ),
+              import_react6.default.createElement(
+                "div",
+                { style: { display: "flex", gap: 6, flexWrap: "wrap" } },
+                import_react6.default.createElement(Badge, { type: "info" }, u.role === "admin" ? "管理员" : u.role === "moderator" ? "版主" : "用户"),
+                import_react6.default.createElement(Badge, { type: u.status === "active" ? "ok" : u.status === "banned" ? "danger" : "warn" }, u.status === "active" ? "正常" : u.status === "banned" ? "小黑屋" : "禁用登录"),
+                u.is_vip ? import_react6.default.createElement(Badge, { type: "ok" }, "VIP") : null
+              )
+            ),
+            import_react6.default.createElement(
+              "div",
+              { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(120px,1fr))", gap: 10 } },
+              [["帖子", stats.posts], ["评论", stats.comments], ["关注者", stats.followers], ["关注中", stats.following], ["经验", u.exp], ["充值积分", u.balance_points], ["原币", u.original_coins]].map(function(pair) {
+                return import_react6.default.createElement(
+                  "div",
+                  { key: pair[0], style: { padding: "12px 14px", background: "#eef2ff", borderRadius: 12 } },
+                  import_react6.default.createElement("div", { style: { fontSize: 12, color: "#64748b" } }, pair[0]),
+                  import_react6.default.createElement("div", { style: { fontSize: 20, fontWeight: 800 } }, pair[1] != null ? pair[1] : 0)
+                );
+              })
+            ),
+            import_react6.default.createElement(
+              "div",
+              { style: { display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 16 } },
+              import_react6.default.createElement(
+                "div",
+                { style: { display: "grid", gap: 14 } },
+                import_react6.default.createElement(
+                  "div",
+                  { className: "section-card", style: { padding: 16 } },
+                  import_react6.default.createElement("h4", { style: { margin: "0 0 12px" } }, "资料信息"),
+                  import_react6.default.createElement(
+                    "div",
+                    { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, fontSize: 13 } },
+                    import_react6.default.createElement("div", null, import_react6.default.createElement("strong", null, "用户名："), u.username),
+                    import_react6.default.createElement("div", null, import_react6.default.createElement("strong", null, "昵称："), u.nickname || "-"),
+                    import_react6.default.createElement("div", null, import_react6.default.createElement("strong", null, "邮箱："), u.email || "-"),
+                    import_react6.default.createElement("div", null, import_react6.default.createElement("strong", null, "角色："), u.role),
+                    import_react6.default.createElement("div", null, import_react6.default.createElement("strong", null, "注册时间："), u.created_at ? new Date(u.created_at).toLocaleString("zh-CN") : "-"),
+                    import_react6.default.createElement("div", null, import_react6.default.createElement("strong", null, "VIP 到期："), u.vip_expires_at ? new Date(u.vip_expires_at).toLocaleString("zh-CN") : "-"),
+                    import_react6.default.createElement("div", { style: { gridColumn: "1/-1" } }, import_react6.default.createElement("strong", null, "简介："), u.bio || "-"),
+                    import_react6.default.createElement("div", { style: { gridColumn: "1/-1" } }, import_react6.default.createElement("strong", null, "密保问题："), u.security_question || "-")
+                  )
+                ),
+                import_react6.default.createElement(
+                  "div",
+                  { className: "section-card", style: { padding: 16 } },
+                  import_react6.default.createElement("h4", { style: { margin: "0 0 12px" } }, "限制状态"),
+                  banInfo ? import_react6.default.createElement(
+                    "div",
+                    { style: { padding: 12, background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 12, marginBottom: 10, fontSize: 13 } },
+                    import_react6.default.createElement("strong", { style: { color: "#b91c1c" } }, "小黑屋中"),
+                    " · 原因：",
+                    banInfo.reason || "-",
+                    banInfo.expires_at ? " · 到期：" + new Date(banInfo.expires_at).toLocaleString("zh-CN") : " · 永久"
+                  ) : import_react6.default.createElement("div", { style: { color: "#64748b", fontSize: 13, marginBottom: 10 } }, "当前不在小黑屋"),
+                  u.login_disabled_reason ? import_react6.default.createElement(
+                    "div",
+                    { style: { padding: 12, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 12, fontSize: 13 } },
+                    import_react6.default.createElement("strong", null, "登录已禁用"),
+                    " · ",
+                    u.login_disabled_reason,
+                    u.login_disabled_at ? " · " + new Date(u.login_disabled_at).toLocaleString("zh-CN") : ""
+                  ) : import_react6.default.createElement("div", { style: { color: "#64748b", fontSize: 13 } }, "登录状态正常")
+                ),
+                import_react6.default.createElement(
+                  "div",
+                  { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 } },
+                  import_react6.default.createElement(
+                    "div",
+                    { className: "section-card", style: { padding: 16 } },
+                    import_react6.default.createElement("h4", { style: { margin: "0 0 10px" } }, "最近经验记录"),
+                    renderLogs(expLogs, "exp_change")
+                  ),
+                  import_react6.default.createElement(
+                    "div",
+                    { className: "section-card", style: { padding: 16 } },
+                    import_react6.default.createElement("h4", { style: { margin: "0 0 10px" } }, "最近充值积分记录"),
+                    renderLogs(balanceLogs, "point_change")
+                  )
+                )
+              ),
+              import_react6.default.createElement(
+                "div",
+                { style: { display: "grid", gap: 12 } },
+                import_react6.default.createElement(
+                  "div",
+                  { className: "section-card", style: { padding: 16 } },
+                  import_react6.default.createElement("h4", { style: { margin: "0 0 12px" } }, "重置密码"),
+                  import_react6.default.createElement("label", { style: labelStyle }, "新密码（至少6位）"),
+                  import_react6.default.createElement("input", { type: "password", value: newPassword, onChange: function(e) {
+                    setNewPassword(e.target.value);
+                  }, style: inputStyle }),
+                  import_react6.default.createElement(
+                    "div",
+                    { style: { marginTop: 10 } },
+                    import_react6.default.createElement(Btn, { variant: "primary", disabled: acting, onClick: function() {
+                      if (!newPassword || newPassword.length < 6) return setMsg({ type: "error", text: "密码至少 6 位" });
+                      run(function() {
+                        return post("/api/admin/users/" + u.id + "/reset-password", { password: newPassword });
+                      }, "密码已重置");
+                    } }, "重置密码")
+                  )
+                ),
+                import_react6.default.createElement(
+                  "div",
+                  { className: "section-card", style: { padding: 16 } },
+                  import_react6.default.createElement("h4", { style: { margin: "0 0 12px" } }, "重置密保"),
+                  import_react6.default.createElement("label", { style: labelStyle }, "密保问题"),
+                  import_react6.default.createElement("input", { value: newSecQ, onChange: function(e) {
+                    setNewSecQ(e.target.value);
+                  }, style: Object.assign({}, inputStyle, { marginBottom: 8 }) }),
+                  import_react6.default.createElement("label", { style: labelStyle }, "密保答案"),
+                  import_react6.default.createElement("input", { value: newSecA, onChange: function(e) {
+                    setNewSecA(e.target.value);
+                  }, style: inputStyle }),
+                  import_react6.default.createElement(
+                    "div",
+                    { style: { marginTop: 10 } },
+                    import_react6.default.createElement(Btn, { variant: "ghost", disabled: acting, onClick: function() {
+                      if (!newSecQ || !newSecA) return setMsg({ type: "error", text: "请填写密保问题和答案" });
+                      run(function() {
+                        return post("/api/admin/users/" + u.id + "/reset-security", { securityQuestion: newSecQ, securityAnswer: newSecA });
+                      }, "密保已重置");
+                    } }, "重置密保")
+                  )
+                ),
+                import_react6.default.createElement(
+                  "div",
+                  { className: "section-card", style: { padding: 16 } },
+                  import_react6.default.createElement("h4", { style: { margin: "0 0 12px" } }, "设置经验值"),
+                  import_react6.default.createElement("input", { type: "number", value: newExp, onChange: function(e) {
+                    setNewExp(e.target.value);
+                  }, style: inputStyle }),
+                  import_react6.default.createElement(
+                    "div",
+                    { style: { marginTop: 10 } },
+                    import_react6.default.createElement(Btn, { variant: "ghost", disabled: acting, onClick: function() {
+                      run(function() {
+                        return post("/api/admin/users/" + u.id + "/set-exp", { exp: Number(newExp), reason: "管理员设置经验值" });
+                      }, "经验已更新");
+                    } }, "设置经验值")
+                  )
+                ),
+                import_react6.default.createElement(
+                  "div",
+                  { className: "section-card", style: { padding: 16 } },
+                  import_react6.default.createElement("h4", { style: { margin: "0 0 12px" } }, "设置充值积分"),
+                  import_react6.default.createElement("input", { type: "number", value: newBalance, onChange: function(e) {
+                    setNewBalance(e.target.value);
+                  }, style: inputStyle }),
+                  import_react6.default.createElement(
+                    "div",
+                    { style: { marginTop: 10 } },
+                    import_react6.default.createElement(Btn, { variant: "ghost", disabled: acting, onClick: function() {
+                      run(function() {
+                        return post("/api/admin/users/" + u.id + "/set-balance-points", { balance_points: Number(newBalance) });
+                      }, "积分已更新");
+                    } }, "设置充值积分")
+                  )
+                ),
+                import_react6.default.createElement(
+                  "div",
+                  { className: "section-card", style: { padding: 16 } },
+                  import_react6.default.createElement("h4", { style: { margin: "0 0 12px" } }, "VIP / 通知"),
+                  import_react6.default.createElement(
+                    "div",
+                    { style: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 } },
+                    import_react6.default.createElement(Btn, { variant: "primary", disabled: acting, onClick: function() {
+                      run(function() {
+                        return post("/api/admin/users/" + u.id + "/set-vip", { is_vip: true });
+                      }, "已设为 VIP");
+                    } }, "设为 VIP"),
+                    u.is_vip ? import_react6.default.createElement(Btn, { variant: "ghost", disabled: acting, onClick: function() {
+                      run(function() {
+                        return post("/api/admin/users/" + u.id + "/set-vip", { is_vip: false });
+                      }, "已取消 VIP");
+                    } }, "取消 VIP") : null
+                  ),
+                  import_react6.default.createElement("label", { style: labelStyle }, "通知内容"),
+                  import_react6.default.createElement("textarea", { rows: 3, value: noticeContent, onChange: function(e) {
+                    setNoticeContent(e.target.value);
+                  }, style: inputStyle }),
+                  import_react6.default.createElement(
+                    "div",
+                    { style: { marginTop: 10 } },
+                    import_react6.default.createElement(Btn, { variant: "ghost", disabled: acting, onClick: function() {
+                      if (!noticeContent.trim()) return setMsg({ type: "error", text: "请填写通知内容" });
+                      run(function() {
+                        return post("/api/admin/users/" + u.id + "/notify", { content: noticeContent });
+                      }, "通知已发送");
+                    } }, "发送通知")
+                  )
+                ),
+                import_react6.default.createElement(
+                  "div",
+                  { className: "section-card", style: { padding: 16 } },
+                  import_react6.default.createElement("h4", { style: { margin: "0 0 12px" } }, "小黑屋"),
+                  import_react6.default.createElement("label", { style: labelStyle }, "时长（分钟，留空=永久）"),
+                  import_react6.default.createElement("input", { type: "number", value: banMinutes, onChange: function(e) {
+                    setBanMinutes(e.target.value);
+                  }, style: Object.assign({}, inputStyle, { marginBottom: 8 }) }),
+                  import_react6.default.createElement("label", { style: labelStyle }, "原因"),
+                  import_react6.default.createElement("input", { value: banReason, onChange: function(e) {
+                    setBanReason(e.target.value);
+                  }, style: inputStyle }),
+                  import_react6.default.createElement(
+                    "div",
+                    { style: { marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap" } },
+                    import_react6.default.createElement(Btn, { variant: "danger", disabled: acting, onClick: function() {
+                      run(function() {
+                        return fetch("/api/admin/ban-user/" + u.id, {
+                          method: "POST",
+                          credentials: "include",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ duration: banMinutes, reason: banReason || "管理员操作" })
+                        }).then(function(r) {
+                          return r.json();
+                        }).then(function(d) {
+                          if (!d.success) throw new Error(d.message || "操作失败");
+                          return d;
+                        });
+                      }, "已送入小黑屋");
+                    } }, "送入小黑屋"),
+                    banInfo ? import_react6.default.createElement(Btn, { variant: "success", disabled: acting, onClick: function() {
+                      run(function() {
+                        return fetch("/api/admin/unban-user/" + u.id, { method: "POST", credentials: "include" }).then(function(r) {
+                          return r.json();
+                        }).then(function(d) {
+                          if (!d.success) throw new Error(d.message || "操作失败");
+                          return d;
+                        });
+                      }, "已解除小黑屋");
+                    } }, "解除小黑屋") : null
+                  )
+                ),
+                import_react6.default.createElement(
+                  "div",
+                  { className: "section-card", style: { padding: 16 } },
+                  import_react6.default.createElement("h4", { style: { margin: "0 0 12px" } }, "登录控制"),
+                  import_react6.default.createElement("label", { style: labelStyle }, "禁用原因"),
+                  import_react6.default.createElement("input", { value: loginReason, onChange: function(e) {
+                    setLoginReason(e.target.value);
+                  }, style: inputStyle }),
+                  import_react6.default.createElement(
+                    "div",
+                    { style: { marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap" } },
+                    import_react6.default.createElement(Btn, { variant: "danger", disabled: acting, onClick: function() {
+                      run(function() {
+                        return post("/api/admin/users/" + u.id + "/disable-login", { reason: loginReason || "管理员禁用登录" });
+                      }, "已禁用登录");
+                    } }, "禁用登录"),
+                    import_react6.default.createElement(Btn, { variant: "success", disabled: acting, onClick: function() {
+                      run(function() {
+                        return post("/api/admin/users/" + u.id + "/enable-login", {});
+                      }, "已恢复登录");
+                    } }, "恢复登录")
+                  )
+                ),
+                import_react6.default.createElement(
+                  "div",
+                  { className: "section-card", style: { padding: 16, borderColor: "#fecaca" } },
+                  import_react6.default.createElement("h4", { style: { margin: "0 0 8px", color: "#b91c1c" } }, "危险操作"),
+                  import_react6.default.createElement("p", { style: { margin: "0 0 10px", fontSize: 13, color: "#64748b" } }, "删除用户会清理相关帖子、评论、消息等，且不可恢复。"),
+                  import_react6.default.createElement(Btn, { variant: "danger", disabled: acting, onClick: function() {
+                    if (!window.confirm("确定彻底删除该用户？此操作无法恢复。")) return;
+                    run(function() {
+                      return fetch("/api/admin/users/" + u.id, { method: "DELETE", credentials: "include", headers: { "Content-Type": "application/json" } }).then(function(r) {
+                        return r.json();
+                      }).then(function(d) {
+                        if (!d.success) throw new Error(d.message || "删除失败");
+                        setDetail(null);
+                        return d;
+                      });
+                    }, "用户已删除");
+                  } }, "删除用户")
+                )
+              )
+            )
+          )
+        )
+      );
     }
     return import_react6.default.createElement(
       "div",
@@ -13345,176 +13589,60 @@
         Panel,
         {
           title: "用户管理",
-          actions: detail ? import_react6.default.createElement(Btn, { variant: "ghost", onClick: function() {
-            setDetail(null);
-          } }, "返回列表") : import_react6.default.createElement(Btn, { variant: "primary", onClick: function() {
-            fetchUsers();
-          } }, "刷新")
+          subtitle: "搜索、筛选并管理用户账号、积分、VIP 与限制状态",
+          actions: import_react6.default.createElement(Btn, { variant: "primary", onClick: fetchUsers }, "刷新")
         },
-        detail && u ? import_react6.default.createElement(
+        import_react6.default.createElement(
           "div",
-          null,
-          detailLoading ? import_react6.default.createElement(Loader, null) : import_react6.default.createElement(
-            "div",
-            null,
-            // User info header
-            import_react6.default.createElement(
-              "div",
-              { style: { display: "flex", gap: 16, alignItems: "center", marginBottom: 16, padding: 16, background: "#fafcff", border: "1px solid #e5edf7", borderRadius: 16 } },
-              import_react6.default.createElement("div", { style: { width: 48, height: 48, borderRadius: 999, background: "linear-gradient(135deg,#667eea,#4f46e5)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 18, flexShrink: 0 } }, u.avatar ? import_react6.default.createElement("img", { src: u.avatar, style: { width: 48, height: 48, borderRadius: 999, objectFit: "cover" } }) : (u.nickname || u.username || "U").charAt(0).toUpperCase()),
-              import_react6.default.createElement(
-                "div",
-                null,
-                import_react6.default.createElement("h3", { style: { margin: 0, fontSize: 18 } }, (u.nickname || u.username || "用户") + " (" + u.id + ")"),
-                import_react6.default.createElement("div", { style: { fontSize: 12, color: "#64748b", marginTop: 2 } }, "@" + (u.username || "-") + " · " + (u.email || "-") + " · Lv." + (u.level || 0))
-              ),
-              import_react6.default.createElement(
-                "div",
-                { style: { marginLeft: "auto", display: "flex", gap: 6 } },
-                import_react6.default.createElement(Badge, { type: u.status === "active" ? "ok" : u.status === "banned" ? "danger" : "warn" }, u.status === "active" ? "正常" : u.status === "banned" ? "小黑屋" : "禁用登录"),
-                u.is_vip ? import_react6.default.createElement(Badge, { type: "ok" }, "VIP") : null
-              )
-            ),
-            // Stats
-            import_react6.default.createElement(
-              "div",
-              { style: { display: "flex", gap: 12, marginBottom: 12, flexWrap: "wrap" } },
-              Object.entries({ 帖子: stats.posts || 0, 评论: stats.comments || 0, 关注者: stats.followers || 0, 关注中: stats.following || 0 }).map(function(kv) {
-                return import_react6.default.createElement("div", { key: kv[0], style: { padding: "8px 16px", background: "#eef2ff", borderRadius: 10, fontSize: 13 } }, "" + kv[0] + ": " + kv[1]);
-              }),
-              import_react6.default.createElement("div", { style: { padding: "8px 16px", background: "#fef2f2", borderRadius: 10, fontSize: 13 } }, "经验: " + (u.exp || 0)),
-              import_react6.default.createElement("div", { style: { padding: "8px 16px", background: "#fef2f2", borderRadius: 10, fontSize: 13 } }, "充值积分: " + (u.balance_points || 0))
-            ),
-            // Ban info
-            banInfo ? import_react6.default.createElement(
-              "div",
-              { style: { padding: "10px 16px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 12, marginBottom: 12, fontSize: 13 } },
-              import_react6.default.createElement("strong", { style: { color: "#b91c1c" } }, "小黑屋状态: "),
-              "原因: " + (banInfo.reason || "-"),
-              banInfo.expires_at ? " · 到期: " + new Date(banInfo.expires_at).toLocaleString("zh-CN") : " · 永久"
-            ) : null,
-            // Action buttons row 1 - status
-            import_react6.default.createElement(
-              "div",
-              { style: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 } },
-              import_react6.default.createElement(Btn, { variant: "danger", onClick: function() {
-                doAction(u.id, "blackroom");
-              } }, "小黑屋"),
-              banInfo ? import_react6.default.createElement(Btn, { variant: "success", onClick: function() {
-                doAction(u.id, "unblackroom");
-              } }, "解除小黑屋") : null,
-              import_react6.default.createElement(Btn, { variant: "danger", onClick: function() {
-                doAction(u.id, "ban");
-              } }, "禁用登录"),
-              import_react6.default.createElement(Btn, { variant: "success", onClick: function() {
-                doAction(u.id, "unban");
-              } }, "恢复登录")
-            ),
-            // Action buttons row 2 - VIP/points/exp
-            import_react6.default.createElement(
-              "div",
-              { style: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 } },
-              import_react6.default.createElement(Btn, { variant: "primary", onClick: function() {
-                doAction(u.id, "vip");
-              } }, "设为VIP"),
-              u.is_vip ? import_react6.default.createElement(Btn, { variant: "ghost", onClick: function() {
-                doAction(u.id, "unvip");
-              } }, "取消VIP") : null,
-              import_react6.default.createElement(Btn, { variant: "ghost", onClick: function() {
-                var pts = prompt("余额积分数量(正=增加,负=扣除):");
-                if (pts && !isNaN(Number(pts))) doAction(u.id, "points", Number(pts));
-              } }, "调整积分"),
-              import_react6.default.createElement(Btn, { variant: "ghost", onClick: function() {
-                var e = prompt("设置经验值(直接设置最终值):");
-                if (e && !isNaN(Number(e))) doAction(u.id, "setexp", Number(e));
-              } }, "设置经验")
-            ),
-            // Action buttons row 3 - notify/credentials/delete
-            import_react6.default.createElement(
-              "div",
-              { style: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 } },
-              import_react6.default.createElement(Btn, { variant: "ghost", onClick: function() {
-                var c = prompt("通知内容:");
-                if (c) {
-                  setNoticeContent(c);
-                  doAction(u.id, "notify");
-                }
-              } }, "发送通知"),
-              import_react6.default.createElement(Btn, { variant: "ghost", onClick: function() {
-                var p = prompt("新密码(至少6位):");
-                if (p && p.length >= 6) {
-                  setNewPassword(p);
-                  setNewSecQ(prompt("安全问题:") || "");
-                  setNewSecA(prompt("安全答案:") || "");
-                  doAction(u.id, "resetcred");
-                }
-              } }, "重置凭据"),
-              import_react6.default.createElement(Btn, { variant: "danger", onClick: function() {
-                doAction(u.id, "delete-user");
-              } }, "删除用户")
-            ),
-            // Exp & Balance logs
-            import_react6.default.createElement(
-              "div",
-              { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 } },
-              import_react6.default.createElement(
-                "div",
-                { style: { padding: 12, background: "#fafcff", border: "1px solid #e5edf7", borderRadius: 12 } },
-                import_react6.default.createElement("h4", { style: { margin: "0 0 8px", fontSize: 14, color: "#334155" } }, "经验日志"),
-                renderExpLogs(expLogs)
-              ),
-              import_react6.default.createElement(
-                "div",
-                { style: { padding: 12, background: "#fafcff", border: "1px solid #e5edf7", borderRadius: 12 } },
-                import_react6.default.createElement("h4", { style: { margin: "0 0 8px", fontSize: 14, color: "#334155" } }, "积分日志"),
-                renderBalanceLogs(balanceLogs)
-              )
-            )
-          )
-        ) : import_react6.default.createElement(
+          { style: { display: "flex", gap: 12, marginBottom: 14, flexWrap: "wrap" } },
+          import_react6.default.createElement("input", { placeholder: "搜索用户名、昵称、邮箱或 ID", value: q, onChange: function(e) {
+            setQ(e.target.value);
+          }, style: Object.assign({}, inputStyle, { flex: 2, minWidth: 200 }) }),
+          import_react6.default.createElement("input", { placeholder: "输入 ID 快速定位", value: idLookup, onChange: function(e) {
+            setIdLookup(e.target.value);
+          }, style: Object.assign({}, inputStyle, { width: 160 }) }),
+          import_react6.default.createElement(Btn, { variant: "primary", onClick: focusById }, "快速定位")
+        ),
+        import_react6.default.createElement(
           "div",
-          null,
-          // Search bar
+          { style: { display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" } },
+          [["all", "全部"], ["admin", "管理员"], ["user", "普通用户"]].map(function(item) {
+            return import_react6.default.createElement(Btn, { key: item[0], variant: roleFilter === item[0] ? "primary" : "ghost", onClick: function() {
+              setRoleFilter(item[0]);
+            } }, item[1]);
+          }),
+          [["all", "全部状态"], ["active", "正常"], ["banned", "封禁"]].map(function(item) {
+            return import_react6.default.createElement(Btn, { key: "s-" + item[0], variant: statusFilter === item[0] ? "primary" : "ghost", onClick: function() {
+              setStatusFilter(item[0]);
+            } }, item[1]);
+          })
+        ),
+        loading ? import_react6.default.createElement(Loader, null) : import_react6.default.createElement(
+          "div",
+          { className: "table-wrap" },
           import_react6.default.createElement(
-            "div",
-            { style: { display: "flex", gap: 12, marginBottom: 16, flexWrap: "wrap" } },
-            import_react6.default.createElement("input", { placeholder: "搜索用户名、昵称、邮箱或 ID", value: q, onChange: function(e) {
-              setQ(e.target.value);
-            }, style: { flex: 1, minWidth: 200, padding: "11px 12px", border: "1px solid #dbe3f2", borderRadius: 12, font: "inherit" } }),
-            import_react6.default.createElement("input", { placeholder: "输入ID快速定位", value: idLookup, onChange: function(e) {
-              setIdLookup(e.target.value);
-            }, style: { width: 160, padding: "11px 12px", border: "1px solid #dbe3f2", borderRadius: 12, font: "inherit" } }),
-            import_react6.default.createElement(Btn, { variant: "primary", onClick: focusById }, "定位")
-          ),
-          loading ? import_react6.default.createElement(Loader, null) : import_react6.default.createElement(
-            "div",
-            { className: "table-wrap" },
-            import_react6.default.createElement(
-              "table",
-              null,
-              import_react6.default.createElement("thead", null, import_react6.default.createElement("tr", null, ["ID", "用户名", "昵称", "邮箱", "角色", "VIP", "状态", "操作"].map(function(h) {
-                return import_react6.default.createElement("th", { key: h }, h);
-              }))),
-              import_react6.default.createElement("tbody", null, filtered.length === 0 ? import_react6.default.createElement("tr", null, import_react6.default.createElement("td", { colSpan: 8, style: { textAlign: "center", padding: 20 } }, "暂无用户")) : filtered.map(function(u2) {
-                var roleLabel = u2.role === "admin" ? "管理员" : u2.role === "moderator" ? "版主" : "用户";
-                var statusLabel = u2.status === "active" ? "正常" : u2.status === "banned" ? "已封禁" : "停用";
-                var statusCls = u2.status === "active" ? "badge-ok" : u2.status === "banned" ? "badge-danger" : "badge-warn";
-                return import_react6.default.createElement(
-                  "tr",
-                  { key: u2.id },
-                  import_react6.default.createElement("td", null, String(u2.id)),
-                  import_react6.default.createElement("td", { style: { fontWeight: 600 } }, u2.username),
-                  import_react6.default.createElement("td", null, u2.nickname || "-"),
-                  import_react6.default.createElement("td", null, u2.email || "-"),
-                  import_react6.default.createElement("td", null, import_react6.default.createElement("span", { className: "badge badge-info" }, roleLabel)),
-                  import_react6.default.createElement("td", null, u2.is_vip ? import_react6.default.createElement(Badge, { type: "ok" }, "VIP") : import_react6.default.createElement(Badge, { type: "warn" }, "普通")),
-                  import_react6.default.createElement("td", null, import_react6.default.createElement("span", { className: "badge " + statusCls }, statusLabel)),
-                  import_react6.default.createElement("td", null, import_react6.default.createElement(Btn, { variant: "ghost", onClick: function() {
-                    showDetail(u2.id);
-                  } }, "详情"))
-                );
-              }))
-            )
+            "table",
+            null,
+            import_react6.default.createElement("thead", null, import_react6.default.createElement("tr", null, ["ID", "用户名", "昵称", "邮箱", "角色", "VIP", "状态", "等级", "操作"].map(function(h) {
+              return import_react6.default.createElement("th", { key: h }, h);
+            }))),
+            import_react6.default.createElement("tbody", null, filtered.length === 0 ? import_react6.default.createElement("tr", null, import_react6.default.createElement("td", { colSpan: 9, style: { textAlign: "center", padding: 20 } }, "暂无用户")) : filtered.map(function(row) {
+              return import_react6.default.createElement(
+                "tr",
+                { key: row.id },
+                import_react6.default.createElement("td", null, row.id),
+                import_react6.default.createElement("td", { style: { fontWeight: 600 } }, row.username),
+                import_react6.default.createElement("td", null, row.nickname || "-"),
+                import_react6.default.createElement("td", null, row.email || "-"),
+                import_react6.default.createElement("td", null, import_react6.default.createElement(Badge, { type: "info" }, row.role === "admin" ? "管理员" : row.role === "moderator" ? "版主" : "用户")),
+                import_react6.default.createElement("td", null, row.is_vip ? import_react6.default.createElement(Badge, { type: "ok" }, "VIP") : import_react6.default.createElement(Badge, { type: "warn" }, "普通")),
+                import_react6.default.createElement("td", null, import_react6.default.createElement(Badge, { type: row.status === "active" ? "ok" : "danger" }, row.status === "active" ? "正常" : row.status === "banned" ? "封禁" : row.status || "-")),
+                import_react6.default.createElement("td", null, "Lv." + (row.level || 0)),
+                import_react6.default.createElement("td", null, import_react6.default.createElement(Btn, { variant: "ghost", onClick: function() {
+                  showDetail(row.id);
+                } }, "详情"))
+              );
+            }))
           )
         )
       )
@@ -13712,11 +13840,11 @@
               "tr",
               null,
               import_react7.default.createElement("th", null, import_react7.default.createElement("input", { type: "checkbox", onChange: toggleSelectAll, checked: selected.length > 0 && selected.length === filtered.length })),
-              ["ID", "标题", "作者", "板块", "状态", "审核", "操作"].map(function(h) {
+              ["ID", "标题", "作者", "板块", "类型", "价格", "状态", "审核", "操作"].map(function(h) {
                 return import_react7.default.createElement("th", { key: h }, h);
               })
             )),
-            import_react7.default.createElement("tbody", { id: "posts-table-body" }, filtered.length === 0 ? import_react7.default.createElement("tr", null, import_react7.default.createElement("td", { colSpan: 8, style: { textAlign: "center", padding: 20 } }, "暂无帖子")) : filtered.map(function(p) {
+            import_react7.default.createElement("tbody", { id: "posts-table-body" }, filtered.length === 0 ? import_react7.default.createElement("tr", null, import_react7.default.createElement("td", { colSpan: 10, style: { textAlign: "center", padding: 20 } }, "暂无帖子")) : filtered.map(function(p) {
               return import_react7.default.createElement(
                 "tr",
                 { key: p.id, "data-post-id": String(p.id) },
@@ -13731,6 +13859,8 @@
                 ),
                 import_react7.default.createElement("td", null, p.nickname || p.username || "-"),
                 import_react7.default.createElement("td", null, p.category_name || "-"),
+                import_react7.default.createElement("td", null, import_react7.default.createElement(Badge, { type: p.access_type === "paid" ? "danger" : p.access_type === "vip" ? "ok" : "info" }, p.access_type === "paid" ? "付费" : p.access_type === "vip" ? "VIP" : "公开")),
+                import_react7.default.createElement("td", null, p.access_type === "paid" ? (p.purchase_price || 0) + " 积分" : "-"),
                 import_react7.default.createElement("td", null, import_react7.default.createElement(Badge, { type: p.status === "hidden" ? "warn" : "ok" }, p.status === "hidden" ? "隐藏" : p.status || "公开")),
                 import_react7.default.createElement("td", null, import_react7.default.createElement(Badge, { type: p.review_status === "pending" ? "warn" : p.review_status === "rejected" ? "danger" : "ok" }, p.review_status || "-")),
                 import_react7.default.createElement(
@@ -13932,7 +14062,7 @@
         setMsg({ type: "error", text: e.message });
       });
     }
-    var inputStyle = { padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box", width: "100%" };
+    var inputStyle2 = { padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box", width: "100%" };
     return import_react8.default.createElement(
       "div",
       { style: { display: "grid", gap: 18 } },
@@ -13949,18 +14079,18 @@
             { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 } },
             import_react8.default.createElement("input", { placeholder: "板块名称", value: form.name, onChange: function(e) {
               setForm(Object.assign({}, form, { name: e.target.value }));
-            }, style: inputStyle }),
+            }, style: inputStyle2 }),
             import_react8.default.createElement("input", { type: "color", value: form.color, onChange: function(e) {
               setForm(Object.assign({}, form, { color: e.target.value }));
             }, style: { padding: 4, border: "1px solid #d7e0ef", borderRadius: 12, height: 42 } }),
             import_react8.default.createElement("input", { type: "number", placeholder: "排序", value: form.sort_order, onChange: function(e) {
               setForm(Object.assign({}, form, { sort_order: Number(e.target.value) }));
-            }, style: inputStyle }),
+            }, style: inputStyle2 }),
             import_react8.default.createElement(
               "select",
               { value: form.access_type, onChange: function(e) {
                 setForm(Object.assign({}, form, { access_type: e.target.value }));
-              }, style: inputStyle },
+              }, style: inputStyle2 },
               import_react8.default.createElement("option", { value: "public" }, "公开"),
               import_react8.default.createElement("option", { value: "vip" }, "VIP"),
               import_react8.default.createElement("option", { value: "paid" }, "付费"),
@@ -13968,16 +14098,16 @@
             ),
             form.access_type === "vip" ? import_react8.default.createElement("input", { type: "number", placeholder: "VIP 等级要求", value: form.vip_level_required, onChange: function(e) {
               setForm(Object.assign({}, form, { vip_level_required: Number(e.target.value) }));
-            }, style: inputStyle }) : null,
+            }, style: inputStyle2 }) : null,
             form.access_type === "paid" ? import_react8.default.createElement("input", { type: "number", placeholder: "价格", value: form.price, onChange: function(e) {
               setForm(Object.assign({}, form, { price: Number(e.target.value) }));
-            }, style: inputStyle }) : null,
+            }, style: inputStyle2 }) : null,
             form.access_type === "level" ? import_react8.default.createElement("input", { type: "number", placeholder: "等级要求", value: form.required_level, onChange: function(e) {
               setForm(Object.assign({}, form, { required_level: Number(e.target.value) }));
-            }, style: inputStyle }) : null,
+            }, style: inputStyle2 }) : null,
             import_react8.default.createElement("input", { placeholder: "图标 URL", value: form.icon, onChange: function(e) {
               setForm(Object.assign({}, form, { icon: e.target.value }));
-            }, style: inputStyle }),
+            }, style: inputStyle2 }),
             import_react8.default.createElement(
               "div",
               null,
@@ -13990,7 +14120,7 @@
             ),
             import_react8.default.createElement("input", { placeholder: "说明", value: form.description, onChange: function(e) {
               setForm(Object.assign({}, form, { description: e.target.value }));
-            }, style: Object.assign({}, inputStyle, { gridColumn: "1 / -1" }) })
+            }, style: Object.assign({}, inputStyle2, { gridColumn: "1 / -1" }) })
           ),
           import_react8.default.createElement(
             "div",
@@ -14057,7 +14187,7 @@
               import_react8.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "用户 ID"),
               import_react8.default.createElement("input", { type: "number", value: grantUserId, onChange: function(e) {
                 setGrantUserId(e.target.value);
-              }, style: Object.assign({}, inputStyle, { width: 120 }) })
+              }, style: Object.assign({}, inputStyle2, { width: 120 }) })
             ),
             import_react8.default.createElement(
               "div",
@@ -14067,7 +14197,7 @@
                 "select",
                 { value: grantCatId, onChange: function(e) {
                   setGrantCatId(e.target.value);
-                }, style: Object.assign({}, inputStyle, { minWidth: 150 }) },
+                }, style: Object.assign({}, inputStyle2, { minWidth: 150 }) },
                 import_react8.default.createElement("option", { value: "" }, "-- 选择分类 --"),
                 cats.map(function(c) {
                   return import_react8.default.createElement("option", { key: c.id, value: String(c.id) }, c.name);
@@ -14080,7 +14210,7 @@
               import_react8.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "付费金额"),
               import_react8.default.createElement("input", { type: "number", min: 0, value: grantAmount, onChange: function(e) {
                 setGrantAmount(e.target.value);
-              }, style: Object.assign({}, inputStyle, { width: 100 }) })
+              }, style: Object.assign({}, inputStyle2, { width: 100 }) })
             ),
             import_react8.default.createElement(Btn, { variant: "primary", onClick: saveGrant }, "保存授权")
           )
@@ -14405,7 +14535,7 @@
     var [loading, setLoading] = import_react11.default.useState(true);
     var [msg, setMsg] = import_react11.default.useState(null);
     var [showGenForm, setShowGenForm] = import_react11.default.useState(false);
-    var [genForm, setGenForm] = import_react11.default.useState({ rewardType: "points", rewardValue: 10, maxUses: 1 });
+    var [genForm, setGenForm] = import_react11.default.useState({ rewardType: "points", rewardValue: 10, maxUses: 1, maxPerUser: 1, count: 1 });
     var [showGiftForm, setShowGiftForm] = import_react11.default.useState(false);
     var [giftCodeId, setGiftCodeId] = import_react11.default.useState("");
     var [userSearch, setUserSearch] = import_react11.default.useState("");
@@ -14426,7 +14556,7 @@
       fetch2();
     }, []);
     function generate() {
-      apiPost("/api/admin/redeem-codes", { count: 1, rewardType: genForm.rewardType, rewardValue: Number(genForm.rewardValue), maxUses: Number(genForm.maxUses) }).then(function(d) {
+      apiPost("/api/admin/redeem-codes", { count: Number(genForm.count) || 1, rewardType: genForm.rewardType, rewardValue: Number(genForm.rewardValue), maxUses: Number(genForm.maxUses), maxPerUser: Number(genForm.maxPerUser) || 1 }).then(function(d) {
         setMsg({ type: "success", text: d.message || "生成成功" });
         setShowGenForm(false);
         fetch2();
@@ -14544,6 +14674,22 @@
               import_react11.default.createElement("input", { type: "number", min: 1, placeholder: "1", value: genForm.maxUses, onChange: function(e) {
                 setGenForm(Object.assign({}, genForm, { maxUses: e.target.value }));
               }, style: { width: "100%", padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box" } })
+            ),
+            import_react11.default.createElement(
+              "div",
+              null,
+              import_react11.default.createElement("label", { style: { fontWeight: 600, fontSize: 13, display: "block", marginBottom: 4 } }, "每人限制"),
+              import_react11.default.createElement("input", { type: "number", min: 1, placeholder: "1", value: genForm.maxPerUser, onChange: function(e) {
+                setGenForm(Object.assign({}, genForm, { maxPerUser: e.target.value }));
+              }, style: { width: "100%", padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box" } })
+            ),
+            import_react11.default.createElement(
+              "div",
+              null,
+              import_react11.default.createElement("label", { style: { fontWeight: 600, fontSize: 13, display: "block", marginBottom: 4 } }, "生成数量"),
+              import_react11.default.createElement("input", { type: "number", min: 1, max: 100, placeholder: "1", value: genForm.count, onChange: function(e) {
+                setGenForm(Object.assign({}, genForm, { count: e.target.value }));
+              }, style: { width: "100%", padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box" } })
             )
           ),
           import_react11.default.createElement(Btn, { variant: "primary", onClick: generate, style: { marginTop: 12 } }, "确认生成")
@@ -14636,6 +14782,7 @@
                 import_react11.default.createElement("td", null, rt[c.reward_type] || c.rewardType || "-"),
                 import_react11.default.createElement("td", null, String(c.reward_value || c.rewardValue || "-")),
                 import_react11.default.createElement("td", null, (c.use_count || c.used_count || 0) + "/" + (c.max_uses || "∞")),
+                import_react11.default.createElement("td", null, String(c.max_per_user || c.maxPerUser || 1)),
                 import_react11.default.createElement("td", null, import_react11.default.createElement(Badge, { type: c.is_active ? "ok" : "warn" }, c.is_active ? "启用" : "停用")),
                 import_react11.default.createElement("td", null, import_react11.default.createElement(Btn, { variant: "ghost", onClick: function() {
                   toggle(c.id);
@@ -15425,29 +15572,57 @@
             import_react14.default.createElement(
               Field,
               { label: "经验奖励 - 发帖", help: "用户发帖获得的经验值。" },
-              import_react14.default.createElement(Input, { type: "number", min: 0, placeholder: "10", value: getVal("expRewards.createPost", "10"), onChange: function(e) {
-                setVal("expRewards.createPost", Number(e.target.value));
+              import_react14.default.createElement(Input, { type: "number", min: 0, placeholder: "10", value: getVal("commerce.expRewards.create_post", "10"), onChange: function(e) {
+                setVal("commerce.expRewards.create_post", Number(e.target.value));
               } })
             ),
             import_react14.default.createElement(
               Field,
               { label: "经验奖励 - 评论" },
-              import_react14.default.createElement(Input, { type: "number", min: 0, placeholder: "3", value: getVal("expRewards.createComment", "3"), onChange: function(e) {
-                setVal("expRewards.createComment", Number(e.target.value));
+              import_react14.default.createElement(Input, { type: "number", min: 0, placeholder: "3", value: getVal("commerce.expRewards.create_comment", "3"), onChange: function(e) {
+                setVal("commerce.expRewards.create_comment", Number(e.target.value));
               } })
             ),
             import_react14.default.createElement(
               Field,
               { label: "经验奖励 - 每日登录" },
-              import_react14.default.createElement(Input, { type: "number", min: 0, placeholder: "2", value: getVal("expRewards.dailyLogin", "2"), onChange: function(e) {
-                setVal("expRewards.dailyLogin", Number(e.target.value));
+              import_react14.default.createElement(Input, { type: "number", min: 0, placeholder: "2", value: getVal("commerce.expRewards.daily_login", "2"), onChange: function(e) {
+                setVal("commerce.expRewards.daily_login", Number(e.target.value));
               } })
             ),
             import_react14.default.createElement(
               Field,
               { label: "经验奖励 - 被点赞" },
-              import_react14.default.createElement(Input, { type: "number", min: 0, placeholder: "1", value: getVal("expRewards.postLiked", "1"), onChange: function(e) {
-                setVal("expRewards.postLiked", Number(e.target.value));
+              import_react14.default.createElement(Input, { type: "number", min: 0, placeholder: "1", value: getVal("commerce.expRewards.post_liked", "1"), onChange: function(e) {
+                setVal("commerce.expRewards.post_liked", Number(e.target.value));
+              } })
+            ),
+            import_react14.default.createElement(
+              Field,
+              { label: "经验日限 - 发帖", help: "每日最多通过发帖获得经验的次数。" },
+              import_react14.default.createElement(Input, { type: "number", min: 0, placeholder: "5", value: getVal("commerce.expDailyLimits.create_post", "5"), onChange: function(e) {
+                setVal("commerce.expDailyLimits.create_post", Number(e.target.value));
+              } })
+            ),
+            import_react14.default.createElement(
+              Field,
+              { label: "经验日限 - 评论" },
+              import_react14.default.createElement(Input, { type: "number", min: 0, placeholder: "10", value: getVal("commerce.expDailyLimits.create_comment", "10"), onChange: function(e) {
+                setVal("commerce.expDailyLimits.create_comment", Number(e.target.value));
+              } })
+            ),
+            import_react14.default.createElement(
+              Field,
+              { label: "经验日限 - 登录" },
+              import_react14.default.createElement(Input, { type: "number", min: 0, placeholder: "1", value: getVal("commerce.expDailyLimits.daily_login", "1"), onChange: function(e) {
+                setVal("commerce.expDailyLimits.daily_login", Number(e.target.value));
+              } })
+            ),
+            import_react14.default.createElement(
+              Field,
+              { label: "经验日限 - 被赞" },
+              import_react14.default.createElement(Input, { type: "number", min: 0, placeholder: "20", value: getVal("commerce.expDailyLimits.post_liked", "20"), onChange: function(e) {
+                setVal("commerce.expDailyLimits.post_liked", Number(e.target.value));
               } })
             ),
             import_react14.default.createElement(
@@ -15522,8 +15697,8 @@
             import_react14.default.createElement(
               Field,
               { label: "支付宝公钥" },
-              import_react14.default.createElement(TextArea, { placeholder: "支付宝公钥 PEM", style: { minHeight: 80 }, value: getVal("commerce.alipay.publicKey", ""), onChange: function(e) {
-                setVal("commerce.alipay.publicKey", e.target.value);
+              import_react14.default.createElement(TextArea, { placeholder: "支付宝公钥 PEM", style: { minHeight: 80 }, value: getVal("commerce.alipay.alipayPublicKey", ""), onChange: function(e) {
+                setVal("commerce.alipay.alipayPublicKey", e.target.value);
               } })
             ),
             import_react14.default.createElement(
@@ -15807,7 +15982,7 @@
         setLoading(false);
       });
     }
-    var inputStyle = { width: "100%", padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box" };
+    var inputStyle2 = { width: "100%", padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box" };
     return import_react15.default.createElement(
       "div",
       null,
@@ -15818,10 +15993,10 @@
         { style: { display: "grid", gap: 12, marginBottom: 16 } },
         import_react15.default.createElement("input", { placeholder: "API Base URL（可选）", value: baseUrl, onChange: function(e) {
           setBaseUrl(e.target.value);
-        }, style: inputStyle }),
+        }, style: inputStyle2 }),
         import_react15.default.createElement("input", { placeholder: "API Key（可选）", type: "password", value: apiKey, onChange: function(e) {
           setApiKey(e.target.value);
-        }, style: inputStyle }),
+        }, style: inputStyle2 }),
         import_react15.default.createElement(Btn, { variant: "primary", onClick: fetchModels, disabled: loading }, loading ? "拉取中..." : "拉取模型列表")
       ),
       models.length === 0 ? import_react15.default.createElement("div", { className: "empty" }, "暂无模型") : import_react15.default.createElement(
@@ -15910,7 +16085,7 @@
         setMsg({ type: "error", text: e.message });
       });
     }
-    var inputStyle = { padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box", width: "100%" };
+    var inputStyle2 = { padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box", width: "100%" };
     return import_react16.default.createElement(
       "div",
       { style: { display: "grid", gap: 18 } },
@@ -15930,7 +16105,7 @@
               import_react16.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "邀请人用户ID(可选)"),
               import_react16.default.createElement("input", { type: "number", value: genForm.inviterId, onChange: function(e) {
                 setGenForm(Object.assign({}, genForm, { inviterId: e.target.value }));
-              }, style: inputStyle })
+              }, style: inputStyle2 })
             ),
             import_react16.default.createElement(
               "div",
@@ -15938,7 +16113,7 @@
               import_react16.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "最大使用次数(0=无限)"),
               import_react16.default.createElement("input", { type: "number", min: 0, value: genForm.maxUses, onChange: function(e) {
                 setGenForm(Object.assign({}, genForm, { maxUses: e.target.value }));
-              }, style: inputStyle })
+              }, style: inputStyle2 })
             ),
             import_react16.default.createElement(
               "div",
@@ -15946,7 +16121,7 @@
               import_react16.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "被邀请人积分"),
               import_react16.default.createElement("input", { type: "number", min: 0, value: genForm.rewardPoints, onChange: function(e) {
                 setGenForm(Object.assign({}, genForm, { rewardPoints: e.target.value }));
-              }, style: inputStyle })
+              }, style: inputStyle2 })
             ),
             import_react16.default.createElement(
               "div",
@@ -15954,7 +16129,7 @@
               import_react16.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "邀请人积分"),
               import_react16.default.createElement("input", { type: "number", min: 0, value: genForm.inviterRewardPoints, onChange: function(e) {
                 setGenForm(Object.assign({}, genForm, { inviterRewardPoints: e.target.value }));
-              }, style: inputStyle })
+              }, style: inputStyle2 })
             ),
             import_react16.default.createElement(Btn, { variant: "primary", onClick: generateCode, disabled: acting }, acting ? "生成中..." : "生成邀请码")
           )
@@ -16031,7 +16206,7 @@
         setLoading(false);
       });
     }
-    var inputStyle = { padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box", width: "100%" };
+    var inputStyle2 = { padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box", width: "100%" };
     return import_react17.default.createElement(
       "div",
       { style: { display: "grid", gap: 18 } },
@@ -16048,7 +16223,7 @@
             import_react17.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "用户 ID"),
             import_react17.default.createElement("input", { type: "number", value: userId, onChange: function(e) {
               setUserId(e.target.value);
-            }, style: inputStyle })
+            }, style: inputStyle2 })
           ),
           import_react17.default.createElement(
             "div",
@@ -16056,7 +16231,7 @@
             import_react17.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "调整数量(可负)"),
             import_react17.default.createElement("input", { type: "number", value: coinChange, onChange: function(e) {
               setCoinChange(e.target.value);
-            }, style: inputStyle })
+            }, style: inputStyle2 })
           ),
           import_react17.default.createElement(
             "div",
@@ -16064,7 +16239,7 @@
             import_react17.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "说明"),
             import_react17.default.createElement("input", { value: description, onChange: function(e) {
               setDescription(e.target.value);
-            }, placeholder: "管理员发放/扣除", style: inputStyle })
+            }, placeholder: "管理员发放/扣除", style: inputStyle2 })
           ),
           import_react17.default.createElement(Btn, { variant: "primary", onClick: adjust, disabled: acting }, acting ? "提交中..." : "调整原币"),
           import_react17.default.createElement(Btn, { variant: "ghost", onClick: searchLogs }, "查看流水")
@@ -16154,7 +16329,7 @@
         setMsg({ type: "error", text: e.message });
       });
     }
-    var inputStyle = { width: "100%", padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box" };
+    var inputStyle2 = { width: "100%", padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box" };
     return import_react18.default.createElement(
       Panel,
       { title: "公告管理", subtitle: "创建、编辑和发布站点公告" },
@@ -16168,10 +16343,10 @@
           { style: { display: "grid", gap: 12 } },
           import_react18.default.createElement("input", { type: "text", placeholder: "请输入公告标题", value: form.title, onChange: function(e) {
             setForm(Object.assign({}, form, { title: e.target.value }));
-          }, style: inputStyle }),
+          }, style: inputStyle2 }),
           import_react18.default.createElement("textarea", { rows: 4, placeholder: "请输入公告内容", value: form.content, onChange: function(e) {
             setForm(Object.assign({}, form, { content: e.target.value }));
-          }, style: inputStyle }),
+          }, style: inputStyle2 }),
           import_react18.default.createElement(
             "label",
             { style: { display: "flex", gap: 8, alignItems: "center" } },
@@ -16279,7 +16454,7 @@
         setMsg({ type: "error", text: e.message });
       });
     }
-    var inputStyle = { width: "100%", padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box" };
+    var inputStyle2 = { width: "100%", padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box" };
     return import_react19.default.createElement(
       Panel,
       { title: "帮助管理", subtitle: "管理帮助中心文章" },
@@ -16296,14 +16471,14 @@
             { style: { display: "grid", gridTemplateColumns: "1fr 140px", gap: 12 } },
             import_react19.default.createElement("input", { type: "text", placeholder: "请输入文章标题", value: form.title, onChange: function(e) {
               setForm(Object.assign({}, form, { title: e.target.value }));
-            }, style: inputStyle }),
+            }, style: inputStyle2 }),
             import_react19.default.createElement("input", { type: "number", min: 0, value: form.sort_order, onChange: function(e) {
               setForm(Object.assign({}, form, { sort_order: e.target.value }));
-            }, style: inputStyle })
+            }, style: inputStyle2 })
           ),
           import_react19.default.createElement("textarea", { rows: 6, placeholder: "请输入文章内容（支持HTML）", value: form.content, onChange: function(e) {
             setForm(Object.assign({}, form, { content: e.target.value }));
-          }, style: inputStyle }),
+          }, style: inputStyle2 }),
           import_react19.default.createElement(
             "div",
             { style: { display: "flex", gap: 12 } },
@@ -16529,7 +16704,7 @@
         setActing(null);
       });
     }
-    var inputStyle = { width: "100%", padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box" };
+    var inputStyle2 = { width: "100%", padding: "10px 12px", border: "1px solid #d7e0ef", borderRadius: 12, fontSize: 14, boxSizing: "border-box" };
     return import_react21.default.createElement(
       "div",
       { style: { display: "grid", gap: 18 } },
@@ -16546,7 +16721,7 @@
             import_react21.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "经验值"),
             import_react21.default.createElement("input", { type: "number", min: 1, value: globalExp, onChange: function(e) {
               setGlobalExp(e.target.value);
-            }, style: inputStyle })
+            }, style: inputStyle2 })
           ),
           import_react21.default.createElement(
             "div",
@@ -16554,7 +16729,7 @@
             import_react21.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "原因"),
             import_react21.default.createElement("input", { value: globalReason, onChange: function(e) {
               setGlobalReason(e.target.value);
-            }, placeholder: "例如：节日活动奖励", style: inputStyle })
+            }, placeholder: "例如：节日活动奖励", style: inputStyle2 })
           ),
           import_react21.default.createElement(Btn, { variant: "primary", onClick: sendGlobal, disabled: acting === "global" }, acting === "global" ? "发放中..." : "发放全服奖励")
         )
@@ -16571,7 +16746,7 @@
             import_react21.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "用户 ID"),
             import_react21.default.createElement("input", { type: "number", value: singleUserId, onChange: function(e) {
               setSingleUserId(e.target.value);
-            }, style: inputStyle })
+            }, placeholder: "输入用户 ID", style: inputStyle2 })
           ),
           import_react21.default.createElement(
             "div",
@@ -16579,7 +16754,7 @@
             import_react21.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "经验值"),
             import_react21.default.createElement("input", { type: "number", min: 1, value: singleExp, onChange: function(e) {
               setSingleExp(e.target.value);
-            }, style: inputStyle })
+            }, style: inputStyle2 })
           ),
           import_react21.default.createElement(
             "div",
@@ -16587,7 +16762,7 @@
             import_react21.default.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "原因"),
             import_react21.default.createElement("input", { value: singleReason, onChange: function(e) {
               setSingleReason(e.target.value);
-            }, style: inputStyle })
+            }, style: inputStyle2 })
           ),
           import_react21.default.createElement(Btn, { variant: "primary", onClick: sendSingle, disabled: acting === "single" }, acting === "single" ? "发放中..." : "发放")
         )

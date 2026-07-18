@@ -70,7 +70,7 @@ export default function Rewards() {
       React.createElement("div", { style: { display: "grid", gridTemplateColumns: "120px 120px 1fr auto", gap: 12, alignItems: "end" } },
         React.createElement("div", null,
           React.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "用户 ID"),
-          React.createElement("input", { type: "number", value: singleUserId, onChange: function (e) { setSingleUserId(e.target.value); }, style: inputStyle })
+          React.createElement("input", { type: "number", value: singleUserId, onChange: function (e) { setSingleUserId(e.target.value); }, placeholder: "输入用户 ID", style: inputStyle })
         ),
         React.createElement("div", null,
           React.createElement("label", { style: { fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 } }, "经验值"),

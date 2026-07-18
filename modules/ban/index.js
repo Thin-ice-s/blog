@@ -342,31 +342,8 @@ module.exports.init = function initBanModule(app, pool, helpers) {
     }
   });
 
-  app.get('/admin/bans', isAdmin, async (req, res) => {
-    try {
-      const [activeBans] = await pool.query(
-        `SELECT b.*, u.username, u.nickname, u.avatar, admin_u.username AS admin_name
-         FROM bans b
-         JOIN users u ON b.user_id = u.id
-         LEFT JOIN users admin_u ON b.banned_by = admin_u.id
-         WHERE b.is_active = 1
-           AND (b.is_permanent = 1 OR b.expires_at > NOW())
-         ORDER BY b.created_at DESC
-         LIMIT 50`
-      );
-      const [history] = await pool.query(
-        `SELECT b.*, u.username, u.nickname, u.avatar, admin_u.username AS admin_name
-         FROM bans b
-         JOIN users u ON b.user_id = u.id
-         LEFT JOIN users admin_u ON b.banned_by = admin_u.id
-         WHERE b.is_active = 0 OR (b.is_permanent = 0 AND b.expires_at <= NOW())
-         ORDER BY b.created_at DESC
-         LIMIT 50`
-      );
-      res.render('admin-ban', { title: '封禁管理', activeBans, history });
-    } catch (err) {
-      res.status(500).render('error', { message: '获取封禁数据失败' });
-    }
+  app.get('/admin/bans', isAdmin, (req, res) => {
+    res.redirect('/admin/app#/bans');
   });
 
   sweepExpiredBans().catch(err => {

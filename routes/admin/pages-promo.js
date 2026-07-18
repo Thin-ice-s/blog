@@ -1,11 +1,10 @@
 const { createAdminPageHelpers } = require('./pages-shared');
 
-function registerAdminPromoPageRoute(app, pool, helpers = {}) {
+function register(app, pool, helpers = {}) {
   const { isAdmin } = createAdminPageHelpers(helpers);
-
   app.get('/admin/promo', isAdmin, (req, res) => {
-    res.render('admin/promo', { title: '推广奖励' });
+    res.redirect('/admin/app#/promo');
   });
 }
 
-module.exports = registerAdminPromoPageRoute;
+module.exports = register;

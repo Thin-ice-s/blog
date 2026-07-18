@@ -8,7 +8,7 @@ export default function RedeemCodes(){
   var [loading,setLoading] = React.useState(true);
   var [msg,setMsg] = React.useState(null);
   var [showGenForm,setShowGenForm] = React.useState(false);
-  var [genForm,setGenForm] = React.useState({rewardType:"points",rewardValue:10,maxUses:1});
+  var [genForm,setGenForm] = React.useState({rewardType:"points",rewardValue:10,maxUses:1,maxPerUser:1,count:1});
   var [showGiftForm,setShowGiftForm] = React.useState(false);
   var [giftCodeId,setGiftCodeId] = React.useState("");
   var [userSearch,setUserSearch] = React.useState("");
@@ -25,7 +25,7 @@ export default function RedeemCodes(){
   React.useEffect(function(){ fetch(); }, []);
 
   function generate(){
-    apiPost("/api/admin/redeem-codes", {count:1,rewardType:genForm.rewardType,rewardValue:Number(genForm.rewardValue),maxUses:Number(genForm.maxUses)}).then(function(d){
+    apiPost("/api/admin/redeem-codes", {count:Number(genForm.count)||1,rewardType:genForm.rewardType,rewardValue:Number(genForm.rewardValue),maxUses:Number(genForm.maxUses),maxPerUser:Number(genForm.maxPerUser)||1}).then(function(d){
       setMsg({type:"success",text:d.message||"\u751f\u6210\u6210\u529f"});
       setShowGenForm(false);
       fetch();
@@ -100,6 +100,14 @@ export default function RedeemCodes(){
           React.createElement("div",null,
             React.createElement("label",{style:{fontWeight:600,fontSize:13,display:"block",marginBottom:4}},"\u6700\u5927\u4f7f\u7528\u6b21\u6570"),
             React.createElement("input",{type:"number",min:1,placeholder:"1",value:genForm.maxUses,onChange:function(e){setGenForm(Object.assign({},genForm,{maxUses:e.target.value}));},style:{width:"100%",padding:"10px 12px",border:"1px solid #d7e0ef",borderRadius:12,fontSize:14,boxSizing:"border-box"}})
+          ),
+          React.createElement("div",null,
+            React.createElement("label",{style:{fontWeight:600,fontSize:13,display:"block",marginBottom:4}},"\u6bcf\u4eba\u9650\u5236"),
+            React.createElement("input",{type:"number",min:1,placeholder:"1",value:genForm.maxPerUser,onChange:function(e){setGenForm(Object.assign({},genForm,{maxPerUser:e.target.value}));},style:{width:"100%",padding:"10px 12px",border:"1px solid #d7e0ef",borderRadius:12,fontSize:14,boxSizing:"border-box"}})
+          ),
+          React.createElement("div",null,
+            React.createElement("label",{style:{fontWeight:600,fontSize:13,display:"block",marginBottom:4}},"\u751f\u6210\u6570\u91cf"),
+            React.createElement("input",{type:"number",min:1,max:100,placeholder:"1",value:genForm.count,onChange:function(e){setGenForm(Object.assign({},genForm,{count:e.target.value}));},style:{width:"100%",padding:"10px 12px",border:"1px solid #d7e0ef",borderRadius:12,fontSize:14,boxSizing:"border-box"}})
           )
         ),
         React.createElement(Btn,{variant:"primary",onClick:generate,style:{marginTop:12}},"\u786e\u8ba4\u751f\u6210")
@@ -158,6 +166,7 @@ export default function RedeemCodes(){
               React.createElement("td",null,rt[c.reward_type]||c.rewardType||"-"),
               React.createElement("td",null,String(c.reward_value||c.rewardValue||"-")),
               React.createElement("td",null,(c.use_count||c.used_count||0)+"/"+(c.max_uses||"\u221e")),
+              React.createElement("td",null,String(c.max_per_user||c.maxPerUser||1)),
               React.createElement("td",null,React.createElement(Badge,{type:c.is_active?"ok":"warn"},c.is_active?"\u542f\u7528":"\u505c\u7528")),
               React.createElement("td",null,React.createElement(Btn,{variant:"ghost",onClick:function(){toggle(c.id);}},c.is_active?"\u505c\u7528":"\u542f\u7528"))
             );

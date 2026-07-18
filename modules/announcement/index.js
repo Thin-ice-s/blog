@@ -121,13 +121,8 @@ module.exports.init = function initAnnouncementModule(app, pool, helpers) {
   });
 
   // ===== 后台路由 =====
-  app.get('/admin/announcements', isAdmin, async (req, res) => {
-    try {
-      const [list] = await pool.query('SELECT * FROM announcements ORDER BY created_at DESC, id DESC');
-      res.render('admin-announcements', { title: '公告管理', announcements: list });
-    } catch (err) {
-      res.status(500).render('error', { message: '获取公告列表失败' });
-    }
+  app.get('/admin/announcements', isAdmin, (req, res) => {
+    res.redirect('/admin/app#/announcements');
   });
 
   // 新增公告

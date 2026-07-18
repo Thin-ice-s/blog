@@ -130,29 +130,12 @@ module.exports.init = function initHelpModule(app, pool, helpers) {
     }
   });
 
-  app.get('/admin/help', isAdmin, async (req, res) => {
-    try {
-      const [articles] = await pool.query('SELECT * FROM ?? ORDER BY sort_order ASC, created_at ASC', [TABLE_NAME]);
-      res.render('admin-help', { title: '帮助管理', articles });
-    } catch (err) {
-      res.status(500).render('error', { message: '获取数据失败' });
-    }
+  app.get('/admin/help', isAdmin, (req, res) => {
+    res.redirect('/admin/app#/help');
   });
 
-  app.get('/admin/help/edit', isAdmin, async (req, res) => {
-    let article = { id: 0, title: '', content: '', sort_order: 0 };
-    if (req.query.id) {
-      try {
-        const [rows] = await pool.query('SELECT * FROM ?? WHERE id = ?', [TABLE_NAME, req.query.id]);
-        if (rows.length > 0) article = rows[0];
-      } catch (err) {
-        // ignore
-      }
-    }
-    res.render('admin-help-edit', {
-      title: article.id ? '编辑帮助文章' : '新增帮助文章',
-      article
-    });
+  app.get('/admin/help/edit', isAdmin, (req, res) => {
+    res.redirect('/admin/app#/help');
   });
 
   app.post('/api/admin/help', isAdmin, async (req, res) => {

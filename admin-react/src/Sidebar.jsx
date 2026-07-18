@@ -21,9 +21,6 @@ export default function Sidebar({ menu, active, onNavigate }) {
       React.createElement('li', { className: 'sidebar-divider' },
         React.createElement('hr', { style: { border: 'none', borderTop: '1px solid #e5e7eb', margin: '6px 0' } })
       ),
-      React.createElement('li', { key: 'legacy' },
-        React.createElement('a', { href: '/admin', style: { opacity: 0.85, fontSize: 13 } }, '📄 旧版后台')
-      ),
       React.createElement('li', { key: 'home' },
         React.createElement('a', { href: '/' }, '🏠 返回首页')
       )

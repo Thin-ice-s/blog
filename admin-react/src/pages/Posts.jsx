@@ -148,9 +148,9 @@ export default function Posts() {
         React.createElement("table", null,
           React.createElement("thead", null, React.createElement("tr", null,
             React.createElement("th", null, React.createElement("input", { type: "checkbox", onChange: toggleSelectAll, checked: selected.length > 0 && selected.length === filtered.length })),
-            ["ID", "标题", "作者", "板块", "状态", "审核", "操作"].map(function (h) { return React.createElement("th", { key: h }, h); })
+            ["ID", "标题", "作者", "板块", "类型", "价格", "状态", "审核", "操作"].map(function (h) { return React.createElement("th", { key: h }, h); })
           )),
-          React.createElement("tbody", { id: "posts-table-body" }, filtered.length === 0 ? React.createElement("tr", null, React.createElement("td", { colSpan: 8, style: { textAlign: "center", padding: 20 } }, "暂无帖子")) : filtered.map(function (p) {
+          React.createElement("tbody", { id: "posts-table-body" }, filtered.length === 0 ? React.createElement("tr", null, React.createElement("td", { colSpan: 10, style: { textAlign: "center", padding: 20 } }, "暂无帖子")) : filtered.map(function (p) {
             return React.createElement("tr", { key: p.id, "data-post-id": String(p.id) },
               React.createElement("td", null, React.createElement("input", { type: "checkbox", checked: selected.indexOf(p.id) >= 0, onChange: function () { toggleSelect(p.id); } })),
               React.createElement("td", null, p.id),
@@ -159,6 +159,8 @@ export default function Posts() {
               ),
               React.createElement("td", null, p.nickname || p.username || "-"),
               React.createElement("td", null, p.category_name || "-"),
+              React.createElement("td", null, React.createElement(Badge, { type: p.access_type === "paid" ? "danger" : p.access_type === "vip" ? "ok" : "info" }, p.access_type === "paid" ? "付费" : p.access_type === "vip" ? "VIP" : "公开")),
+              React.createElement("td", null, p.access_type === "paid" ? ((p.purchase_price || 0) + " 积分") : "-"),
               React.createElement("td", null, React.createElement(Badge, { type: p.status === "hidden" ? "warn" : "ok" }, p.status === "hidden" ? "隐藏" : (p.status || "公开"))),
               React.createElement("td", null, React.createElement(Badge, { type: p.review_status === "pending" ? "warn" : p.review_status === "rejected" ? "danger" : "ok" }, p.review_status || "-")),
               React.createElement("td", null,

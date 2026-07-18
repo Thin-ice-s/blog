@@ -140,7 +140,7 @@ export default function Settings(){
             React.createElement(Input,{placeholder:"论坛社区",value:getVal("site.name",""),onChange:function(e){setVal("site.name",e.target.value);}})
           ),
           React.createElement(Field,{label:"站点简介"},
-            React.createElement(Input,{placeholder:"一句话介绍你的站点",value:getVal("site.description",""),onChange:function(e){setVal("site.description",e.target.value);}})
+            React.createElement(Input,{placeholder:"一句话介绍你的站点",value:getVal("site.desc",""),onChange:function(e){setVal("site.desc",e.target.value);}})
           ),
           React.createElement(Field,{label:"站点官网地址"},
             React.createElement(Input,{placeholder:"https://your-domain.com",value:getVal("site.publicUrl",""),onChange:function(e){setVal("site.publicUrl",e.target.value);}})
@@ -164,7 +164,7 @@ export default function Settings(){
             React.createElement(Input,{placeholder:"备案主体名称",value:getVal("site.filingName",""),onChange:function(e){setVal("site.filingName",e.target.value);}})
           ),
           React.createElement(Field,{label:"备案跳转地址"},
-            React.createElement(Input,{placeholder:"https://beian.miit.gov.cn/",value:getVal("site.filingUrl",""),onChange:function(e){setVal("site.filingUrl",e.target.value);}})
+            React.createElement(Input,{placeholder:"https://beian.miit.gov.cn/",value:getVal("site.filingCert",""),""),onChange:function(e){setVal("site.filingUrl",e.target.value);}})
           )
         ),
 
@@ -279,16 +279,28 @@ export default function Settings(){
             React.createElement(TextArea,{placeholder:"写给用户看的充值提示",value:getVal("commerce.rechargeNotice",""),onChange:function(e){setVal("commerce.rechargeNotice",e.target.value);}})
           ),
           React.createElement(Field,{label:"经验奖励 - 发帖",help:"用户发帖获得的经验值。"},
-            React.createElement(Input,{type:"number",min:0,placeholder:"10",value:getVal("expRewards.createPost","10"),onChange:function(e){setVal("expRewards.createPost",Number(e.target.value));}})
+            React.createElement(Input,{type:"number",min:0,placeholder:"10",value:getVal("commerce.expRewards.create_post","10"),onChange:function(e){setVal("commerce.expRewards.create_post",Number(e.target.value));}})
           ),
           React.createElement(Field,{label:"经验奖励 - 评论"},
-            React.createElement(Input,{type:"number",min:0,placeholder:"3",value:getVal("expRewards.createComment","3"),onChange:function(e){setVal("expRewards.createComment",Number(e.target.value));}})
+            React.createElement(Input,{type:"number",min:0,placeholder:"3",value:getVal("commerce.expRewards.create_comment","3"),onChange:function(e){setVal("commerce.expRewards.create_comment",Number(e.target.value));}})
           ),
           React.createElement(Field,{label:"经验奖励 - 每日登录"},
-            React.createElement(Input,{type:"number",min:0,placeholder:"2",value:getVal("expRewards.dailyLogin","2"),onChange:function(e){setVal("expRewards.dailyLogin",Number(e.target.value));}})
+            React.createElement(Input,{type:"number",min:0,placeholder:"2",value:getVal("commerce.expRewards.daily_login","2"),onChange:function(e){setVal("commerce.expRewards.daily_login",Number(e.target.value));}})
           ),
           React.createElement(Field,{label:"经验奖励 - 被点赞"},
-            React.createElement(Input,{type:"number",min:0,placeholder:"1",value:getVal("expRewards.postLiked","1"),onChange:function(e){setVal("expRewards.postLiked",Number(e.target.value));}})
+            React.createElement(Input,{type:"number",min:0,placeholder:"1",value:getVal("commerce.expRewards.post_liked","1"),onChange:function(e){setVal("commerce.expRewards.post_liked",Number(e.target.value));}})
+          ),
+          React.createElement(Field,{label:"经验日限 - 发帖",help:"每日最多通过发帖获得经验的次数。"},
+            React.createElement(Input,{type:"number",min:0,placeholder:"5",value:getVal("commerce.expDailyLimits.create_post","5"),onChange:function(e){setVal("commerce.expDailyLimits.create_post",Number(e.target.value));}})
+          ),
+          React.createElement(Field,{label:"经验日限 - 评论"},
+            React.createElement(Input,{type:"number",min:0,placeholder:"10",value:getVal("commerce.expDailyLimits.create_comment","10"),onChange:function(e){setVal("commerce.expDailyLimits.create_comment",Number(e.target.value));}})
+          ),
+          React.createElement(Field,{label:"经验日限 - 登录"},
+            React.createElement(Input,{type:"number",min:0,placeholder:"1",value:getVal("commerce.expDailyLimits.daily_login","1"),onChange:function(e){setVal("commerce.expDailyLimits.daily_login",Number(e.target.value));}})
+          ),
+          React.createElement(Field,{label:"经验日限 - 被赞"},
+            React.createElement(Input,{type:"number",min:0,placeholder:"20",value:getVal("commerce.expDailyLimits.post_liked","20"),onChange:function(e){setVal("commerce.expDailyLimits.post_liked",Number(e.target.value));}})
           ),
           React.createElement(Field,{label:"原币名称",help:"原币是用户之间和站长换取资源的货币。"},
             React.createElement(Input,{placeholder:"原币",value:getVal("commerce.originalCoinName","原币"),onChange:function(e){setVal("commerce.originalCoinName",e.target.value);}})
@@ -323,7 +335,7 @@ export default function Settings(){
             React.createElement(TextArea,{placeholder:"支付宝私钥 PEM",style:{minHeight:80},value:getVal("commerce.alipay.privateKey",""),onChange:function(e){setVal("commerce.alipay.privateKey",e.target.value);}})
           ),
           React.createElement(Field,{label:"支付宝公钥"},
-            React.createElement(TextArea,{placeholder:"支付宝公钥 PEM",style:{minHeight:80},value:getVal("commerce.alipay.publicKey",""),onChange:function(e){setVal("commerce.alipay.publicKey",e.target.value);}})
+            React.createElement(TextArea,{placeholder:"支付宝公钥 PEM",style:{minHeight:80},value:getVal("commerce.alipay.alipayPublicKey",""),onChange:function(e){setVal("commerce.alipay.alipayPublicKey",e.target.value);}})
           ),
           React.createElement(Field,{label:"支付宝网关 URL"},
             React.createElement(Input,{placeholder:"https://openapi.alipay.com/gateway.do",value:getVal("commerce.alipay.gatewayUrl",""),onChange:function(e){setVal("commerce.alipay.gatewayUrl",e.target.value);}})

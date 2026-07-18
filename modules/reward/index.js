@@ -7,20 +7,8 @@ module.exports.init = function initRewardModule(app, pool, helpers) {
   helpers.registerAdminNavItem({ label: '全服奖励', url: '/admin/rewards', icon: '🏅' });
 
   // ===== 后台页面 =====
-  app.get('/admin/rewards', isAdmin, async (req, res) => {
-    try {
-      const [totalUsers] = await pool.query("SELECT COUNT(*) as cnt FROM users WHERE status = 'active'");
-      const [recentRewards] = await pool.query(
-        "SELECT * FROM notifications WHERE type = 'global_reward' ORDER BY created_at DESC LIMIT 20"
-      );
-      res.render('admin-rewards', {
-        title: '全服奖励',
-        totalUsers: totalUsers[0].cnt,
-        recentRewards
-      });
-    } catch (err) {
-      res.status(500).render('error', { message: '获取全服奖励页面失败: ' + err.message });
-    }
+  app.get('/admin/rewards', isAdmin, (req, res) => {
+    res.redirect('/admin/app#/rewards');
   });
 
   // ===== 给全服发放经验值 =====

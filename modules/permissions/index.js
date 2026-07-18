@@ -7,14 +7,8 @@ module.exports.init = function initPermissionsModule(app, pool, helpers) {
   helpers.registerAdminNavItem({ label: '权限管理', url: '/admin/permissions', icon: '🔐' });
 
   // 后台页面
-  app.get('/admin/permissions', isAdmin, async (req, res) => {
-    try {
-      const [permissions] = await pool.query('SELECT * FROM permissions ORDER BY id');
-      const [users] = await pool.query('SELECT id, username, nickname, role, is_vip FROM users ORDER BY role, username');
-      res.render('admin-permissions', { title: '权限管理', permissions, users });
-    } catch (err) {
-      res.status(500).render('error', { message: '获取权限数据失败' });
-    }
+  app.get('/admin/permissions', isAdmin, (req, res) => {
+    res.redirect('/admin/app#/permissions');
   });
 
   // API：获取用户权限
