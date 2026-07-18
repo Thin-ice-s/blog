@@ -7,6 +7,7 @@
     "start": "node app.js",
     "dev": "nodemon app.js",
     "setup:db": "node scripts/setup-database.js",
+    "bootstrap": "node scripts/bootstrap-and-start.js",
     "build:admin": "esbuild admin-react/src/index.jsx --bundle --outfile=admin-react/dist/app.js --format=iife --jsx=automatic --loader:.jsx=jsx --charset=utf8 --define:process.env.NODE_ENV=\\\"production\\\"",
     "verify:admin": "node scripts/verify-admin-parity.js"
   },

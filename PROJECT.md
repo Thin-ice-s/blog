@@ -766,6 +766,11 @@
 
 ### 2026-07-18 一体化后台 `/admin/app` 功能对齐旧版 `/admin`
 #### 2026-07-18 启动脚本增强
+#### 2026-07-18 一键启动器
+- 新增 `scripts/bootstrap-and-start.js`：自动 npm install、生成/修复 .env、释放端口、尝试启动 MySQL 服务、多密码探测并建库初始化、启动服务并打开浏览器
+- `启动脚本.cmd` 改为调用上述启动器（真正一键）
+- `npm run bootstrap` 等价入口
+
 - 重写 `启动脚本.cmd`：自动检查 Node/npm、依赖、`.env`、端口 3000 占用并给出中文排障提示
 - 新增 `诊断启动问题.cmd`
 - 修复 `package.json` 中 `build:admin` 脚本转义
