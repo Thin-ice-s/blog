@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 'use strict';
 
+/**
+ * One-click starter for Windows/macOS/Linux.
+ * Avoids Windows Node20+ spawn EINVAL on .cmd by using cmd.exe /c or execSync.
+ */
+
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -19,47 +24,47 @@ function warn(msg) { log('[!!] ' + msg); }
 function fail(msg) { log('[XX] ' + msg); }
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
-function runShell(command) {
+function runShell(command, opts = {}) {
   try {
     const out = execSync(command, {
       cwd: ROOT,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-      windowsHide: true
+      stdio: opts.inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+      env: process.env,
+      shell: true
     });
-    return { ok: true, out: String(out || '') };
+    return { ok: true, out: out == null ? '' : String(out) };
   } catch (err) {
     return {
       ok: false,
       out: String((err && err.stdout) || ''),
-      err: String((err && err.stderr) || (err && err.message) || '')
+      err: String((err && err.stderr) || (err && err.message) || ''),
+      code: err && err.status
     };
   }
 }
 
+function hasExpress() {
+  try {
+    return fs.existsSync(path.join(ROOT, 'node_modules', 'express', 'package.json'));
+  } catch (_) {
+    return false;
+  }
+}
+
 function runNpmInstall() {
-  return new Promise((resolve) => {
-    const npmCmd = isWin ? 'npm.cmd' : 'npm';
-    const child = spawn(npmCmd, ['install', '--no-fund', '--no-audit'], {
-      cwd: ROOT,
-      stdio: 'inherit',
-      shell: false,
-      env: process.env,
-      windowsHide: true
-    });
-    child.on('error', () => {
-      const child2 = spawn(isWin ? 'npm.cmd' : 'npm', ['install', '--no-fund', '--no-audit'], {
-        cwd: ROOT,
-        stdio: 'inherit',
-        shell: true,
-        env: process.env,
-        windowsHide: true
-      });
-      child2.on('exit', (code) => resolve(code == null ? 1 : code));
-      child2.on('error', () => resolve(1));
-    });
-    child.on('exit', (code) => resolve(code == null ? 1 : code));
-  });
+  // Windows Node 20+/22+/26: spawn('npm.cmd', {shell:false}) => EINVAL
+  // Use shell exec which is reliable for npm.cmd on Windows.
+  info('Running: npm install --no-fund --no-audit');
+  if (isWin) {
+    const r = runShell('npm.cmd install --no-fund --no-audit', { inherit: true });
+    if (r.ok || hasExpress()) return 0;
+    const r2 = runShell('npm install --no-fund --no-audit', { inherit: true });
+    return (r2.ok || hasExpress()) ? 0 : (r2.code || 1);
+  }
+  const r = runShell('npm install --no-fund --no-audit', { inherit: true });
+  return (r.ok || hasExpress()) ? 0 : (r.code || 1);
 }
 
 function parseEnvFile(filePath) {
@@ -126,7 +131,7 @@ function ensureEnv() {
     ok('Found .env');
   }
 
-  let env = parseEnvFile(envPath);
+  const env = parseEnvFile(envPath);
   const placeholders = new Set(['your_mysql_password', 'password', 'changeme', 'your_admin_password_here']);
   if (!env.DB_HOST) env.DB_HOST = '127.0.0.1';
   if (!env.DB_USER) env.DB_USER = 'root';
@@ -145,19 +150,28 @@ function ensureEnv() {
 }
 
 async function ensureDependencies() {
-  const marker = path.join(ROOT, 'node_modules', 'express');
-  if (fs.existsSync(marker)) {
+  if (hasExpress()) {
     ok('Dependencies installed');
     return true;
   }
   info('Installing dependencies (npm install)...');
-  const code = await runNpmInstall();
-  if (code !== 0 || !fs.existsSync(marker)) {
-    fail('npm install failed');
+  try {
+    const code = runNpmInstall();
+    if (!hasExpress()) {
+      fail('npm install finished but express is still missing (code=' + code + ')');
+      return false;
+    }
+    ok('Dependencies installed');
+    return true;
+  } catch (err) {
+    fail('npm install error: ' + (err && err.message ? err.message : err));
+    // Last resort: tell user to run npm install manually, but continue if somehow present
+    if (hasExpress()) {
+      warn('Continuing because node_modules/express exists');
+      return true;
+    }
     return false;
   }
-  ok('Dependencies installed');
-  return true;
 }
 
 function listListeningPids(port) {
@@ -238,9 +252,9 @@ function tryStartMysqlService() {
     info('Found ' + pth + ', launching...');
     try {
       if (pth.endsWith('.exe')) {
-        spawn(pth, [], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+        spawn(pth, [], { detached: true, stdio: 'ignore', windowsHide: true, shell: false }).unref();
       } else {
-        spawn('cmd.exe', ['/c', pth], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+        spawn('cmd.exe', ['/c', pth], { detached: true, stdio: 'ignore', windowsHide: true, shell: false }).unref();
       }
       return true;
     } catch (_) {}
@@ -309,7 +323,9 @@ async function ensureDatabase(env) {
   for (const password of candidates) {
     const label = password ? ('password len=' + password.length) : 'empty password';
     info('Connect ' + user + '@' + host + ':' + port + '/' + database + ' (' + label + ')');
-    const r = await tryMysqlConnect({ host: host, user: user, password: password, port: port, database: database });
+    const r = await tryMysqlConnect({
+      host: host, user: user, password: password, port: port, database: database
+    });
     if (!r.ok) {
       lastErr = r;
       continue;
@@ -332,7 +348,10 @@ async function ensureDatabase(env) {
 
     try {
       const { saveDatabaseConfig } = require(path.join(ROOT, 'config', 'database.js'));
-      saveDatabaseConfig({ host: host, user: user, password: password, database: database, port: Number(port) || 3306 });
+      saveDatabaseConfig({
+        host: host, user: user, password: password,
+        database: database, port: Number(port) || 3306
+      });
       ok('Synced config/database.json');
     } catch (e) {
       warn('database.json sync failed: ' + (e && e.message));
@@ -365,11 +384,12 @@ async function ensureDatabase(env) {
 function openBrowser(url) {
   try {
     if (isWin) {
-      spawn('cmd.exe', ['/c', 'start', '', url], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+      // `start` is a cmd builtin; empty title arg required when URL is quoted
+      runShell('start "" "' + url + '"');
     } else if (process.platform === 'darwin') {
-      spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
+      runShell('open "' + url + '"');
     } else {
-      spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+      runShell('xdg-open "' + url + '"');
     }
     ok('Opening browser: ' + url);
   } catch (_) {
@@ -424,6 +444,7 @@ async function startServerInProcess() {
     openBrowser('http://localhost:' + port + '/');
   }
 
+  // Keep process alive
   await new Promise(function () {});
 }
 
@@ -448,12 +469,29 @@ async function main() {
   log('=========================================');
   log('');
   ok('Node ' + process.version + ' / ' + process.platform);
+  ok('Project: ' + ROOT);
 
   if (!fs.existsSync(path.join(ROOT, 'app.js'))) {
     fail('app.js not found');
     return pauseIfWin(1);
   }
-  if (!(await ensureDependencies())) return pauseIfWin(1);
+
+  if (!(await ensureDependencies())) {
+    fail('Please run manually in this folder: npm install');
+    return pauseIfWin(1);
+  }
+
+  // Verify critical modules load
+  try {
+    require.resolve('express');
+    require.resolve('mysql2');
+    require.resolve('dotenv');
+    ok('Core modules resolvable');
+  } catch (e) {
+    fail('Module resolve failed: ' + e.message);
+    fail('Delete node_modules and run: npm install');
+    return pauseIfWin(1);
+  }
 
   const env = ensureEnv();
   const port = Number(env.PORT || DEFAULT_PORT);
