@@ -15271,8 +15271,8 @@
             import_react14.default.createElement(
               Field,
               { label: "站点简介" },
-              import_react14.default.createElement(Input, { placeholder: "一句话介绍你的站点", value: getVal("site.description", ""), onChange: function(e) {
-                setVal("site.description", e.target.value);
+              import_react14.default.createElement(Input, { placeholder: "一句话介绍你的站点", value: getVal("site.desc", ""), onChange: function(e) {
+                setVal("site.desc", e.target.value);
               } })
             ),
             import_react14.default.createElement(
@@ -15329,6 +15329,13 @@
               { label: "备案跳转地址" },
               import_react14.default.createElement(Input, { placeholder: "https://beian.miit.gov.cn/", value: getVal("site.filingUrl", ""), onChange: function(e) {
                 setVal("site.filingUrl", e.target.value);
+              } })
+            ),
+            import_react14.default.createElement(
+              Field,
+              { label: "备案证书编号" },
+              import_react14.default.createElement(Input, { placeholder: "可选", value: getVal("site.filingCert", ""), onChange: function(e) {
+                setVal("site.filingCert", e.target.value);
               } })
             )
           ),

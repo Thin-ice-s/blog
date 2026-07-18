@@ -164,7 +164,10 @@ export default function Settings(){
             React.createElement(Input,{placeholder:"备案主体名称",value:getVal("site.filingName",""),onChange:function(e){setVal("site.filingName",e.target.value);}})
           ),
           React.createElement(Field,{label:"备案跳转地址"},
-            React.createElement(Input,{placeholder:"https://beian.miit.gov.cn/",value:getVal("site.filingCert",""),""),onChange:function(e){setVal("site.filingUrl",e.target.value);}})
+            React.createElement(Input,{placeholder:"https://beian.miit.gov.cn/",value:getVal("site.filingUrl",""),onChange:function(e){setVal("site.filingUrl",e.target.value);}})
+          ),
+          React.createElement(Field,{label:"备案证书编号"},
+            React.createElement(Input,{placeholder:"可选",value:getVal("site.filingCert",""),onChange:function(e){setVal("site.filingCert",e.target.value);}})
           )
         ),
 
